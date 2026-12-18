@@ -1,0 +1,32 @@
+[Unit]
+Description=Mayaknu API
+After=network-online.target nftables.service systemd-resolved.service
+Wants=network-online.target systemd-resolved.service
+Requires=nftables.service
+
+[Service]
+User=mayaknu
+Group=mayaknu
+WorkingDirectory=/opt/mayaknu/current
+Environment=SITE_ORIGIN=https://mayaknu.ru
+Environment=LOCAL_CADDY=1
+Environment=TRUSTED_PROXY=127.0.0.1
+Environment=DNS_RESOLVER=127.0.0.53
+Environment="DENY_CIDRS=195.161.54.0/23 2001:1bb0:e000:1e::/64"
+Environment="PROBE_LOCATION=Сервер Маякну"
+Environment=GOMEMLIMIT=200MiB
+ExecStart=/opt/mayaknu/current/api
+Restart=on-failure
+RestartSec=3
+MemoryMax=320M
+TasksMax=128
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

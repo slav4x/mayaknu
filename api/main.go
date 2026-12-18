@@ -214,7 +214,7 @@ func main() {
 	}()
 
 	addr := "127.0.0.1:8080"
-	if os.Getenv("LOCAL_CADDY") == "1" {
+	if os.Getenv("LOCAL_CADDY") == "1" && settings.proxy != "127.0.0.1" {
 		addr = ":8080"
 	}
 	http.HandleFunc("POST /api/v1/check", check)

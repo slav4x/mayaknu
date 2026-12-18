@@ -1,0 +1,23 @@
+table inet mayaknu
+flush table inet mayaknu
+table inet mayaknu {
+ chain input {
+  type filter hook input priority filter; policy drop;
+  iifname "lo" accept
+  ct state established,related accept
+  meta l4proto { icmp, ipv6-icmp } accept
+  tcp dport { 22, 80, 443 } accept
+  udp dport 443 accept
+ }
+ chain output {
+  type filter hook output priority filter; policy accept;
+  meta skuid "mayaknu" jump probe
+ }
+ chain probe {
+  ct state established accept
+  ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+  ip daddr { BLOCKED_IPV4, 195.161.54.0/23 } reject
+  meta nfproto ipv4 tcp dport { 80, 443 } accept
+  reject
+ }
+}
