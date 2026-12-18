@@ -20,10 +20,11 @@ try {
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);
   await page.goto("/?private=marker#marker");
-  await page.click("#analytics [value=no]");
-  await page.reload();
-  await page.waitForSelector("#cookies");
-  assert.deepEqual(external, []);
+  await page.waitForFunction(() => window.calls?.length === 2);
+  assert.equal(await page.locator("#cookies").count(), 0);
+  assert.equal(await page.locator("#analytics a").getAttribute("href"), "/privacy/");
+  assert.deepEqual(await page.locator("#analytics button").allTextContents(), ["Хорошо"]);
+  await page.click("#analytics button");
   assert.equal(await page.isVisible("#analytics"), false);
   assert.equal(
     await page
@@ -33,9 +34,6 @@ try {
       .count(),
     2,
   );
-  await page.click("#cookies");
-  await page.click("#analytics [value=yes]");
-  await page.waitForFunction(() => window.calls?.length === 2);
   await page.locator('header a[href="/tools/ssl/"]').click();
   await page.waitForFunction(() => window.calls?.length === 4);
   const calls = await page.evaluate(() => window.calls);
@@ -178,16 +176,15 @@ try {
     );
     assert.ok(!JSON.stringify(calls).includes("marker"));
   }
-  await page.click("#cookies");
-  await Promise.all([
-    page.waitForEvent("load"),
-    page.click("#analytics [value=no]"),
-  ]);
-  await page.waitForSelector("#cookies");
+  assert.equal(await page.isVisible("#analytics"), false);
   assert.equal(external.length, 2 + cases.length);
-  assert.equal((await ctx.cookies()).length, 0);
-  assert.equal(await page.evaluate(() => typeof window.ym), "undefined");
-  console.log("Consent, masked forms, SPA hits and withdrawal passed");
+  const old = await ctx.newPage();
+  await old.addInitScript(() => localStorage.setItem("mayaknu.analytics.v1", "no"));
+  await old.goto("/");
+  await old.waitForLoadState("networkidle");
+  assert.equal(await old.evaluate(() => typeof window.ym), "undefined");
+  assert.equal(external.length, 2 + cases.length);
+  console.log("Automatic analytics, notice, SPA hits and previous opt-out passed");
 } finally {
   await browser.close();
 }

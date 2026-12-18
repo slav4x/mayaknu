@@ -1,5 +1,5 @@
 import { tools } from "./tools";
-const key = "mayaknu.analytics.v1";
+const noticeKey = "mayaknu.cookieNotice.v1";
 const id = 115193251;
 type Counter = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
 declare global {
@@ -7,18 +7,19 @@ declare global {
     ym?: Counter;
   }
 }
-function choice() {
+function stored(key: string) {
   try {
     return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
-let consent = choice();
+const optedOut = stored("mayaknu.analytics.v1") === "no";
+let dismissed = stored(noticeKey) === "seen";
 let previous = "";
 let tracked: HTMLElement | undefined;
 function track() {
-  if (consent !== "yes" || tracked === document.body) return;
+  if (optedOut || tracked === document.body) return;
   tracked = document.body;
   const url = location.origin + location.pathname;
   const referer =
@@ -47,53 +48,25 @@ function track() {
   window.ym(id, "hit", url, { title: document.title, referer });
   previous = url;
 }
-function revoke() {
-  window.ym?.(id, "destruct");
-  for (const part of document.cookie.split(";")) {
-    const name = part.trim().split("=")[0];
-    if (!name.startsWith("_ym_")) continue;
-    const expired = name + "=; Max-Age=0; Path=/";
-    document.cookie = expired;
-    document.cookie = expired + "; Domain=" + location.hostname;
-  }
-  try {
-    for (const storage of [localStorage, sessionStorage]) {
-      for (const name of Object.keys(storage))
-        if (name.startsWith("_ym")) storage.removeItem(name);
-    }
-  } catch {}
-  location.reload();
-}
-window.addEventListener("storage", (event) => {
-  if (event.key !== key && event.key !== null) return;
-  consent = choice();
-  if (consent !== "yes" && window.ym) revoke();
-  else setupConsent();
-});
-function setupConsent() {
+function setupNotice() {
   const bar = document.querySelector<HTMLElement>("#analytics");
-  const settings = document.querySelector<HTMLButtonElement>("#cookies");
-  if (!bar || !settings) return;
-  settings.hidden = false;
-  settings.onclick = () => {
-    bar.hidden = false;
-    bar.querySelector("button")?.focus();
+  const button = bar?.querySelector("button");
+  if (!bar || !button) return;
+  bar.hidden = dismissed || optedOut;
+  button.onclick = () => {
+    dismissed = true;
+    bar.hidden = true;
+    try {
+      localStorage.setItem(noticeKey, "seen");
+    } catch {
+      // Keep the notice closed during SPA navigation without storage.
+    }
   };
-  bar.hidden = consent === "yes" || consent === "no";
-  for (const button of bar.querySelectorAll("button")) {
-    button.onclick = () => {
-      consent = button.value;
-      try {
-        localStorage.setItem(key, consent);
-      } catch {}
-      bar.hidden = true;
-      if (consent === "no" && window.ym) revoke();
-      else track();
-    };
-  }
-  track();
 }
-document.addEventListener("astro:page-load", setupConsent);
+document.addEventListener("astro:page-load", () => {
+  setupNotice();
+  track();
+});
 
 type Goal =
   | "article_tool_click"
@@ -109,7 +82,7 @@ export function goal(
   kind: string | undefined,
   outcome?: "complete" | "partial" | "error",
 ) {
-  if (consent !== "yes" || !kind || !tools.some((t) => t[2] === kind)) return;
+  if (optedOut || !kind || !tools.some((t) => t[2] === kind)) return;
   const page_id =
     tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
   try {
@@ -126,7 +99,7 @@ export function goal(
 }
 let lastHost = "";
 export function checkStarted(kind: string | undefined, url: URL) {
-  if (consent !== "yes") return;
+  if (optedOut) return;
   goal("check_start", kind);
   const host = url.hostname.replace(/\.$/, "").replace(/^www\./, "");
   if (lastHost && lastHost !== host) goal("new_domain_check", kind);

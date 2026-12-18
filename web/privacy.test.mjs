@@ -6,6 +6,9 @@ const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ baseURL });
   const page = await ctx.newPage();
+  await page.route("https://mc.yandex.ru/metrika/tag.js?id=115193251", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
   const thirdParty = new Set(),
     responses = [];
   page.on("request", (req) => {
@@ -74,7 +77,7 @@ try {
   }
   assert.equal((await ctx.cookies()).length, 0);
   assert((await Promise.all(responses)).every((h) => h === null));
-  assert.deepEqual([...thirdParty], []);
+  assert.deepEqual([...thirdParty], ["https://mc.yandex.ru"]);
   console.log("Privacy checks passed on", paths.length, "pages");
 } finally {
   await browser.close();

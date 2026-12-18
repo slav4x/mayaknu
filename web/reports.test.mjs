@@ -14,6 +14,9 @@ const expected = {
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ baseURL: "http://127.0.0.1:4321" });
+  await page.route("https://mc.yandex.ru/metrika/tag.js?id=115193251", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

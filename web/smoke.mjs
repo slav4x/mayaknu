@@ -8,6 +8,9 @@ try {
     deviceScaleFactor: 2,
     viewport: { width: 1366, height: 840 },
   });
+  await page.route("https://mc.yandex.ru/metrika/tag.js?id=115193251", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
   for (const [status, body, type] of [
     [400, "{}", "application/json"],
     [

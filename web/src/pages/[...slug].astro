@@ -72,10 +72,10 @@ const nav=[...tools,['/blog/','Блог']]
 {index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 </article>
 </main>
-<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}<button hidden id="cookies">Настройки cookies</button></div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
-<aside id="analytics" hidden aria-label="Настройки аналитики">
-<p>Разрешить Яндекс Метрику? С помощью cookies и Вебвизора мы анализируем посещения и записи действий на сайте. <a href="/privacy/">Подробнее</a></p>
-<button value="no">Отказаться</button><button value="yes">Разрешить</button>
+<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
+<aside id="analytics" hidden aria-label="Уведомление о куки">
+<p>Используем <a href="/privacy/">куки</a>, это делает удобнее вашу работу с сайтом.</p>
+<button type="button">Хорошо</button>
 </aside>
 <script>import '../client'</script>
 </body></html>

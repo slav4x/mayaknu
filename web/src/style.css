@@ -412,16 +412,11 @@ article pre {
   text-underline-offset: 3px;
 }
 
-#cookies {
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  padding: 0;
-  cursor: pointer;
-  text-decoration: underline;
-}
 #analytics:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
   position: fixed;
   right: 16px;
   bottom: 16px;
@@ -438,23 +433,23 @@ article pre {
   overflow: auto;
 }
 #analytics p {
-  margin: 0 0 12px;
+  flex: 1 1 190px;
+  margin: 0;
 }
 #analytics a {
   text-decoration: underline;
 }
 #analytics button {
   cursor: pointer;
-  background: #f3f4f6;
-  color: #222;
+  background: #000;
+  color: #fff;
   padding: 10px 14px;
   border: 0;
   border-radius: 9px;
-  margin-right: 6px;
   font: inherit;
 }
 #analytics button:hover {
-  background: #e5e7eb;
+  background: #303030;
 }
 @media (scripting: none) {
   #menu {
