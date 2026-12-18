@@ -19,11 +19,12 @@ function setup() {
     }
   };
   document.addEventListener("keydown", escape);
-  const sky=document.querySelector(".sky")
-  let stop: (()=>void)|undefined
-  if(sky) import("./map").then(({startMap})=>{
-    if(sky.isConnected) stop=startMap()
-  });
+  const sky = document.querySelector(".sky");
+  let stop: (() => void) | undefined;
+  if (sky)
+    import("./map").then(({ startMap }) => {
+      if (sky.isConnected) stop = startMap();
+    });
   let request: AbortController | undefined;
   document.addEventListener(
     "astro:before-swap",
@@ -34,6 +35,24 @@ function setup() {
     },
     { once: true },
   );
+  const sample = document.querySelector<HTMLElement>(
+    "article pre code.language-text",
+  );
+  if (sample && navigator.clipboard) {
+    const copy = document.createElement("button");
+    copy.className = "copy-table";
+    copy.textContent = "Скопировать таблицу";
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(sample.textContent ?? "");
+        copy.textContent = "Таблица скопирована";
+      } catch {
+        window.getSelection()?.selectAllChildren(sample);
+        copy.textContent = "Текст выделен. Скопируйте вручную";
+      }
+    };
+    sample.parentElement?.after(copy);
+  }
   const form = document.querySelector("form");
   if (!form) {
     transfer = "";

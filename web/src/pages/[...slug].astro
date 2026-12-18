@@ -1,6 +1,7 @@
 ---
+import ArticleGuide from '../ArticleGuide.astro'
 import {ClientRouter} from 'astro:transitions'
-import {pages,tools,articles,content} from '../content'
+import {pages,tools,articles,content,articleInfo,info,previewId} from '../content'
 import '../style.css'
 import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
@@ -11,13 +12,24 @@ const {title,description,h1}=pages[path]
 const {tool,lead,label,example,button,html,markdown}=content(path)
 const canonical=new URL(path,Astro.site)
 const {crumbs,json}=structuredData(canonical,markdown)
+const article=articleInfo(path)
+const image='/og/'+previewId(path)+'.png'
+const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
 const nav=[...tools,['/blog/','Блог']]
 ---
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
-<meta property="og:url" content={canonical}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:site_name" content="Маякну"/><meta property="og:locale" content="ru_RU"/><meta property="og:type" content={tool||index?'website':'article'}/>
+<meta property="og:url" content={canonical}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:site_name" content="Маякну"/><meta property="og:locale" content="ru_RU"/><meta property="og:type" content={article?'article':'website'}/>
+<meta property="og:image" content={new URL(image,canonical)}/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={h1}/>
+<meta name="twitter:card" content="summary_large_image"/>
+{article?.published&&<meta property="article:published_time" content={article.published}/>}
+{article?.modified&&<meta property="article:modified_time" content={article.modified}/>}
 <link rel="icon" href="/icon.svg"/><link rel="preload" href={inter} as="font" type="font/woff2" crossorigin/>
 <script type="application/ld+json" set:html={json}/>
 <ClientRouter />
@@ -36,7 +48,7 @@ const nav=[...tools,['/blog/','Блог']]
 <div class="bar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
 <input id="target" placeholder={example} inputmode="url" aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span>→</span></button></div>
-<small id="hint">Бесплатно, без регистрации · Только публичные адреса без паролей</small>
+<small id="hint">{tool[2]==='ssl'?'Порт 443 · Домены с www и без него проверяются отдельно':'Бесплатно, без регистрации · Только публичные адреса без паролей'}</small>
 <noscript>Для проверки включите JavaScript.</noscript>
 </form>
 </div>
@@ -44,11 +56,21 @@ const nav=[...tools,['/blog/','Блог']]
 </section>}
 {tool&&<section id="result" aria-live="polite" tabindex="-1" hidden></section>}
 <article>
-{crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{h1}</span></div>}
+{crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
 {!tool&&<h1>{h1}</h1>}
-{index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
+{article&&<>
+<div class="byline">
+<a href="/about/">{article.author}</a>
+<span>{article.minutes} мин чтения</span>
+{article.published&&<time datetime={article.published}>{prettyDate(article.published)}</time>}
+{article.modified&&<time datetime={article.modified}>Обновлено {prettyDate(article.modified)}</time>}
+</div>
+<ArticleGuide path={path}/>
+</>}
+{index&&<p>Инструкции для владельцев сайтов и разработчиков. Разбираемся, почему страницы не открываются, как проверить HTTPS и где искать потерянные заявки.</p>}
+{index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 </article>
 </main>
-<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<small>Проверка выполняется по вашему запросу с локального сервера. История проверок не сохраняется.</small></footer>
+<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
 <script>import '../client'</script>
 </body></html>

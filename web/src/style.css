@@ -368,3 +368,44 @@ body:has(#result:not([hidden])) :is(.sky, #pause) {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+.more,
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.more {
+  width: 100%;
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+.byline {
+  font-size: 15px;
+  color: #56595f;
+  margin: -12px 0 24px;
+}
+.story small {
+  margin: 0 0 10px;
+}
+article code {
+  font:
+    0.9em/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+article pre {
+  white-space: pre;
+  overflow: auto;
+  tab-size: 16;
+  background: #f5f6f7;
+  border-radius: 12px;
+  padding: 18px;
+  font-size: 15px;
+}
+.copy-table {
+  font-size: 15px;
+  font-weight: 550;
+  padding: 9px 15px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+}

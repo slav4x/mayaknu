@@ -23,7 +23,7 @@ export const articles = Array.from(
 export function content(path: string) {
   const tool = tools.find((t) => t[0] === path);
   const raw = path === "/blog/" ? "" : read(tool?.[3] ?? path.slice(1, -1));
-  const parts = raw.split("\n# ")[1]?.split("\n\n") ?? [];
+  const parts = raw.split(/^# /m)[1]?.split("\n\n") ?? [];
   const [heading, lead, field, ...rest] = parts;
   if (raw && heading !== pages[path].h1) throw Error(path);
   const text = tool ? rest.join("\n\n") : parts.slice(1).join("\n\n");
@@ -50,3 +50,39 @@ export function content(path: string) {
 }
 
 export { tools };
+
+export function previewId(path: string) {
+  return path === "/" ? "home" : path.slice(1, -1).replaceAll("/", "-");
+}
+
+export const info = [
+  ["/about/", "О проекте"],
+  ["/how-it-works/", "Как работает"],
+  ["/contacts/", "Контакты"],
+  ["/privacy/", "Конфиденциальность"],
+] as const;
+
+export function articleInfo(path: string) {
+  if (!articles.some((a) => a.url === path)) return null;
+  const raw = read(path.slice(1, -1));
+  const published = raw.match(/^Published (\S+)$/m)?.[1];
+  const modified = raw.match(/^Modified (\S+)$/m)?.[1];
+  for (const value of [published, modified]) {
+    if (
+      value &&
+      (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(value) ||
+        isNaN(Date.parse(value)))
+    )
+      throw Error("Неверная дата статьи " + path);
+  }
+  if (modified && (!published || Date.parse(modified) < Date.parse(published)))
+    throw Error("Проверьте даты " + path);
+  const words = raw.split("\n# ")[1].match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  return {
+    author: "Маякну",
+    shortTitle: raw.match(/^ShortTitle (.+)$/m)?.[1],
+    published,
+    modified,
+    minutes: Math.max(1, Math.ceil(words / 200)),
+  };
+}

@@ -40,7 +40,7 @@ type Report = {
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
-  invalid_input: "Проверьте адрес. Пример — https://example.ru/catalog",
+  invalid_input: "Проверьте адрес. Пример — https://example.com/catalog",
   rate_limited: "Слишком много проверок. Повторите через минуту.",
   dns_error: "Не удалось определить IP-адрес домена",
   connect_error: "Не удалось подключиться к серверу",

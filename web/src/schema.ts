@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import { articles, pages, tools } from "./content";
+import { articleInfo, previewId, articles, pages, tools } from "./content";
 
 function faqFromMarkdown(markdown: string) {
   const section = markdown
@@ -32,10 +32,23 @@ export function structuredData(canonical: URL, markdown: string) {
   const ref = (id: string) => ({ "@id": absolute(id) });
   const tool = tools.find((t) => t[0] === path);
   const index = path === "/blog/";
+  const article = articleInfo(path);
+  const image = absolute("/og/" + previewId(path) + ".png");
+  const author = {
+    "@type": "Organization",
+    name: "Маякну",
+    url: absolute("/about/"),
+  };
+  const meta = (article: NonNullable<ReturnType<typeof articleInfo>>) => ({
+    author,
+    datePublished: article.published,
+    dateModified: article.modified,
+    timeRequired: "PT" + article.minutes + "M",
+  });
   const crumbs = [
     { name: "Маякну", path: "/" },
-    ...(!tool && !index ? [{ name: "Блог", path: "/blog/" }] : []),
-    { name: h1, path },
+    ...(article ? [{ name: "Блог", path: "/blog/" }] : []),
+    { name: article?.shortTitle ?? h1, path },
   ];
   const site = {
     ...ref("/#website"),
@@ -46,13 +59,20 @@ export function structuredData(canonical: URL, markdown: string) {
   };
   const page = {
     ...ref("#page"),
-    "@type": index ? "CollectionPage" : "WebPage",
+    "@type": index
+      ? "CollectionPage"
+      : path === "/about/"
+        ? "AboutPage"
+        : path === "/contacts/"
+          ? "ContactPage"
+          : "WebPage",
     name: h1,
     url,
     description,
     inLanguage: "ru",
     isPartOf: ref("/#website"),
-    mainEntity: ref("#main"),
+    ...(tool || index || article ? { mainEntity: ref("#main") } : {}),
+    image,
     ...(path !== "/" && { breadcrumb: ref("#breadcrumbs") }),
   };
   const graph: Record<string, unknown>[] = [site, page];
@@ -74,6 +94,7 @@ export function structuredData(canonical: URL, markdown: string) {
     url,
     description,
     inLanguage: "ru",
+    image,
     mainEntityOfPage: ref("#page"),
   };
   if (tool) {
@@ -107,13 +128,16 @@ export function structuredData(canonical: URL, markdown: string) {
         headline: pages[url].h1,
         url: absolute(url),
         description: excerpt,
+        image: absolute("/og/" + previewId(url) + ".png"),
+        ...meta(articleInfo(url)!),
       })),
     });
-  } else {
+  } else if (article) {
     graph.push({
       ...main,
       "@type": "BlogPosting",
       headline: h1,
+      ...meta(article),
       isPartOf: ref("/blog/#main"),
       isAccessibleForFree: true,
     });
