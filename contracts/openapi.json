@@ -1,0 +1,813 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Маякну",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/check": {
+      "post": {
+        "operationId": "check",
+        "summary": "Разовая проверка публичного адреса",
+        "responses": {
+          "200": {
+            "description": "Результат наблюдения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "availability",
+                            "http-status",
+                            "redirects"
+                          ]
+                        },
+                        "steps": {
+                          "type": "array",
+                          "maxItems": 11,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "status": {
+                                "type": "integer",
+                                "minimum": 100,
+                                "maximum": 599
+                              },
+                              "to": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "queryChanged": {
+                                "type": "boolean"
+                              },
+                              "ttfbMs": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "status",
+                              "to",
+                              "queryChanged",
+                              "ttfbMs"
+                            ]
+                          }
+                        },
+                        "transitions": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "dns",
+                            "tcp",
+                            "tls",
+                            "http",
+                            "redirect",
+                            "done"
+                          ]
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "dns_error",
+                            "connect_error",
+                            "tls_error",
+                            "timeout",
+                            "http_error",
+                            "missing_location",
+                            "invalid_location",
+                            "loop",
+                            "limit",
+                            "blocked",
+                            "rate_limited"
+                          ]
+                        },
+                        "stoppedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "loopTo": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 11
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "steps",
+                        "transitions",
+                        "stage",
+                        "stop",
+                        "stoppedAt",
+                        "loopTo"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "ssl"
+                          ]
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "checkedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "dns",
+                            "tcp",
+                            "tls",
+                            "done"
+                          ]
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "dns_error",
+                            "connect_error",
+                            "timeout",
+                            "tls_error"
+                          ]
+                        },
+                        "verdict": {
+                          "type": "string",
+                          "enum": [
+                            "valid",
+                            "invalid",
+                            "unknown"
+                          ]
+                        },
+                        "certificate": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "issuer": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "notBefore": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "notAfter": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "names": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "maxItems": 50
+                                },
+                                "truncated": {
+                                  "type": "boolean"
+                                },
+                                "nameMatch": {
+                                  "type": "boolean"
+                                },
+                                "chain": {
+                                  "type": "string",
+                                  "enum": [
+                                    "trusted",
+                                    "untrusted",
+                                    "unknown"
+                                  ]
+                                },
+                                "period": {
+                                  "type": "string",
+                                  "enum": [
+                                    "current",
+                                    "expired",
+                                    "future"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "issuer",
+                                "notBefore",
+                                "notAfter",
+                                "names",
+                                "truncated",
+                                "nameMatch",
+                                "chain",
+                                "period"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "host",
+                        "checkedAt",
+                        "stage",
+                        "stop",
+                        "verdict",
+                        "certificate"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "direct": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "availability",
+                      "steps": [
+                        {
+                          "url": "http://example.org/",
+                          "status": 200,
+                          "to": null,
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        }
+                      ],
+                      "transitions": 0,
+                      "stage": "done",
+                      "stop": "complete",
+                      "stoppedAt": null,
+                      "loopTo": null
+                    }
+                  },
+                  "missing": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "http-status",
+                      "steps": [
+                        {
+                          "url": "http://example.org/",
+                          "status": 301,
+                          "to": "https://example.org/",
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        },
+                        {
+                          "url": "https://example.org/",
+                          "status": 404,
+                          "to": null,
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        }
+                      ],
+                      "transitions": 1,
+                      "stage": "done",
+                      "stop": "complete",
+                      "stoppedAt": null,
+                      "loopTo": null
+                    }
+                  },
+                  "cycle": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "redirects",
+                      "steps": [
+                        {
+                          "url": "http://example.org/",
+                          "status": 302,
+                          "to": "https://example.org/",
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        },
+                        {
+                          "url": "https://example.org/",
+                          "status": 302,
+                          "to": "http://example.org/",
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        }
+                      ],
+                      "transitions": 1,
+                      "stage": "redirect",
+                      "stop": "loop",
+                      "stoppedAt": "https://example.org/",
+                      "loopTo": 1
+                    }
+                  },
+                  "partial": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "http-status",
+                      "steps": [
+                        {
+                          "url": "http://example.org/",
+                          "status": 301,
+                          "to": "https://example.org/",
+                          "queryChanged": false,
+                          "ttfbMs": 100
+                        }
+                      ],
+                      "transitions": 0,
+                      "stage": "tcp",
+                      "stop": "timeout",
+                      "stoppedAt": "https://example.org/",
+                      "loopTo": null
+                    }
+                  },
+                  "expired": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "ssl",
+                      "host": "example.org",
+                      "checkedAt": "2026-12-18T07:00:00Z",
+                      "stage": "done",
+                      "stop": "complete",
+                      "verdict": "invalid",
+                      "certificate": {
+                        "issuer": "Example CA",
+                        "notBefore": "2025-12-01T00:00:00Z",
+                        "notAfter": "2026-12-01T00:00:00Z",
+                        "names": [
+                          "example.org"
+                        ],
+                        "truncated": false,
+                        "nameMatch": true,
+                        "chain": "unknown",
+                        "period": "expired"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "invalid_input": {
+                    "value": {
+                      "code": "invalid_input",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "code": "forbidden",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "too_large": {
+                    "value": {
+                      "code": "too_large",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "unsupported_media": {
+                    "value": {
+                      "code": "unsupported_media",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "rate_limited": {
+                    "value": {
+                      "code": "rate_limited",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Секунды до повтора"
+              }
+            }
+          },
+          "500": {
+            "description": "internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "internal": {
+                    "value": {
+                      "code": "internal",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "forbidden",
+                        "too_large",
+                        "unsupported_media",
+                        "rate_limited",
+                        "internal",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "code"
+                  ]
+                },
+                "examples": {
+                  "unavailable": {
+                    "value": {
+                      "code": "unavailable",
+                      "requestId": "demo-02"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "availability",
+                      "http-status",
+                      "redirects",
+                      "ssl"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "kind",
+                  "target"
+                ]
+              },
+              "examples": {
+                "direct": {
+                  "value": {
+                    "kind": "availability",
+                    "target": "http://example.org/"
+                  }
+                },
+                "missing": {
+                  "value": {
+                    "kind": "http-status",
+                    "target": "http://example.org/"
+                  }
+                },
+                "cycle": {
+                  "value": {
+                    "kind": "redirects",
+                    "target": "http://example.org/"
+                  }
+                },
+                "partial": {
+                  "value": {
+                    "kind": "http-status",
+                    "target": "http://example.org/"
+                  }
+                },
+                "expired": {
+                  "value": {
+                    "kind": "ssl",
+                    "target": "http://example.org/"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

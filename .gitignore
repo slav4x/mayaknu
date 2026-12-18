@@ -1,0 +1,7 @@
+.local/
+node_modules/
+.astro/
+dist/
+.DS_Store
+.env
+api/mayaknu
