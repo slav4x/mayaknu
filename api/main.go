@@ -1,0 +1,183 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/json"
+	"errors"
+	"golang.org/x/net/publicsuffix"
+	"io"
+	"log"
+	"mime"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"sync"
+	"time"
+)
+
+type limiter struct {
+	sync.Mutex
+	hits   map[string][]time.Time
+	active map[string]int
+}
+
+var limits = limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
+
+func (l *limiter) enter(key string, n, parallel int) bool {
+	l.Lock()
+	defer l.Unlock()
+	cutoff := time.Now().Add(-time.Minute)
+	for k, t := range l.hits {
+		for len(t) > 0 && t[0].Before(cutoff) {
+			t = t[1:]
+		}
+		if len(t) == 0 {
+			delete(l.hits, k)
+		} else {
+			l.hits[k] = t
+		}
+	}
+	if len(l.hits) >= 4096 || len(l.hits[key]) >= n || l.active[key] >= parallel {
+		return false
+	}
+	l.hits[key] = append(l.hits[key], time.Now())
+	l.active[key]++
+	return true
+}
+func (l *limiter) leave(key string) {
+	l.Lock()
+	defer l.Unlock()
+	l.active[key]--
+	if l.active[key] == 0 {
+		delete(l.active, key)
+	}
+}
+
+var slots = make(chan struct{}, 24)
+
+func check(w http.ResponseWriter, q *http.Request) {
+	id := rand.Text()
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Robots-Tag", "noindex")
+	fail := func(n int, code string) {
+		if n == 429 {
+			w.Header().Set("Retry-After", "60")
+		}
+		w.WriteHeader(n)
+		json.NewEncoder(w).Encode(M{"requestId": id, "code": code})
+	}
+	if origin := q.Header.Get("Origin"); origin != "" && origin != "http://"+q.Host {
+		fail(403, "forbidden")
+		return
+	}
+	if typ, _, _ := mime.ParseMediaType(q.Header.Get("Content-Type")); typ != "application/json" {
+		fail(415, "unsupported_media")
+		return
+	}
+	var input struct {
+		Kind   string
+		Target string
+	}
+	data, e := io.ReadAll(http.MaxBytesReader(w, q.Body, 8192))
+	if e != nil {
+		fail(413, "too_large")
+		return
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&input) != nil || !errors.Is(dec.Decode(new(any)), io.EOF) {
+		fail(400, "invalid_input")
+		return
+	}
+	switch input.Kind {
+	case "availability", "redirects", "http-status", "ssl":
+	default:
+		fail(400, "invalid_input")
+		return
+	}
+	u, issue := parse(input.Target)
+	if issue != "" {
+		if issue == "forbidden" {
+			fail(403, issue)
+		} else {
+			fail(400, issue)
+		}
+		return
+	}
+	ip, _, _ := net.SplitHostPort(q.RemoteAddr)
+	if !limits.enter(ip, 10, 10) {
+		fail(429, "rate_limited")
+		return
+	}
+	defer limits.leave(ip)
+	select {
+	case slots <- struct{}{}:
+		defer func() { <-slots }()
+	default:
+		fail(503, "unavailable")
+		return
+	}
+	domains := map[string]bool{}
+	defer func() {
+		for k := range domains {
+			limits.leave(k)
+		}
+	}()
+	lookup := func(ctx context.Context, h string) ([]netip.Addr, string) {
+		d, e := publicsuffix.EffectiveTLDPlusOne(h)
+		if e != nil {
+			d = h
+		}
+		if !domains[d] {
+			if !limits.enter(d, 30, 3) {
+				return nil, "rate_limited"
+			}
+			domains[d] = true
+		}
+		return resolve(ctx, h)
+	}
+	start := time.Now()
+	ctx, cancel := context.WithTimeout(q.Context(), 12*time.Second)
+	defer cancel()
+	loc := os.Getenv("PROBE_LOCATION")
+	if loc == "" {
+		loc = "Локальный сервер"
+	}
+	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC(), "location": loc}
+	if input.Kind == "ssl" {
+		r["host"] = u.Host
+		r["checkedAt"] = start.UTC()
+		r["certificate"] = nil
+		r["verdict"] = "unknown"
+		r["stage"] = "dns"
+		ips, issue := lookup(ctx, u.Host)
+		r["stop"] = issue
+		if issue == "" {
+			ssl(ctx, u.Host, ips, r)
+		}
+	} else {
+		inspect(ctx, u, r, lookup, measure)
+	}
+	if s, ok := r["steps"].([]M); !ok || len(s) == 0 {
+		if r["stop"] == "blocked" {
+			fail(403, "forbidden")
+			return
+		}
+		if r["stop"] == "rate_limited" {
+			fail(429, "rate_limited")
+			return
+		}
+	}
+	r["durationMs"] = time.Since(start).Milliseconds()
+	log.Printf("%s %s %s %s %dms", id, input.Kind, r["stage"], r["stop"], r["durationMs"])
+	json.NewEncoder(w).Encode(r)
+}
+func main() {
+	http.HandleFunc("POST /api/v1/check", check)
+	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
+	log.Fatal((&http.Server{Addr: ":8080", ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())
+}

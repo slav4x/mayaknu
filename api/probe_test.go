@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"net/http/httptest"
+	"net/netip"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestTarget(t *testing.T) {
+	for _, s := range []string{"127.0.0.1", "https://[::1]", "http://user@example.com", "ftp://example.com", "foo.local", "example.com:2222", "foo.internal", "https://a.com:9999"} {
+		if _, e := parse(s); e == "" {
+			t.Error(s)
+		}
+	}
+	for _, s := range []string{"127.0.0.1", "::ffff:10.0.0.1", "169.254.169.254", "fc00::1", "192.168.1.1", "100.64.0.1"} {
+		if public(netip.MustParseAddr(s)) {
+			t.Error(s)
+		}
+	}
+	u, _ := parse("http://пример.рф/Cat?a=b#z")
+	if safe(u) != "http://xn--e1afmkfd.xn--p1ai/Cat" {
+		t.Error(u)
+	}
+}
+func TestSteps(t *testing.T) {
+	for _, test := range []struct {
+		loc, stop string
+		n         int
+	}{{"/b", "complete", 2}, {"/", "loop", 1}, {"http://127.0.0.1", "blocked", 1}, {"", "missing_location", 1}, {"?x=1", "loop", 2}} {
+		u, _ := parse("example.org")
+		r := M{}
+		inspect(context.Background(), u, r, func(context.Context, string) ([]netip.Addr, string) { return nil, "" }, func(_ context.Context, v *url.URL, _ []netip.Addr, _ time.Time) (int, []string, any, string, string) {
+			if v.Path == "/b" {
+				return 404, nil, 3, "done", "complete"
+			}
+			return 301, []string{test.loc}, 2, "done", "complete"
+		})
+		if r["stop"] != test.stop || len(r["steps"].([]M)) != test.n {
+			t.Fatal(r)
+		}
+	}
+}
+func TestReject(t *testing.T) {
+	for _, data := range []string{`{"kind":"ssl","target":"localhost"}`, `{"kind":"ssl","target":"example.com","method":"POST"}`} {
+		w := httptest.NewRecorder()
+		q := httptest.NewRequest("POST", "/api/v1/check", strings.NewReader(data))
+		q.Header.Set("Content-Type", "application/json")
+		check(w, q)
+		if w.Code < 400 {
+			t.Fatal(data)
+		}
+	}
+}
