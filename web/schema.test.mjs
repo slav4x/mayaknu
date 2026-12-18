@@ -8,7 +8,14 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 8);
+  assert.equal(urls.length, 12);
+  const previews = new Set();
+  const origin = new URL(urls[0]).origin;
+  assert.ok(
+    (await (await page.request.get("/robots.txt")).text()).includes(
+      "Sitemap: " + origin + "/sitemap.xml",
+    ),
+  );
   let count = 0;
   for (const url of urls) {
     const { pathname } = new URL(url);
@@ -29,9 +36,46 @@ try {
       await page.locator('[rel="canonical"]').getAttribute("href"),
     );
     assert.equal(byType("WebSite").name, "Маякну");
-    const main = nodes.find((n) => n["@id"] === current.mainEntity["@id"]);
-    assert.equal(main.url, url);
-    assert.equal(main.name, h1);
+    const main = nodes.find((n) => n["@id"] === current.mainEntity?.["@id"]);
+    const preview = await page
+      .locator('[property="og:image"]')
+      .getAttribute("content");
+    assert.equal(new URL(preview).origin, origin);
+    assert.equal(current.image, preview);
+    previews.add(preview);
+    const image = await page.request.get(new URL(preview).pathname);
+    assert.equal(image.headers()["content-type"], "image/png");
+    const png = await image.body();
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    for (const href of hrefs) {
+      assert(!/example\.(ru|com)/.test(href), href);
+      if (href.startsWith("/")) assert(urls.includes(origin + href), href);
+    }
+    for (const suffix of ["index.html?keep=1", "/?keep=1"]) {
+      const res = await page.request.get(
+        "http://127.0.0.1:4321" + pathname + suffix,
+        { maxRedirects: 0 },
+      );
+      assert.equal(res.status(), 308);
+      assert.equal(res.headers().location, pathname + "?keep=1");
+    }
+    if (!main) {
+      assert(
+        ["AboutPage", "ContactPage", "WebPage"].includes(current["@type"]),
+      );
+      assert(
+        !pathname.startsWith("/blog/") &&
+          !pathname.startsWith("/tools/") &&
+          pathname !== "/",
+      );
+    } else {
+      assert.equal(main.url, url);
+      assert.equal(main.name, h1);
+    }
     assert.equal(await page.locator('[property="og:locale"]').count(), 1);
     if (pathname !== "/") {
       const trail = byType("BreadcrumbList").itemListElement;
@@ -63,7 +107,19 @@ try {
     } else if (pathname.startsWith("/blog/")) {
       assert.equal(main["@type"], "BlogPosting");
       assert.equal(main.headline, h1);
-    } else {
+      assert.equal(main.image, preview);
+      assert.equal(
+        main.author.name,
+        await page.locator(".byline a").textContent(),
+      );
+      assert.equal(
+        main.datePublished ?? null,
+        (await page.locator("time").first().count())
+          ? await page.locator("time").first().getAttribute("datetime")
+          : null,
+      );
+      assert.match(main.timeRequired, /^PT[1-9]\d*M$/);
+    } else if (main) {
       assert.equal(main["@type"], "WebApplication");
       assert.equal(main.offers.price, 0);
       const visible = await page.locator("#faq").evaluate((el) => {
@@ -85,10 +141,12 @@ try {
       );
       count += faq.length;
     }
-    console.log(pathname, main["@type"]);
+    console.log(pathname, (main ?? current)["@type"]);
   }
   assert.equal(count, 12);
-  await page.goto("/gone/");
+  assert.equal(previews.size, urls.length);
+  for (const path of ["/404.html", "/gone/"])
+    assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),
     0,

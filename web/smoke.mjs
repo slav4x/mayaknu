@@ -36,10 +36,10 @@ try {
     }
   }
   const xml = await (await page.request.get("/sitemap.xml")).text();
-  const urls = [...xml.matchAll(/<loc>https:\/\/mayaknu.ru([^<]+)/g)].map(
-    (m) => m[1],
+  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 8);
+  assert.equal(urls.length, 12);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of urls) {
     assert.equal((await page.goto(path)).status(), 200);
