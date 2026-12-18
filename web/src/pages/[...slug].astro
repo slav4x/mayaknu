@@ -2,12 +2,14 @@
 import {ClientRouter} from 'astro:transitions'
 import {pages,tools,articles,content} from '../content'
 import '../style.css'
+import {structuredData} from '../schema'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
 const home=path==='/', index=path==='/blog/'
 const {title,description,h1}=pages[path]
-const {tool,lead,label,example,button,html}=content(path)
+const {tool,lead,label,example,button,html,markdown}=content(path)
 const canonical=new URL(path,Astro.site)
+const {crumbs,json}=structuredData(canonical,markdown)
 const nav=[...tools,['/blog/','Блог']]
 ---
 <!doctype html>
@@ -16,7 +18,7 @@ const nav=[...tools,['/blog/','Блог']]
 <title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
 <meta property="og:url" content={canonical}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:site_name" content="Маякну"/><meta property="og:locale" content="ru_RU"/><meta property="og:type" content={tool||index?'website':'article'}/>
 <link rel="icon" href="/icon.svg"/><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin/>
-<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':home?'WebSite':tool?'WebApplication':index?'Blog':'BlogPosting',name:h1,url:canonical,description,inLanguage:'ru'})}/>
+<script type="application/ld+json" set:html={json}/>
 <ClientRouter />
 </head>
 <body>
@@ -41,7 +43,8 @@ const nav=[...tools,['/blog/','Блог']]
 </section>}
 {tool&&<section id="result" aria-live="polite" tabindex="-1" hidden></section>}
 <article>
-{!tool&&<><div class="crumb"><a href="/">Маякну</a>{!index&&<> / <a href="/blog/">Блог</a></>}</div><h1>{h1}</h1></>}
+{crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{h1}</span></div>}
+{!tool&&<h1>{h1}</h1>}
 {index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 </article>
 </main>

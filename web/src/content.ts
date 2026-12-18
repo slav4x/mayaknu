@@ -42,7 +42,10 @@ export function content(path: string) {
     label,
     example,
     button,
-    html: marked.parse(text, { async: false }),
+    markdown: text,
+    html: marked
+      .parse(text, { async: false })
+      .replace("<h2>Частые вопросы</h2>", '<h2 id="faq">Частые вопросы</h2>'),
   };
 }
 
