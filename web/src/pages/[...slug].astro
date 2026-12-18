@@ -2,6 +2,7 @@
 import {ClientRouter} from 'astro:transitions'
 import {pages,tools,articles,content} from '../content'
 import '../style.css'
+import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
@@ -17,7 +18,7 @@ const nav=[...tools,['/blog/','Блог']]
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
 <meta property="og:url" content={canonical}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:site_name" content="Маякну"/><meta property="og:locale" content="ru_RU"/><meta property="og:type" content={tool||index?'website':'article'}/>
-<link rel="icon" href="/icon.svg"/><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="icon" href="/icon.svg"/><link rel="preload" href={inter} as="font" type="font/woff2" crossorigin/>
 <script type="application/ld+json" set:html={json}/>
 <ClientRouter />
 </head>

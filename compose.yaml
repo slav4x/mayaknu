@@ -11,6 +11,8 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+      args:
+        SITE_ORIGIN: ${SITE_ORIGIN:-}
     depends_on: [api]
     ports:
       - "127.0.0.1:4321:80"

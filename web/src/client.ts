@@ -1,5 +1,5 @@
 import type { Step } from "./report";
-import { startMap } from "./map";
+
 import { tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
@@ -19,7 +19,11 @@ function setup() {
     }
   };
   document.addEventListener("keydown", escape);
-  const stop = document.querySelector(".sky") ? startMap() : null;
+  const sky=document.querySelector(".sky")
+  let stop: (()=>void)|undefined
+  if(sky) import("./map").then(({startMap})=>{
+    if(sky.isConnected) stop=startMap()
+  });
   let request: AbortController | undefined;
   document.addEventListener(
     "astro:before-swap",
