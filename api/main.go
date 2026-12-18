@@ -10,7 +10,6 @@ import (
 	"io"
 	"log"
 	"mime"
-	"net"
 	"net/http"
 	"net/netip"
 	"os"
@@ -50,7 +49,7 @@ func (l *limiter) enter(key string, n, parallel int) bool {
 	for len(hits) > 0 && !hits[0].After(now.Add(-time.Minute)) {
 		hits = hits[1:]
 	}
-	if len(l.hits) >= 4096 && len(hits) == 0 || len(hits) >= n || l.active[key] >= parallel {
+	if (len(l.hits) >= 4096 && len(hits) == 0) || len(hits) >= n || l.active[key] >= parallel {
 		return false
 	}
 	l.hits[key] = append(hits, now)
@@ -74,13 +73,19 @@ func check(w http.ResponseWriter, q *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex")
 	fail := func(n int, code string) {
+		log.Printf("id=%s api=%d reason=%s", id, n, code)
 		if n == 429 {
 			w.Header().Set("Retry-After", "60")
 		}
 		w.WriteHeader(n)
 		json.NewEncoder(w).Encode(M{"requestId": id, "code": code})
 	}
-	if origin := q.Header.Get("Origin"); origin != "" && origin != "http://"+q.Host {
+	if !settings.allowed(q) {
+		fail(403, "forbidden")
+		return
+	}
+	ip, ok := settings.clientIP(q)
+	if !ok {
 		fail(403, "forbidden")
 		return
 	}
@@ -117,12 +122,6 @@ func check(w http.ResponseWriter, q *http.Request) {
 			fail(400, issue)
 		}
 		return
-	}
-	ip, _, _ := net.SplitHostPort(q.RemoteAddr)
-	if os.Getenv("LOCAL_CADDY") == "1" {
-		if client, err := netip.ParseAddr(q.Header.Get("X-Real-IP")); err == nil {
-			ip = client.String()
-		}
 	}
 	if !limits.enter(ip, 10, 10) {
 		fail(429, "rate_limited")
@@ -178,6 +177,10 @@ func check(w http.ResponseWriter, q *http.Request) {
 		inspect(ctx, u, r, lookup, measure)
 	}
 	if s, ok := r["steps"].([]M); !ok || len(s) == 0 {
+		if r["stop"] == "unavailable" {
+			fail(503, "unavailable")
+			return
+		}
 		if r["stop"] == "blocked" {
 			fail(403, "forbidden")
 			return
@@ -188,10 +191,19 @@ func check(w http.ResponseWriter, q *http.Request) {
 		}
 	}
 	r["durationMs"] = time.Since(start).Milliseconds()
-	log.Printf("%s %s %s %s %dms", id, input.Kind, r["stage"], r["stop"], r["durationMs"])
+	class := 0
+	if steps, ok := r["steps"].([]M); ok && len(steps) > 0 {
+		class = steps[len(steps)-1]["status"].(int) / 100
+	}
+	log.Printf("id=%s kind=%s stage=%s stop=%s class=%d elapsed=%dms", id, input.Kind, r["stage"], r["stop"], class, r["durationMs"])
 	json.NewEncoder(w).Encode(r)
 }
 func main() {
+	var err error
+	settings, err = loadPolicy()
+	if err != nil {
+		log.Fatal(err)
+	}
 	// Очистка даже при отсутствии новых запросов.
 	go func() {
 		ticker := time.NewTicker(10 * time.Second)
@@ -206,6 +218,7 @@ func main() {
 		addr = ":8080"
 	}
 	http.HandleFunc("POST /api/v1/check", check)
+	http.HandleFunc("GET /readyz", ready)
 	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
-	log.Fatal((&http.Server{Addr: addr, ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())
+	log.Fatal((&http.Server{Addr: addr, MaxHeaderBytes: 16 << 10, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())
 }

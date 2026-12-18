@@ -1,8 +1,36 @@
 services:
+  guard:
+    build:
+      context: ./api
+      dockerfile: guard/Dockerfile
+    environment:
+      DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11}
+      DENY_CIDRS: ${DENY_CIDRS:-}
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW, SETPCAP]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp, /run]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 5
   api:
     build: ./api
+    network_mode: service:guard
+    depends_on:
+      guard:
+        condition: service_healthy
+        restart: true
     environment:
       LOCAL_CADDY: "1"
+      TRUSTED_PROXY: web
+      SITE_ORIGIN: ${SITE_ORIGIN:-https://mayaknu.ru}
+      DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11}
+      DENY_CIDRS: ${DENY_CIDRS:-}
       PROBE_LOCATION: Локальный сервер · Docker
     read_only: true
     cap_drop: [ALL]

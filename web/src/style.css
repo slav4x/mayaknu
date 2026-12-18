@@ -418,3 +418,19 @@ article pre {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+@media (scripting: none) {
+  #menu {
+    display: none;
+  }
+  header {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  header #links {
+    display: flex;
+    position: static;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

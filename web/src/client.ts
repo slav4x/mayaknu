@@ -122,11 +122,20 @@ function setup() {
       if (!res.ok) {
         out.dataset.tone = "bad";
         out.textContent =
-          errors[data.code] ?? "Сервис временно недоступен. Повторите позже.";
+          res.status === 429 &&
+          /^\d+$/.test(res.headers.get("Retry-After") ?? "")
+            ? "Лимит проверок Маякну. Повторите через " +
+              res.headers.get("Retry-After") +
+              " с."
+            : (errors[data.code] ??
+              "Сервис временно недоступен. Повторите позже.");
         return;
       }
       renderReport(out, data, url.hostname);
+      const details = out.querySelector("details");
+      if (details) details.open = true;
       const summary = out.innerText;
+      if (details) details.open = false;
       const reading =
         data.kind === "ssl" || data.stage === "tls"
           ? ["/blog/https/", "Почему сайт не открывается по HTTPS"]
@@ -154,7 +163,22 @@ function setup() {
         controls.append(el);
         return el;
       }
-      action("Повторить", () => form.requestSubmit());
+      action("Повторить", () => {
+        form.requestSubmit();
+      });
+      const last: Step | undefined = data.steps?.at(-1);
+      if (
+        last &&
+        [404, 410].includes(last.status) &&
+        data.stop === "complete"
+      ) {
+        const root = new URL(last.url).origin + "/";
+        if (root !== url.href)
+          action("Проверить главную · " + new URL(root).hostname, () => {
+            input.value = root;
+            form.requestSubmit();
+          });
+      }
       const copy = action("Скопировать", async () => {
         try {
           await navigator.clipboard.writeText(summary);

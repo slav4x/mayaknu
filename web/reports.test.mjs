@@ -48,6 +48,68 @@ try {
           .screenshot({ path: "../.local/" + name + width + ".png" });
     }
   }
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  report = structuredClone(examples.expired.value);
+  report.verdict = "valid";
+  const cert = report.certificate;
+  cert.period = "current";
+  cert.names = Array.from(
+    { length: 50 },
+    (_, i) => "test" + i + ".example.org",
+  );
+  cert.truncated = true;
+  for (const [seconds, text] of [
+    [14 * 86400, "14 дн."],
+    [86400, "1 дн."],
+    [3600, "1 ч."],
+    [3599, "59 мин."],
+    [20, "меньше минуты"],
+  ]) {
+    cert.notAfter = new Date(
+      Date.parse(report.checkedAt) + seconds * 1000,
+    ).toISOString();
+    await page.click("form button");
+    await page.getByText("Скоро истекает · " + text, { exact: true }).waitFor();
+  }
+  await page.getByText("Скопировать", { exact: true }).click();
+  await page.getByText("Скопировано", { exact: true }).waitFor();
+  assert.ok(
+    (await page.evaluate(() => navigator.clipboard.readText())).includes(
+      cert.names.at(-1),
+    ),
+  );
+  await page.goto("/tools/http-status/");
+  report = structuredClone(examples.missing.value);
+  for (const status of [404, 410]) {
+    report.steps.at(-1).status = status;
+    await page.fill("input", "example.org/path");
+    await page.click("form button");
+    const next = page.waitForRequest("**/api/v1/check");
+    await page.getByRole("button", { name: /Проверить главную/ }).click();
+    assert.equal((await next).postDataJSON().target, "https://example.org/");
+    await page.waitForSelector("#result h2");
+  }
+  report.steps.at(-1).status = 429;
+  await page.click("form button");
+  await page.waitForSelector("#result h2");
+  assert.match(await page.innerText("#result h2"), /Сайт ограничил/);
+  await page.route("**/api/v1/check", (route) =>
+    route.fulfill({
+      status: 429,
+      headers: { "Retry-After": "37" },
+      json: { code: "rate_limited" },
+    }),
+  );
+  await page.click("form button");
+  await page.getByText(/через 37 с/).waitFor();
+  const plain = await browser.newPage({
+    baseURL: "http://127.0.0.1:4321",
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 680 },
+  });
+  await plain.goto("/");
+  assert.ok(await plain.locator("nav a").first().isVisible());
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

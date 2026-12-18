@@ -21,13 +21,13 @@ func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time)
 	current.Store("tcp")
 	var first atomic.Int64
 	first.Store(-1)
-	tr := &http.Transport{DisableKeepAlives: true, DisableCompression: true, MaxResponseHeaderBytes: 32768, TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second, DialContext: func(c context.Context, _, _ string) (net.Conn, error) { return connect(c, ips, port(u)) }}
+	tr := &http.Transport{DisableKeepAlives: true, DisableCompression: true, MaxResponseHeaderBytes: 32768, TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second, DialContext: func(_ context.Context, _, _ string) (net.Conn, error) { return connect(ctx, ips, port(u)) }}
 	trace := &httptrace.ClientTrace{TLSHandshakeStart: func() { current.Store("tls") }, GotConn: func(httptrace.GotConnInfo) { current.Store("http") }, GotFirstResponseByte: func() { first.Store(time.Since(start).Milliseconds()) }}
 	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", u.String(), nil)
 	if err != nil {
 		return 0, nil, nil, "http", "http_error"
 	}
-	req.Header.Set("User-Agent", "MayaknuBot/1.0")
+	req.Header.Set("User-Agent", "MayaknuBot/1.0 (+"+settings.origin+"/contacts/)")
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
 		stage := current.Load().(string)
@@ -89,8 +89,12 @@ func inspect(ctx context.Context, u *url.URL, r M, lookup func(context.Context, 
 			r["stop"] = "missing_location"
 			return
 		}
+		if len(loc) != 1 || len(loc[0]) > 2048 {
+			r["stop"] = "invalid_location"
+			return
+		}
 		next, err := u.Parse(loc[0])
-		if len(loc) != 1 || err != nil || next.Host == "" {
+		if err != nil || next.Host == "" {
 			r["stop"] = "invalid_location"
 			return
 		}
@@ -127,9 +131,13 @@ func ssl(ctx context.Context, h string, ips []netip.Addr, r M) {
 		return
 	}
 	defer conn.Close()
+	verifyTLS(ctx, conn, h, nil, r)
+}
+
+func verifyTLS(ctx context.Context, conn net.Conn, h string, roots *x509.CertPool, r M) {
 	r["stage"] = "tls"
 	r["stop"] = "tls_error"
-	c := tls.Client(conn, &tls.Config{ServerName: h})
+	c := tls.Client(conn, &tls.Config{ServerName: h, RootCAs: roots})
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	err := c.HandshakeContext(ctx)
@@ -154,7 +162,7 @@ func ssl(ctx context.Context, h string, ips []netip.Addr, r M) {
 	for _, cert := range certs[1:] {
 		pool.AddCert(cert)
 	}
-	_, e = leaf.Verify(x509.VerifyOptions{Intermediates: pool, CurrentTime: now})
+	_, e := leaf.Verify(x509.VerifyOptions{Roots: roots, Intermediates: pool, CurrentTime: now})
 	chain := "trusted"
 	var ca x509.UnknownAuthorityError
 	if e != nil {

@@ -42,6 +42,7 @@ export const errors: Record<string, string> = {
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
   invalid_input: "Проверьте адрес. Пример — https://example.com/catalog",
   rate_limited: "Слишком много проверок. Повторите через минуту.",
+  unavailable: "Маякну временно не может завершить проверку. Повторите позже.",
   dns_error: "Не удалось определить IP-адрес домена",
   connect_error: "Не удалось подключиться к серверу",
   tls_error: "Не удалось установить защищённое соединение",
@@ -334,6 +335,7 @@ export function renderReport(out: HTMLElement, r: Report, host: string) {
       http: "Ожидание ответа HTTP",
       redirect: "Перенаправление",
     };
+    if (r.stop === "timeout") out.append(line("До таймаута", ms(r.durationMs)));
     out.append(line("Этап остановки", stages[r.stage] ?? r.stage));
     if (r.stoppedAt) out.append(line("Адрес", r.stoppedAt));
   }

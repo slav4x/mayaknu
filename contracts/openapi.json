@@ -125,6 +125,7 @@
                             "loop",
                             "limit",
                             "blocked",
+                            "unavailable",
                             "rate_limited"
                           ]
                         },
