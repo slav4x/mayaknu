@@ -69,7 +69,7 @@ const nav=[...tools,['/blog/','Блог']]
 </div>
 <ArticleGuide path={path}/>
 </>}
-{index&&<p>Инструкции для владельцев сайтов и разработчиков. Разбираемся, почему страницы не открываются, как проверить HTTPS и где искать потерянные заявки.</p>}
+{index&&<p>Разбираемся, почему сайт не открывается на телефоне или в браузере, как проверить DNS и HTTPS и где искать потерянные заявки.</p>}
 {index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 </article>
 </main>

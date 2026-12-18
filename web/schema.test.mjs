@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 12);
+  assert.equal(urls.length, 20);
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   assert.ok(
