@@ -1,4 +1,4 @@
-import { goal } from "./metrika";
+import { checkStarted, goal } from "./metrika";
 import type { Step } from "./report";
 
 import { tools } from "./tools";
@@ -100,7 +100,7 @@ function setup() {
       return;
     }
     const target = form.dataset.kind === "ssl" ? url.hostname : raw;
-    goal("check_start", form.dataset.kind);
+    checkStarted(form.dataset.kind, url);
     button.disabled = true;
     out.hidden = false;
     out.removeAttribute("data-tone");
@@ -194,6 +194,7 @@ function setup() {
       const copy = action("Скопировать", async () => {
         try {
           await navigator.clipboard.writeText(summary);
+          goal("result_copy", form.dataset.kind);
           copy.textContent = "Скопировано";
         } catch {
           const area = document.createElement("textarea");

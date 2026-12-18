@@ -100,7 +100,10 @@ type Goal =
   | "check_start"
   | "check_result"
   | "check_error"
-  | "check_retry";
+  | "check_retry"
+  | "tool_switch"
+  | "result_copy"
+  | "new_domain_check";
 export function goal(
   name: Goal,
   kind: string | undefined,
@@ -119,14 +122,29 @@ export function goal(
     // A blocked counter must not interrupt a check.
   }
 }
+let lastHost = "";
+export function checkStarted(kind: string | undefined, url: URL) {
+  if (consent !== "yes") return;
+  goal("check_start", kind);
+  const host = url.hostname.replace(/\.$/, "").replace(/^www\./, "");
+  if (lastHost && lastHost !== host) goal("new_domain_check", kind);
+  lastHost = host;
+}
+
 document.addEventListener("click", (event) => {
-  if (
-    !location.pathname.startsWith("/blog/") ||
-    location.pathname === "/blog/" ||
-    !(event.target instanceof Element)
-  )
-    return;
-  const link = event.target.closest<HTMLAnchorElement>("article a[href]");
-  if (link?.origin === location.origin)
-    goal("article_tool_click", tools.find((t) => t[0] === link.pathname)?.[2]);
+  if (!(event.target instanceof Element)) return;
+  const link = event.target.closest<HTMLAnchorElement>("a[href]");
+  if (!link || link.origin !== location.origin) return;
+  const destination = tools.find((t) => t[0] === link.pathname);
+  if (!destination) return;
+  const source = tools.find((t) => t[0] === location.pathname);
+  if (source && source !== destination) {
+    goal("tool_switch", destination[2]);
+  } else if (
+    location.pathname.startsWith("/blog/") &&
+    location.pathname !== "/blog/" &&
+    link.closest("article")
+  ) {
+    goal("article_tool_click", destination[2]);
+  }
 });

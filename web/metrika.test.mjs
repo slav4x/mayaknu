@@ -37,24 +37,28 @@ try {
   await page.click("#analytics [value=yes]");
   await page.waitForFunction(() => window.calls?.length === 2);
   await page.locator('header a[href="/tools/ssl/"]').click();
-  await page.waitForFunction(() => window.calls?.length === 3);
+  await page.waitForFunction(() => window.calls?.length === 4);
   const calls = await page.evaluate(() => window.calls);
   assert.deepEqual(
     calls.map((c) => c[1]),
-    ["init", "hit", "hit"],
+    ["init", "hit", "reachGoal", "hit"],
   );
   assert.ok(calls.every((c) => c[0] === 115193251));
   assert.ok(calls[0][2].webvisor && calls[0][2].defer);
-  assert.equal(calls[2][2], baseURL + "/tools/ssl/");
+  assert.deepEqual(calls[2].slice(2), [
+    "tool_switch",
+    { page_id: "home", kind: "ssl" },
+  ]);
+  assert.equal(calls[3][2], baseURL + "/tools/ssl/");
   await page.route("**/api/v1/check", (route) =>
     route.fulfill({ status: 503, json: { code: "unavailable" } }),
   );
   await page.fill("#target", "marker.example.org");
   await page.click("form button");
-  await page.waitForFunction(() => window.calls.length === 5);
+  await page.waitForFunction(() => window.calls.length === 6);
   const events = await page.evaluate(() => window.calls);
   assert.deepEqual(
-    events.slice(3).map((c) => c[2]),
+    events.slice(4).map((c) => c[2]),
     ["check_start", "check_error"],
   );
   assert.ok(!JSON.stringify(events).includes("marker"));
@@ -82,6 +86,56 @@ try {
     "check_start",
     "check_result",
   ]);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw Error("denied");
+        },
+      },
+      configurable: true,
+    }),
+  );
+  const copy = page.getByRole("button", { name: "Скопировать", exact: true });
+  await copy.click();
+  await page.waitForSelector("#result textarea", { state: "attached" });
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => {} },
+    }),
+  );
+  await copy.click();
+  await page.getByText("Скопировано", { exact: true }).waitFor();
+  for (const host of [
+    "http://www.EXAMPLE.org./path?a=marker",
+    "marker.example.net",
+    "marker.example.net/other",
+  ]) {
+    await page.fill("#target", host);
+    await page.click("form button");
+    await page.waitForSelector("#result h2");
+  }
+  await page.locator('.actions a[href="/tools/ssl/"]').click();
+  await page.waitForURL("**/tools/ssl/");
+  const extra = await page.evaluate(() =>
+    window.calls.filter((c) => c[1] === "reachGoal").slice(6),
+  );
+  assert.deepEqual(
+    extra.map((c) => c[2]),
+    [
+      "result_copy",
+      "check_start",
+      "check_result",
+      "check_start",
+      "new_domain_check",
+      "check_result",
+      "check_start",
+      "check_result",
+      "tool_switch",
+    ],
+  );
+  assert.ok(!JSON.stringify(extra).includes("marker"));
+  assert.deepEqual(extra[4][3], { page_id: "home", kind: "availability" });
   await page.click("#cookies");
   await Promise.all([
     page.waitForEvent("load"),
