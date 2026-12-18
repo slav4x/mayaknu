@@ -96,18 +96,11 @@ nav [aria-current] {
   z-index: -1;
   overflow: hidden;
 }
-canvas {
+.sky canvas {
   position: absolute;
   inset: 0;
-}
-#pause {
-  position: absolute;
-  right: 6vw;
-  bottom: 32px;
-  border: 1px solid #ddd;
-  border-radius: 50%;
-  padding: 10px;
-  background: white;
+  width: 100%;
+  height: 100%;
 }
 .intro {
   width: 100%;
@@ -269,7 +262,7 @@ body:has(#result:not([hidden])) .hero {
   min-height: auto;
   padding: 35px 20px;
 }
-body:has(#result:not([hidden])) :is(.sky, #pause) {
+body:has(#result:not([hidden])) .sky {
   display: none;
 }
 #result {

@@ -5,6 +5,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
     baseURL: "http://127.0.0.1:4321",
+    deviceScaleFactor: 2,
     viewport: { width: 1366, height: 840 },
   });
   for (const [status, body, type] of [
@@ -39,6 +40,16 @@ try {
     ["/tools/ssl/", "example.com"],
   ]) {
     await page.goto(path);
+    if (path === "/") {
+      await page.waitForSelector(".sky canvas[style]");
+      assert.equal(await page.locator("#pause").count(), 0);
+      assert.equal(await page.locator(".sky canvas").evaluateAll((layers) =>
+        layers.length === 2 && layers.every((layer) =>
+          layer.clientWidth === layer.parentElement.clientWidth &&
+          layer.clientHeight === layer.parentElement.clientHeight
+        )
+      ), true);
+    }
     await page.fill("input", target);
     const response = page.waitForResponse("**/api/v1/check");
     await page.click("form button");

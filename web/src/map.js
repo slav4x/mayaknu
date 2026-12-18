@@ -11,7 +11,6 @@ export function startMap() {
     mobile,
     paths = [],
     motion = matchMedia("(prefers-reduced-motion: reduce)"),
-    paused = motion.matches,
     t = 0,
     last = 0,
     frame;
@@ -166,28 +165,13 @@ export function startMap() {
       last = now;
       draw();
     }
-    if (!paused && visible) frame = requestAnimationFrame(tick);
+    if (!motion.matches && visible) frame = requestAnimationFrame(tick);
   }
   function play() {
     cancelAnimationFrame(frame);
-    $("#pause").setAttribute(
-      "aria-label",
-      paused ? "Включить анимацию" : "Остановить анимацию",
-    );
-    $("#pause path").setAttribute(
-      "d",
-      paused ? "M7 5l11 7-11 7z" : "M9 5v14m6-14v14",
-    );
-    if (!paused && visible) frame = requestAnimationFrame(tick);
+    if (!motion.matches && visible) frame = requestAnimationFrame(tick);
   }
-  $("#pause").onclick = () => {
-    paused = !paused;
-    play();
-  };
-  motion.onchange = () => {
-    paused = motion.matches;
-    play();
-  };
+  motion.onchange = play;
 
   const size = new ResizeObserver(build),
     view = new IntersectionObserver(([entry]) => {
