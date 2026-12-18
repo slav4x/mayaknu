@@ -409,3 +409,12 @@ article pre {
   border: 1px solid #ddd;
   border-radius: 9px;
 }
+
+#privacy-note {
+  margin: 6px auto 0;
+  text-wrap: balance;
+}
+#privacy-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

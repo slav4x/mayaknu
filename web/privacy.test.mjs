@@ -1,0 +1,81 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+
+const baseURL = "http://127.0.0.1:4321";
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ baseURL });
+  const page = await ctx.newPage();
+  const thirdParty = new Set(),
+    responses = [];
+  page.on("request", (req) => {
+    const origin = new URL(req.url()).origin;
+    if (origin !== baseURL) thirdParty.add(origin);
+  });
+  page.on("response", (resp) => responses.push(resp.headerValue("set-cookie")));
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname,
+  );
+  assert.equal(paths.length, 12);
+  const marker = "test-check-576";
+  for (const path of paths) {
+    await page.goto(path);
+    if (path === "/contacts/") {
+      assert.equal(
+        await page.locator('a[href="mailto:support@mayaknu.ru"]').count(),
+        1,
+      );
+      assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
+    }
+    if (await page.locator("form").count()) {
+      const ssl = path === "/tools/ssl/";
+      const target = "https://example.com/?test=" + marker;
+      await page.fill("#target", target + "#private-fragment");
+      const response = page.waitForResponse(
+        (r) => r.url() === baseURL + "/api/v1/check",
+      );
+      await page.click("form button");
+      const res = await response;
+      assert.equal(res.status(), 200);
+      assert.equal(
+        res.request().postDataJSON().target,
+        ssl ? "example.com" : target,
+      );
+      assert.equal(await res.request().headerValue("cookie"), null);
+      assert.equal((await res.text()).includes(marker), false);
+      await page.waitForSelector("#result h2");
+      assert.equal((await page.innerText("#result")).includes(marker), false);
+      if (path === "/") {
+        await page.click('.actions a[href="/tools/ssl/"]');
+        await page.waitForURL("**/tools/ssl/");
+        await page.waitForFunction(
+          () => document.querySelector("#target")?.value === "example.com",
+        );
+      }
+    }
+    const state = await page.evaluate(async () => ({
+      storage: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+      values: Object.values(sessionStorage),
+      db: await indexedDB.databases(),
+      caches: await caches.keys(),
+      workers: (await navigator.serviceWorker.getRegistrations()).length,
+    }));
+    assert(state.session.every((k) => k.startsWith("astro:scroll-positions:")));
+    assert(!JSON.stringify(state.values).includes(marker));
+    assert.equal(
+      state.storage.length +
+        state.db.length +
+        state.caches.length +
+        state.workers,
+      0,
+    );
+  }
+  assert.equal((await ctx.cookies()).length, 0);
+  assert((await Promise.all(responses)).every((h) => h === null));
+  assert.deepEqual([...thirdParty], []);
+  console.log("Privacy checks passed on", paths.length, "pages");
+} finally {
+  await browser.close();
+}

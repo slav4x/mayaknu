@@ -46,9 +46,10 @@ const nav=[...tools,['/blog/','Блог']]
 <form data-kind={tool[2]} autocomplete="off">
 <label for="target">{label}</label>
 <div class="bar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
-<input id="target" placeholder={example} inputmode="url" aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
+<input id="target" placeholder={example} inputmode="url" aria-describedby="hint privacy-note" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span>→</span></button></div>
 <small id="hint">{tool[2]==='ssl'?'Порт 443 · Домены с www и без него проверяются отдельно':'Бесплатно, без регистрации · Только публичные адреса без паролей'}</small>
+<small id="privacy-note">Не вводите личные данные и ссылки для входа. <a href="/privacy/">Как используются данные</a></small>
 <noscript>Для проверки включите JavaScript.</noscript>
 </form>
 </div>
