@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./api
+    environment:
+      LOCAL_CADDY: "1"
+      PROBE_LOCATION: Локальный сервер · Docker
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:4321:80"

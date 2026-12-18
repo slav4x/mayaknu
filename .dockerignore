@@ -1,0 +1,7 @@
+.git
+.local
+web/node_modules
+web/.astro
+web/dist
+docs/inter
+docs/*.html

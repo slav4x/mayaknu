@@ -182,7 +182,11 @@ func check(w http.ResponseWriter, q *http.Request) {
 	json.NewEncoder(w).Encode(r)
 }
 func main() {
+	addr := "127.0.0.1:8080"
+	if os.Getenv("LOCAL_CADDY") == "1" {
+		addr = ":8080"
+	}
 	http.HandleFunc("POST /api/v1/check", check)
 	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
-	log.Fatal((&http.Server{Addr: ":8080", ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())
+	log.Fatal((&http.Server{Addr: addr, ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())
 }
