@@ -43,10 +43,10 @@ const nav=[...tools,['/blog/','Блог']]
 {tool&&<section class:list={['hero',{home}]}>
 {home&&<div class="sky" aria-hidden="true"><canvas></canvas><canvas></canvas></div>}
 <div class="intro"><h1>{h1}</h1><p>{lead}</p>
-<form data-kind={tool[2]} autocomplete="off">
+<form class="ym-hide-content" data-kind={tool[2]} autocomplete="off">
 <label for="target">{label}</label>
 <div class="bar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
-<input id="target" placeholder={example} inputmode="url" aria-describedby="hint privacy-note" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
+<input class="ym-disable-keys" id="target" placeholder={example} inputmode="url" aria-describedby="hint privacy-note" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span>→</span></button></div>
 <small id="hint">{tool[2]==='ssl'?'Порт 443 · Домены с www и без него проверяются отдельно':'Бесплатно, без регистрации · Только публичные адреса без паролей'}</small>
 <small id="privacy-note">Не вводите личные данные и ссылки для входа. <a href="/privacy/">Как используются данные</a></small>
@@ -55,7 +55,7 @@ const nav=[...tools,['/blog/','Блог']]
 </div>
 {home&&<button id="pause" aria-label="Остановить анимацию"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 5v14m6-14v14"/></svg></button>}
 </section>}
-{tool&&<section id="result" aria-live="polite" tabindex="-1" hidden></section>}
+{tool&&<section class="ym-hide-content" id="result" aria-live="polite" tabindex="-1" hidden></section>}
 <article>
 {crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
 {!tool&&<h1>{h1}</h1>}
@@ -72,6 +72,10 @@ const nav=[...tools,['/blog/','Блог']]
 {index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 </article>
 </main>
-<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
+<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}<button hidden id="cookies">Настройки cookies</button></div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
+<aside id="analytics" hidden aria-label="Настройки аналитики">
+<p>Разрешить Яндекс Метрику? С помощью cookies и Вебвизора мы анализируем посещения и записи действий на сайте. <a href="/privacy/">Подробнее</a></p>
+<button value="no">Отказаться</button><button value="yes">Разрешить</button>
+</aside>
 <script>import '../client'</script>
 </body></html>

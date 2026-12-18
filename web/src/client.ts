@@ -1,3 +1,4 @@
+import { goal } from "./metrika";
 import type { Step } from "./report";
 
 import { tools } from "./tools";
@@ -99,6 +100,7 @@ function setup() {
       return;
     }
     const target = form.dataset.kind === "ssl" ? url.hostname : raw;
+    goal("check_start", form.dataset.kind);
     button.disabled = true;
     out.hidden = false;
     out.removeAttribute("data-tone");
@@ -120,6 +122,7 @@ function setup() {
       if (controller.signal.aborted) return;
       out.replaceChildren();
       if (!res.ok) {
+        goal("check_error", form.dataset.kind, "error");
         out.dataset.tone = "bad";
         out.textContent =
           res.status === 429 &&
@@ -132,6 +135,14 @@ function setup() {
         return;
       }
       renderReport(out, data, url.hostname);
+      if (data.stop === "complete")
+        goal("check_result", form.dataset.kind, "complete");
+      else
+        goal(
+          "check_error",
+          form.dataset.kind,
+          data.steps?.length ? "partial" : "error",
+        );
       const details = out.querySelector("details");
       if (details) details.open = true;
       const summary = out.innerText;
@@ -164,6 +175,7 @@ function setup() {
         return el;
       }
       action("Повторить", () => {
+        goal("check_retry", form.dataset.kind);
         form.requestSubmit();
       });
       const last: Step | undefined = data.steps?.at(-1);
@@ -185,6 +197,7 @@ function setup() {
           copy.textContent = "Скопировано";
         } catch {
           const area = document.createElement("textarea");
+          area.className = "ym-disable-keys";
           area.value = summary;
           out.append(area);
           area.select();
@@ -226,6 +239,8 @@ function setup() {
         }
       }
     } catch {
+      if (!controller.signal.aborted)
+        goal("check_error", form.dataset.kind, "error");
       if (!controller.signal.aborted)
         out.textContent =
           "Проверка прервана. Проверьте соединение и повторите попытку.";

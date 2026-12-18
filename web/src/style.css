@@ -419,6 +419,50 @@ article pre {
   text-underline-offset: 3px;
 }
 
+#cookies {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+#analytics:not([hidden]) {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  width: min(390px, calc(100% - 32px));
+  padding: 16px;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  box-shadow: 0 6px 25px #0001;
+  font: 14px/1.45 system-ui;
+  max-height: 40vh;
+  overflow: auto;
+}
+#analytics p {
+  margin: 0 0 12px;
+}
+#analytics a {
+  text-decoration: underline;
+}
+#analytics button {
+  cursor: pointer;
+  background: #f3f4f6;
+  color: #222;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  margin-right: 6px;
+  font: inherit;
+}
+#analytics button:hover {
+  background: #e5e7eb;
+}
 @media (scripting: none) {
   #menu {
     display: none;
