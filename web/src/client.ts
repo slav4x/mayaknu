@@ -80,14 +80,16 @@ function setup() {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (button.disabled) return;
-    const target = input.value.trim();
+    const raw = input.value.trim().split("#", 1)[0];
     let url: URL;
     try {
-      url = new URL(target.includes("://") ? target : "https://" + target);
+      url = new URL(raw.includes("://") ? raw : "https://" + raw);
       if (
         !url.hostname.includes(".") ||
         url.username ||
         url.password ||
+        url.port ||
+        /[\\\s]/.test(raw) ||
         !["http:", "https:"].includes(url.protocol)
       )
         throw Error();
@@ -96,6 +98,7 @@ function setup() {
       input.reportValidity();
       return;
     }
+    const target = form.dataset.kind === "ssl" ? url.hostname : raw;
     button.disabled = true;
     out.hidden = false;
     out.removeAttribute("data-tone");
@@ -108,6 +111,7 @@ function setup() {
     try {
       const res = await fetch("/api/v1/check", {
         method: "POST",
+        credentials: "omit",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: form.dataset.kind, target }),
         signal,

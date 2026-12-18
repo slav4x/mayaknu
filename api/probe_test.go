@@ -87,3 +87,20 @@ func TestPartialAndLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestLimiterExpiry(t *testing.T) {
+	l := limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
+	if !l.enter("example.org", 1, 1) {
+		t.Fatal("first attempt rejected")
+	}
+	l.leave("example.org")
+	if l.enter("example.org", 1, 1) {
+		t.Fatal("limit not applied")
+	}
+	now := time.Now()
+	l.hits["other"] = []time.Time{now.Add(time.Minute)}
+	l.prune(now.Add(61 * time.Second))
+	if _, ok := l.hits["example.org"]; ok || len(l.hits["other"]) != 1 {
+		t.Fatal("unexpected cleanup")
+	}
+}

@@ -26,10 +26,10 @@ type limiter struct {
 
 var limits = limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
 
-func (l *limiter) enter(key string, n, parallel int) bool {
+func (l *limiter) prune(now time.Time) {
 	l.Lock()
 	defer l.Unlock()
-	cutoff := time.Now().Add(-time.Minute)
+	cutoff := now.Add(-time.Minute)
 	for k, t := range l.hits {
 		for len(t) > 0 && t[0].Before(cutoff) {
 			t = t[1:]
@@ -40,10 +40,20 @@ func (l *limiter) enter(key string, n, parallel int) bool {
 			l.hits[k] = t
 		}
 	}
-	if len(l.hits) >= 4096 || len(l.hits[key]) >= n || l.active[key] >= parallel {
+
+}
+func (l *limiter) enter(key string, n, parallel int) bool {
+	l.Lock()
+	defer l.Unlock()
+	now := time.Now()
+	hits := l.hits[key]
+	for len(hits) > 0 && !hits[0].After(now.Add(-time.Minute)) {
+		hits = hits[1:]
+	}
+	if len(l.hits) >= 4096 && len(hits) == 0 || len(hits) >= n || l.active[key] >= parallel {
 		return false
 	}
-	l.hits[key] = append(l.hits[key], time.Now())
+	l.hits[key] = append(hits, now)
 	l.active[key]++
 	return true
 }
@@ -182,6 +192,15 @@ func check(w http.ResponseWriter, q *http.Request) {
 	json.NewEncoder(w).Encode(r)
 }
 func main() {
+	// Очистка даже при отсутствии новых запросов.
+	go func() {
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for now := range ticker.C {
+			limits.prune(now)
+		}
+	}()
+
 	addr := "127.0.0.1:8080"
 	if os.Getenv("LOCAL_CADDY") == "1" {
 		addr = ":8080"
