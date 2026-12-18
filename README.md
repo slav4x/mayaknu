@@ -54,10 +54,11 @@ pnpm install --frozen-lockfile
 pnpm check
 pnpm build
 pnpm exec playwright-core install chromium
+node reports.test.mjs
 node smoke.mjs
 ~~~
 
-Для smoke.mjs требуется запущенный Compose. Тест использует реальный example.com. При частых повторах учитывайте лимит 10 запусков в минуту. Для отдельной разработки без Compose запустите в одном терминале из api команду go run ., в другом из web — pnpm dev. В этом режиме API слушает порт 8080.
+Оба браузерных теста требуют запущенный Compose. reports.test.mjs проверяет карточки на примерах OpenAPI, включая цикл, таймаут и истёкший сертификат. Тест использует реальный example.com. При частых повторах учитывайте лимит 10 запусков в минуту. Для отдельной разработки без Compose запустите в одном терминале из api команду go run ., в другом из web — pnpm dev. В этом режиме API слушает порт 8080.
 
 ## До публичного запуска
 

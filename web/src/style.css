@@ -170,9 +170,7 @@ input {
   background: white;
   font-size: 18px;
 }
-.bar button,
-.actions a,
-.actions button {
+.bar button {
   background: #17181b;
   color: white;
   padding: 15px 22px;
@@ -281,35 +279,6 @@ body:has(#result:not([hidden])) :is(.sky, #pause) {
   box-shadow: 0 12px 38px #13141608;
   font-size: 16px;
   scroll-margin: 20px;
-}
-#result h2 {
-  font-size: 27px;
-  margin-bottom: 12px;
-}
-#result p {
-  margin: 10px 0;
-  white-space: pre-line;
-}
-#result .step {
-  border-top: 1px solid #ddd;
-  padding: 12px 0;
-  font-size: 15px;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 22px;
-}
-.actions button,
-.actions a {
-  padding: 10px 15px;
-  font-size: 14px;
-}
-.actions button + button,
-.actions a {
-  background: #f3f4f5;
-  color: #18191b;
 }
 @media (max-width: 760px) {
   header {

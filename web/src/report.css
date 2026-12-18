@@ -1,0 +1,247 @@
+[data-tone="good"] {
+  --accent: #147053;
+  --tint: #e7f6ef;
+}
+[data-tone="bad"] {
+  --accent: #ac3431;
+  --tint: #fceceb;
+}
+[data-tone="warn"] {
+  --accent: #915408;
+  --tint: #fff3dc;
+}
+body:has(#result:not([hidden])) .hero h1 {
+  font-size: clamp(28px, 3vw, 46px);
+}
+body:has(#result:not([hidden])) .intro p {
+  display: none;
+}
+body:has(#result:not([hidden])) form {
+  margin-top: 22px;
+}
+#result {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  font-size: 15px;
+}
+#result[data-tone]:not(:has(h2)) {
+  color: var(--accent);
+}
+.report-head,
+.controls,
+.actions,
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 26px;
+  font-weight: 600;
+  background: var(--tint);
+  color: var(--accent);
+}
+.identity {
+  flex: 1;
+  min-width: 140px;
+}
+#result h2 {
+  font-size: clamp(21px, 2vw, 27px);
+  margin-top: 4px;
+}
+.controls {
+  gap: 7px;
+}
+.controls button {
+  font-size: 13px;
+  border: 1px solid #e1e2e4;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-weight: 550;
+}
+.controls button:first-child {
+  background: #18191b;
+  color: white;
+  border-color: #18191b;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e6e7ea;
+  margin: 23px 0;
+}
+.metric {
+  background: #f6f7f8;
+  padding: 16px 19px;
+}
+.metric span,
+.fact span,
+.dates,
+.timing {
+  color: #62666c;
+  font-size: 13px;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+.fact {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: baseline;
+  padding: 9px 0;
+}
+.address,
+.fact div {
+  font-weight: 520;
+}
+.route {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.hop {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px 52px 1fr auto;
+  gap: 12px;
+  padding: 13px 0;
+  position: relative;
+  margin: 0;
+}
+.number {
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #dedfe2;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  font-size: 12px;
+}
+.hop:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: calc(50% + 13px);
+  height: calc(100% - 26px);
+  width: 1px;
+  background: #d7d9de;
+}
+.code {
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 7px;
+  padding: 6px;
+  text-align: center;
+}
+.loop .number {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.duration {
+  background: #f6f7f8;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 22px 0 14px;
+}
+.duration strong {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.lifetime {
+  height: 7px;
+  background: #dddee2;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 16px 0 10px;
+}
+.lifetime div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 8px;
+}
+.dates {
+  justify-content: space-between;
+  white-space: pre-line;
+}
+.dates span:last-child {
+  text-align: right;
+}
+summary {
+  cursor: pointer;
+}
+.advice {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 14px;
+  border-radius: 10px;
+}
+.stamp {
+  margin: 18px 0 8px;
+}
+.actions {
+  border-top: 1px solid #e8e9eb;
+  margin-top: 20px;
+  padding-top: 16px;
+  font-size: 14px;
+  gap: 10px 22px;
+}
+.actions:before {
+  content: "Другие проверки";
+  color: #666a70;
+  font-size: 13px;
+}
+#result textarea {
+  width: 100%;
+}
+@media (max-width: 680px) {
+  .controls {
+    width: 100%;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metric {
+    padding: 10px;
+  }
+  .metric:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .fact {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .hop {
+    grid-template-columns: 26px 44px 1fr;
+    gap: 6px;
+  }
+  .timing {
+    grid-column: 3;
+  }
+  .hop:not(:last-child)::after {
+    display: none;
+  }
+  .dates {
+    font-size: 11px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .actions:before {
+    width: 100%;
+  }
+  #result {
+    padding: 16px;
+  }
+}
