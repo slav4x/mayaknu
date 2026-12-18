@@ -1,0 +1,65 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({
+    baseURL: "http://127.0.0.1:4321",
+    viewport: { width: 1366, height: 840 },
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  page.setDefaultTimeout(18000);
+  await page.goto("/");
+  await page.waitForTimeout(500);
+  if (process.env.SHOTS)
+    await page.screenshot({ path: "../.local/desktop.png" });
+  for (const [path, target] of [
+    ["/", "example.com"],
+    ["/tools/http-status/", "http://example.com"],
+    ["/tools/redirects/", "http://example.com"],
+    ["/tools/ssl/", "example.com"],
+  ]) {
+    await page.goto(path);
+    await page.fill("input", target);
+    await page.click("form button");
+    await page.waitForSelector("#result h2");
+    console.log(path, await page.innerText("#result h2"));
+    if (path === "/") {
+      if (process.env.SHOTS)
+        await page.screenshot({ path: "../.local/result.png" });
+      await page.click('.actions a[href="/tools/ssl/"]');
+      await page.waitForURL("**/tools/ssl/");
+      await page.waitForFunction(
+        () => document.querySelector("input")?.value === "example.com",
+      );
+    }
+  }
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  const urls = [...xml.matchAll(/<loc>https:\/\/mayaknu.ru([^<]+)/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(urls.length, 8);
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of urls) {
+    assert.equal((await page.goto(path)).status(), 200);
+    assert.equal(await page.locator("h1").count(), 1);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width,
+        path,
+      );
+    }
+    await page.setViewportSize({ width: 360, height: 780 });
+    if (path === "/blog/")
+      assert.equal(await page.locator(".story").count(), 3);
+    if (path === "/" && process.env.SHOTS)
+      await page.screenshot({ path: "../.local/mobile.png" });
+  }
+  assert.equal((await page.goto("/gone/")).status(), 404);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

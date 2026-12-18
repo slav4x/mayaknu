@@ -1,0 +1,21 @@
+{
+  "name": "mayaknu-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "marked": "^18.4.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.55.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,6 @@
+export const tools = [
+  ["/", "Доступность", "availability", "home"],
+  ["/tools/http-status/", "Код ответа", "http-status", "http-status"],
+  ["/tools/redirects/", "Редиректы", "redirects", "redirects"],
+  ["/tools/ssl/", "SSL", "ssl", "ssl"],
+] as const;
