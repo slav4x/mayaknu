@@ -1,3 +1,4 @@
+import { assertContract } from "./contract.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch();
@@ -6,6 +7,23 @@ try {
     baseURL: "http://127.0.0.1:4321",
     viewport: { width: 1366, height: 840 },
   });
+  for (const [status, body, type] of [
+    [400, "{}", "application/json"],
+    [
+      403,
+      JSON.stringify({ kind: "ssl", target: "mayaknu.ru" }),
+      "application/json",
+    ],
+    [413, "x".repeat(8193), "application/json"],
+    [415, "{}", "text/plain"],
+  ]) {
+    const res = await page.request.post("/api/v1/check", {
+      headers: { "Content-Type": type },
+      data: body,
+    });
+    assert.equal(res.status(), status);
+    assertContract(status, await res.json());
+  }
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -22,7 +40,10 @@ try {
   ]) {
     await page.goto(path);
     await page.fill("input", target);
+    const response = page.waitForResponse("**/api/v1/check");
     await page.click("form button");
+    const result = await response;
+    assertContract(result.status(), await result.json());
     await page.waitForSelector("#result h2");
     console.log(path, await page.innerText("#result h2"));
     if (path === "/") {
