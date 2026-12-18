@@ -109,15 +109,17 @@ export function goal(
   kind: string | undefined,
   outcome?: "complete" | "partial" | "error",
 ) {
-  if (consent !== "yes" || !tools.some((t) => t[2] === kind)) return;
+  if (consent !== "yes" || !kind || !tools.some((t) => t[2] === kind)) return;
   const page_id =
     tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
   try {
-    window.ym?.(id, "reachGoal", name, {
-      page_id,
-      kind,
-      ...(outcome ? { outcome } : {}),
-    });
+    const params = { page_id, kind, ...(outcome ? { outcome } : {}) };
+    window.ym?.(id, "reachGoal", name, params);
+    if (name === "check_start" || name === "check_result") {
+      const prefix = kind.replaceAll("-", "_");
+      const phase = name === "check_start" ? "start" : "result";
+      window.ym?.(id, "reachGoal", `${prefix}_${phase}`, params);
+    }
   } catch {
     // A blocked counter must not interrupt a check.
   }

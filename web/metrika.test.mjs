@@ -55,16 +55,17 @@ try {
   );
   await page.fill("#target", "marker.example.org");
   await page.click("form button");
-  await page.waitForFunction(() => window.calls.length === 6);
+  await page.waitForFunction(() => window.calls.length === 7);
   const events = await page.evaluate(() => window.calls);
   assert.deepEqual(
     events.slice(4).map((c) => c[2]),
-    ["check_start", "check_error"],
+    ["check_start", "ssl_start", "check_error"],
   );
   assert.ok(!JSON.stringify(events).includes("marker"));
-  const direct = JSON.parse(readFileSync("../contracts/openapi.json")).paths[
+  const examples = JSON.parse(readFileSync("../contracts/openapi.json")).paths[
     "/api/v1/check"
-  ].post.responses[200].content["application/json"].examples.direct.value;
+  ].post.responses[200].content["application/json"].examples;
+  const direct = examples.direct.value;
   await page.route("**/api/v1/check", (route) =>
     route.fulfill({ json: direct }),
   );
@@ -81,10 +82,14 @@ try {
   assert.deepEqual(goals, [
     "article_tool_click",
     "check_start",
+    "availability_start",
     "check_result",
+    "availability_result",
     "check_retry",
     "check_start",
+    "availability_start",
     "check_result",
+    "availability_result",
   ]);
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -117,32 +122,69 @@ try {
   }
   await page.locator('.actions a[href="/tools/ssl/"]').click();
   await page.waitForURL("**/tools/ssl/");
-  const extra = await page.evaluate(() =>
-    window.calls.filter((c) => c[1] === "reachGoal").slice(6),
+  const extra = await page.evaluate(
+    (offset) => window.calls.filter((c) => c[1] === "reachGoal").slice(offset),
+    goals.length,
   );
   assert.deepEqual(
     extra.map((c) => c[2]),
     [
       "result_copy",
       "check_start",
+      "availability_start",
       "check_result",
+      "availability_result",
       "check_start",
+      "availability_start",
       "new_domain_check",
       "check_result",
+      "availability_result",
       "check_start",
+      "availability_start",
       "check_result",
+      "availability_result",
       "tool_switch",
     ],
   );
   assert.ok(!JSON.stringify(extra).includes("marker"));
-  assert.deepEqual(extra[4][3], { page_id: "home", kind: "availability" });
+  assert.deepEqual(extra[7][3], { page_id: "home", kind: "availability" });
+  const cases = [
+    ["/tools/ssl/", "ssl", examples.expired.value],
+    ["/tools/http-status/", "http_status", examples.missing.value],
+    ["/tools/redirects/", "redirects", { ...direct, kind: "redirects" }],
+    ["/tools/http-status/", "http_status", examples.partial.value],
+  ];
+  for (const [path, prefix, report] of cases) {
+    await page.route(
+      "**/api/v1/check",
+      (route) => route.fulfill({ json: report }),
+      { times: 1 },
+    );
+    await page.goto(path);
+    await page.waitForFunction(() => window.calls?.length === 2);
+    await page.fill("#target", "marker.example.org");
+    await page.click("form button");
+    await page.waitForSelector("#result h2");
+    const calls = await page.evaluate(() => window.calls.slice(2));
+    assert.deepEqual(
+      calls.map((c) => c[2]),
+      [
+        "check_start",
+        prefix + "_start",
+        ...(report.stop === "complete"
+          ? ["check_result", prefix + "_result"]
+          : ["check_error"]),
+      ],
+    );
+    assert.ok(!JSON.stringify(calls).includes("marker"));
+  }
   await page.click("#cookies");
   await Promise.all([
     page.waitForEvent("load"),
     page.click("#analytics [value=no]"),
   ]);
   await page.waitForSelector("#cookies");
-  assert.equal(external.length, 2);
+  assert.equal(external.length, 2 + cases.length);
   assert.equal((await ctx.cookies()).length, 0);
   assert.equal(await page.evaluate(() => typeof window.ym), "undefined");
   console.log("Consent, masked forms, SPA hits and withdrawal passed");
