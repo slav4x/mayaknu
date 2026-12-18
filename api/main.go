@@ -109,6 +109,11 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	ip, _, _ := net.SplitHostPort(q.RemoteAddr)
+	if os.Getenv("LOCAL_CADDY") == "1" {
+		if client, err := netip.ParseAddr(q.Header.Get("X-Real-IP")); err == nil {
+			ip = client.String()
+		}
+	}
 	if !limits.enter(ip, 10, 10) {
 		fail(429, "rate_limited")
 		return

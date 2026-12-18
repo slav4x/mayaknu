@@ -55,3 +55,35 @@ func TestReject(t *testing.T) {
 		}
 	}
 }
+
+func TestPartialAndLimit(t *testing.T) {
+	for _, mode := range []string{"timeout", "limit", "blocked"} {
+		u, _ := parse("example.org")
+		r := M{}
+		inspect(context.Background(), u, r, func(_ context.Context, h string) ([]netip.Addr, string) {
+			if h == "denied.example.org" {
+				return nil, "blocked"
+			}
+			return nil, ""
+		}, func(_ context.Context, v *url.URL, _ []netip.Addr, _ time.Time) (int, []string, any, string, string) {
+			if mode == "timeout" && v.Path != "/" {
+				return 0, nil, nil, "http", "timeout"
+			}
+			dest := v.Path + "a"
+			if mode == "blocked" {
+				dest = "https://denied.example.org/"
+			}
+			return 301, []string{dest}, 1, "done", "complete"
+		})
+		steps := r["steps"].([]M)
+		if r["stop"] != mode || len(steps) > 11 {
+			t.Fatal(r)
+		}
+		if mode == "blocked" && (steps[0]["to"] != nil || r["stoppedAt"] != nil) {
+			t.Fatal(r)
+		}
+		if mode == "timeout" && (len(steps) != 1 || r["transitions"] != 1) {
+			t.Fatal(r)
+		}
+	}
+}

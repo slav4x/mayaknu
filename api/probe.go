@@ -10,20 +10,27 @@ import (
 	"net/http/httptrace"
 	"net/netip"
 	"net/url"
+	"sync/atomic"
 	"time"
 )
 
 type M = map[string]any
 
 func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time) (int, []string, any, string, string) {
-	stage := "tcp"
-	var first any
+	var current atomic.Value
+	current.Store("tcp")
+	var first atomic.Int64
+	first.Store(-1)
 	tr := &http.Transport{DisableKeepAlives: true, DisableCompression: true, MaxResponseHeaderBytes: 32768, TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second, DialContext: func(c context.Context, _, _ string) (net.Conn, error) { return connect(c, ips, port(u)) }}
-	trace := &httptrace.ClientTrace{TLSHandshakeStart: func() { stage = "tls" }, GotConn: func(httptrace.GotConnInfo) { stage = "http" }, GotFirstResponseByte: func() { first = time.Since(start).Milliseconds() }}
-	req, _ := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", u.String(), nil)
+	trace := &httptrace.ClientTrace{TLSHandshakeStart: func() { current.Store("tls") }, GotConn: func(httptrace.GotConnInfo) { current.Store("http") }, GotFirstResponseByte: func() { first.Store(time.Since(start).Milliseconds()) }}
+	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", u.String(), nil)
+	if err != nil {
+		return 0, nil, nil, "http", "http_error"
+	}
 	req.Header.Set("User-Agent", "MayaknuBot/1.0")
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
+		stage := current.Load().(string)
 		var ne net.Error
 		if errors.As(err, &ne) && ne.Timeout() {
 			return 0, nil, nil, stage, "timeout"
@@ -31,7 +38,11 @@ func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time)
 		return 0, nil, nil, stage, map[string]string{"tls": "tls_error", "tcp": "connect_error", "http": "http_error"}[stage]
 	}
 	resp.Body.Close()
-	return resp.StatusCode, resp.Header.Values("Location"), first, "done", "complete"
+	var ttfb any
+	if t := first.Load(); t >= 0 {
+		ttfb = t
+	}
+	return resp.StatusCode, resp.Header.Values("Location"), ttfb, "done", "complete"
 }
 func inspect(ctx context.Context, u *url.URL, r M, lookup func(context.Context, string) ([]netip.Addr, string), get func(context.Context, *url.URL, []netip.Addr, time.Time) (int, []string, any, string, string)) {
 	steps := []M{}
@@ -56,12 +67,15 @@ func inspect(ctx context.Context, u *url.URL, r M, lookup func(context.Context, 
 		}
 		seen[u.String()] = len(steps) + 1
 		code, loc, first, stage, stop := get(ctx, u, ips, start)
+		if stage == "http" || code != 0 {
+			r["transitions"] = len(steps)
+		}
 		r["stage"] = stage
 		r["stop"] = stop
 		if code == 0 {
 			return
 		}
-		r["transitions"] = len(steps)
+
 		row := M{"url": safe(u), "status": code, "ttfbMs": first, "to": nil, "queryChanged": false}
 		steps = append(steps, row)
 		switch code {
