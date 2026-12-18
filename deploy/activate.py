@@ -1,6 +1,7 @@
 #!/usr/bin/python3 -I
 """Receive a commit ID and a plain tar over a restricted SSH connection."""
 import fcntl
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -21,10 +22,16 @@ LIMIT = 64 * 1024 * 1024
 
 def unpack(stream, dest):
     # Only create regular files under site/ and the API binary, never links.
+    expected = stream.readline(66).strip()
+    digest = hashlib.sha256()
     with tempfile.TemporaryFile() as raw:
         while chunk := stream.read(1024 * 1024):
-            if raw.write(chunk) and raw.tell() > LIMIT:
+            digest.update(chunk)
+            raw.write(chunk)
+            if raw.tell() > LIMIT:
                 raise ValueError("archive too large")
+        if digest.hexdigest().encode() != expected:
+            raise ValueError("incomplete archive")
         raw.seek(0)
         with tarfile.open(fileobj=raw, mode="r:") as archive:
             for index, member in enumerate(archive):
@@ -73,7 +80,7 @@ def check(release):
 
 
 def deploy():
-    signal.alarm(120)
+    signal.alarm(65)
     stream = sys.stdin.buffer
     revision = stream.readline(42).decode().strip()
     if not re.fullmatch("[0-9a-f]{40}", revision):
@@ -106,5 +113,6 @@ def deploy():
 if __name__ == "__main__":
     os.umask(0o022)
     with (BASE / ".deploy.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        signal.alarm(70)
+        fcntl.flock(lock, fcntl.LOCK_EX)
         deploy()
