@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 29);
+  assert.equal(urls.length, 30);
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   assert.ok(
@@ -16,6 +16,10 @@ try {
       "Sitemap: " + origin + "/sitemap.xml",
     ),
   );
+  const listed = [];
+  const posts = [];
+  const titles = new Set();
+  const descriptions = new Set();
   let count = 0;
   for (const url of urls) {
     const { pathname } = new URL(url);
@@ -89,7 +93,28 @@ try {
         assert(urls.includes(x.item));
       });
     }
-    if (pathname === "/blog/") {
+    titles.add(await page.title());
+    descriptions.add(
+      await page.locator("meta[name=description]").getAttribute("content"),
+    );
+    if (main?.["@type"] === "Blog") {
+      assert.equal(current["@type"], "CollectionPage");
+      listed.push(...main.blogPost.map((n) => n.url));
+      const first = pathname === "/blog/";
+      const rel = first ? "next" : "prev";
+      const other = first ? "/blog/page/2/" : "/blog/";
+      assert.equal(
+        await page.locator(`head link[rel=${rel}]`).getAttribute("href"),
+        origin + other,
+      );
+      assert.equal(
+        await page.locator(`.pagination a[rel=${rel}]`).getAttribute("href"),
+        other,
+      );
+      assert.equal(
+        await page.locator(".pagination [aria-current]").textContent(),
+        first ? "1" : "2",
+      );
       assert.deepEqual(
         main.blogPost.map((n) => n.url),
         await page
@@ -105,6 +130,7 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
+      posts.push(url);
       assert.equal(main["@type"], "BlogPosting");
       assert.equal(main.headline, h1);
       assert.equal(main.image, preview);
@@ -143,9 +169,12 @@ try {
     }
     console.log(pathname, (main ?? current)["@type"]);
   }
+  assert.equal(titles.size, urls.length);
+  assert.equal(descriptions.size, urls.length);
+  assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 15);
   assert.equal(previews.size, urls.length);
-  for (const path of ["/404.html", "/gone/"])
+  for (const path of ["/blog/page/1/", "/blog/page/3/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),

@@ -1,13 +1,15 @@
 ---
 import ArticleGuide from '../ArticleGuide.astro'
 import {ClientRouter} from 'astro:transitions'
-import {pages,tools,articles,content,articleInfo,info,previewId} from '../content'
+import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from '../content'
 import '../style.css'
 import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
-const home=path==='/', index=path==='/blog/'
+const home=path==='/', index=blogPage(path)
+const prev=index && blogPages[index.number-2]
+const next=index && blogPages[index.number]
 const {title,description,h1}=pages[path]
 const {tool,lead,label,example,button,html,markdown}=content(path)
 const canonical=new URL(path,Astro.site)
@@ -22,6 +24,8 @@ const nav=[...tools,['/blog/','Блог']]
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 {home && <meta name="yandex-verification" content="69c3c138613a9ef4" />}
 <title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
+{prev&&<link rel="prev" href={new URL(prev.url,canonical)}/>}
+{next&&<link rel="next" href={new URL(next.url,canonical)}/>}
 <meta property="og:url" content={canonical}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:site_name" content="Маякну"/><meta property="og:locale" content="ru_RU"/><meta property="og:type" content={article?'article':'website'}/>
 <meta property="og:image" content={new URL(image,canonical)}/>
 <meta property="og:image:type" content="image/png"/>
@@ -67,7 +71,14 @@ const nav=[...tools,['/blog/','Блог']]
 <ArticleGuide path={path}/>
 </>}
 {index&&<p>Разбираемся, почему сайт не открывается на телефоне или в браузере, как проверить DNS и HTTPS и где искать потерянные заявки.</p>}
-{index?articles.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
+{index?index.items.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
+{index&&blogPages.length>1&&<nav class="pagination" aria-label="Страницы блога">
+  {prev&&<a rel="prev" href={prev.url} aria-label="Предыдущая страница">← Назад</a>}
+  {blogPages.map(({number,url})=>number===index.number
+    ? <span aria-current="page">{number}</span>
+    : <a href={url} aria-label={'Страница '+number}>{number}</a>)}
+  {next&&<a rel="next" href={next.url} aria-label="Следующая страница">Далее →</a>}
+</nav>}
 </article>
 </main>
 <footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>

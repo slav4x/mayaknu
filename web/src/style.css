@@ -64,13 +64,13 @@ header img,
 svg {
   display: block;
 }
-nav {
+header nav {
   display: flex;
   gap: clamp(14px, 2vw, 30px);
   font-size: 15px;
   color: #56595f;
 }
-nav [aria-current] {
+header nav [aria-current] {
   color: #111;
   font-weight: 650;
 }
@@ -281,7 +281,7 @@ body:has(#result:not([hidden])) .sky {
     padding: 7px 13px;
     font-size: 14px;
   }
-  nav {
+  header nav {
     display: none;
     position: absolute;
     top: 66px;
@@ -451,4 +451,34 @@ article pre {
     flex-wrap: wrap;
     gap: 12px;
   }
+}
+
+.pagination {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.pagination a,
+.pagination span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: 1px solid #e1e2e4;
+}
+.pagination [aria-current] {
+  background: #18191b;
+  color: white;
+  border-color: #18191b;
+}
+.pagination a:hover {
+  background: #f5f6f7;
+  opacity: 1;
 }

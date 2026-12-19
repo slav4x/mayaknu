@@ -76,7 +76,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 29);
+  assert.equal(urls.length, 30);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of urls) {
     assert.equal((await page.goto(path)).status(), 200);
@@ -90,8 +90,10 @@ try {
       );
     }
     await page.setViewportSize({ width: 360, height: 780 });
-    if (path === "/blog/")
-      assert.equal(await page.locator(".story").count(), 19);
+    if (path === "/blog/" || path === "/blog/page/2/") {
+      assert.equal(await page.locator(".story").count(), path === "/blog/" ? 10 : 9);
+      assert(await page.locator(".pagination").isVisible());
+    }
     if (path === "/" && process.env.SHOTS)
       await page.screenshot({ path: "../.local/mobile.png" });
   }

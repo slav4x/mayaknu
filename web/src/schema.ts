@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import { articleInfo, previewId, articles, pages, tools } from "./content";
+import { articleInfo, previewId, blogPage, pages, tools } from "./content";
 
 function faqFromMarkdown(markdown: string) {
   const section = markdown
@@ -31,7 +31,7 @@ export function structuredData(canonical: URL, markdown: string) {
   const absolute = (ref: string) => new URL(ref, canonical).href;
   const ref = (id: string) => ({ "@id": absolute(id) });
   const tool = tools.find((t) => t[0] === path);
-  const index = path === "/blog/";
+  const index = blogPage(path);
   const article = articleInfo(path);
   const image = absolute("/og/" + previewId(path) + ".png");
   const author = {
@@ -47,7 +47,9 @@ export function structuredData(canonical: URL, markdown: string) {
   });
   const crumbs = [
     { name: "Маякну", path: "/" },
-    ...(article ? [{ name: "Блог", path: "/blog/" }] : []),
+    ...(article || (index && index.number > 1)
+      ? [{ name: "Блог", path: "/blog/" }]
+      : []),
     { name: article?.shortTitle ?? h1, path },
   ];
   const site = {
@@ -122,7 +124,7 @@ export function structuredData(canonical: URL, markdown: string) {
     graph.push({
       ...main,
       "@type": "Blog",
-      blogPost: articles.map(({ url, excerpt }) => ({
+      blogPost: index.items.map(({ url, excerpt }) => ({
         ...ref(url + "#main"),
         "@type": "BlogPosting",
         headline: pages[url].h1,

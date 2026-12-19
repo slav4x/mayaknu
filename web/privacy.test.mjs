@@ -20,7 +20,7 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 29);
+  assert.equal(paths.length, 30);
   const marker = "test-check-576";
   for (const path of paths) {
     await page.goto(path);

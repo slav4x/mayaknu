@@ -20,9 +20,29 @@ export const articles = Array.from(
   read("README").matchAll(/\]\((blog\/[\w-]+)\.md\) \| [^|]+\| (.+?) \|/g),
   (m) => ({ url: "/" + m[1] + "/", excerpt: m[2] }),
 );
+const pageSize = 10;
+export const blogPages = Array.from(
+  { length: Math.ceil(articles.length / pageSize) },
+  (_, index) => {
+    const number = index + 1;
+    const url = index === 0 ? "/blog/" : `/blog/page/${number}/`;
+    const items = articles.slice(index * pageSize, number * pageSize);
+    if (index > 0) {
+      pages[url] = {
+        h1: `Блог Маякну · Страница ${number}`,
+        title: `Блог Маякну — страница ${number} | Инструкции по проверке сайтов`,
+        description: `Страница ${number} блога Маякну. ${items[0].excerpt}`,
+      };
+    }
+    return { number, url, items };
+  },
+);
+export const blogPage = (path: string) =>
+  blogPages.find((page) => page.url === path);
+
 export function content(path: string) {
   const tool = tools.find((t) => t[0] === path);
-  const raw = path === "/blog/" ? "" : read(tool?.[3] ?? path.slice(1, -1));
+  const raw = blogPage(path) ? "" : read(tool?.[3] ?? path.slice(1, -1));
   const parts = raw.split(/^# /m)[1]?.split("\n\n") ?? [];
   const [heading, lead, field, ...rest] = parts;
   if (raw && heading !== pages[path].h1) throw Error(path);
