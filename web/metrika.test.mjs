@@ -147,6 +147,7 @@ try {
   assert.ok(!JSON.stringify(extra).includes("marker"));
   assert.deepEqual(extra[7][3], { page_id: "home", kind: "availability" });
   const cases = [
+    ["/tools/dns/", "dns", examples.dns.value],
     ["/tools/ssl/", "ssl", examples.expired.value],
     ["/tools/http-status/", "http_status", examples.missing.value],
     ["/tools/redirects/", "redirects", { ...direct, kind: "redirects" }],

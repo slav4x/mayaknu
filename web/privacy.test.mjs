@@ -20,7 +20,7 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 20);
+  assert.equal(paths.length, 21);
   const marker = "test-check-576";
   for (const path of paths) {
     await page.goto(path);
@@ -32,7 +32,7 @@ try {
       assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     }
     if (await page.locator("form").count()) {
-      const ssl = path === "/tools/ssl/";
+      const hostOnly = ["/tools/ssl/", "/tools/dns/"].includes(path);
       const target = "https://example.com/?test=" + marker;
       await page.fill("#target", target + "#private-fragment");
       const response = page.waitForResponse(
@@ -43,7 +43,7 @@ try {
       assert.equal(res.status(), 200);
       assert.equal(
         res.request().postDataJSON().target,
-        ssl ? "example.com" : target,
+        hostOnly ? "example.com" : target,
       );
       assert.equal(await res.request().headerValue("cookie"), null);
       assert.equal((await res.text()).includes(marker), false);

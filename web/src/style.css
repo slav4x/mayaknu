@@ -66,7 +66,7 @@ svg {
 }
 nav {
   display: flex;
-  gap: 30px;
+  gap: clamp(14px, 2vw, 30px);
   font-size: 15px;
   color: #56595f;
 }
@@ -268,11 +268,7 @@ body:has(#result:not([hidden])) .sky {
 #result {
   outline: none;
   margin: 12px auto 55px;
-  padding: 28px;
-  border: 1px solid #dedfe1;
-  border-radius: 20px;
-  box-shadow: 0 12px 38px #13141608;
-  font-size: 16px;
+  max-width: 952px;
   scroll-margin: 20px;
 }
 @media (max-width: 760px) {
@@ -338,9 +334,7 @@ body:has(#result:not([hidden])) .sky {
   article {
     font-size: 16px;
   }
-  #result {
-    padding: 19px;
-  }
+
   table {
     font-size: 13px;
   }

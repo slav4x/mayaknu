@@ -5,6 +5,7 @@ const examples = JSON.parse(readFileSync("../contracts/openapi.json", "utf8"))
   .paths["/api/v1/check"].post.responses["200"].content["application/json"]
   .examples;
 const expected = {
+  dns: "Домен разрешается",
   direct: "Страница доступна",
   missing: "Страница не найдена",
   cycle: "Цикл",
@@ -14,12 +15,17 @@ const expected = {
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ baseURL: "http://127.0.0.1:4321" });
-  await page.route("https://mc.yandex.ru/metrika/tag.js?id=115193251", (route) =>
-    route.fulfill({ contentType: "application/javascript", body: "" }),
+  await page.route(
+    "https://mc.yandex.ru/metrika/tag.js?id=115193251",
+    (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "" }),
   );
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() =>
+    localStorage.setItem("mayaknu.cookieNotice.v1", "seen"),
+  );
   let report;
   await page.route("**/api/v1/check", (route) =>
     route.fulfill({ json: report }),
@@ -53,6 +59,43 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  report = structuredClone(examples.dns.value);
+  await page.goto("/tools/dns/");
+  await page.fill("input", "https://example.org/private?marker=1");
+  await page.click("form button");
+  await page.getByText("Почта", { exact: true }).click();
+  assert.equal(await page.locator(".dns-copy").count(), 2);
+  await page.locator(".dns-copy").first().click();
+  await page.waitForFunction(
+    () => document.querySelector(".dns-copy").textContent === "✓",
+  );
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "v=spf1 mx -all",
+  );
+  await page.getByText("Скопировать", { exact: true }).click();
+  await page.getByText("Скопировано", { exact: true }).waitFor();
+  assert.match(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    /192\.0\.2\.10/,
+  );
+  report.stop = "partial";
+  const mx = report.answers.find((a) => a.type === "MX");
+  mx.status = "timeout";
+  mx.records = [];
+  await page.click("form button");
+  await page.getByText("Получена часть DNS-записей").waitFor();
+  assert.equal(await page.locator(".metric strong").nth(2).innerText(), "—");
+  report.stop = "complete";
+  for (const a of report.answers) {
+    a.status = "nxdomain";
+    a.records = [];
+  }
+  await page.click("form button");
+  await page.getByText("Доменное имя не найдено", { exact: true }).waitFor();
+  assert.equal(await page.locator(".dns-copy").count(), 0);
+  await page.goto("/tools/ssl/");
+  await page.fill("input", "example.org");
   report = structuredClone(examples.expired.value);
   report.verdict = "valid";
   const cert = report.certificate;

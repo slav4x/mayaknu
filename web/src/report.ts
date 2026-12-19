@@ -1,3 +1,5 @@
+import { element, line, metrics, panel } from "./report-ui";
+import { renderDNS, type DNSReport } from "./dns-report";
 export type Step = {
   url: string;
   status: number;
@@ -98,26 +100,6 @@ type HttpReport = Extract<Report, { steps: Step[] }>;
 type SSLReport = Extract<Report, { kind: "ssl" }>;
 const ms = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("ru-RU") + " мс";
-function element(tag: string, cls: string, text = "") {
-  const el = document.createElement(tag);
-  el.className = cls;
-  el.textContent = text;
-  return el;
-}
-function line(label: string, value: string) {
-  const row = element("div", "fact");
-  row.append(element("span", "", label), element("div", "", value));
-  return row;
-}
-function metrics(out: HTMLElement, items: [string, string][]) {
-  const grid = element("div", "metrics");
-  for (const [label, value] of items) {
-    const cell = element("div", "metric");
-    cell.append(element("span", "", label), element("strong", "", value));
-    grid.append(cell);
-  }
-  out.append(grid);
-}
 function tone(code: number): Tone {
   return code >= 200 && code < 300
     ? "good"
@@ -168,6 +150,11 @@ function http(out: HTMLElement, r: HttpReport) {
   if (!first || !last) return;
   const final = done ? String(last.status) : "—";
   if (r.kind === "redirects") {
+    metrics(out, [
+      ["Первый ответ", String(first.status)],
+      ["Итоговый код", final],
+      ["Переходы", String(r.transitions)],
+    ]);
     route(out, r);
   } else if (r.kind === "http-status") {
     const values: [string, string][] = [["Первый ответ", String(first.status)]];
@@ -311,20 +298,14 @@ function headline(r: Report): [Tone, string] {
   }
   return [tone(code), status(code)];
 }
-export function renderReport(out: HTMLElement, r: Report, host: string) {
+export function renderReport(
+  root: HTMLElement,
+  r: Report | DNSReport,
+  host: string,
+) {
+  if (r.kind === "dns") return renderDNS(root, r);
   const [state, title] = headline(r);
-  out.dataset.tone = state;
-  const header = element("div", "report-head");
-  const identity = element("div", "identity");
-  identity.append(element("small", "", host), element("h2", "", title));
-  const symbol = element(
-    "span",
-    "symbol",
-    state === "good" ? "✓" : state === "bad" ? "×" : "!",
-  );
-  symbol.setAttribute("aria-hidden", "true");
-  header.append(symbol, identity);
-  out.append(header);
+  const out = panel(root, state, title, host, r.location, r.startedAt);
   if (r.kind === "ssl") certificate(out, r);
   else http(out, r);
   if (r.stop !== "complete") {
@@ -339,17 +320,8 @@ export function renderReport(out: HTMLElement, r: Report, host: string) {
     out.append(line("Этап остановки", stages[r.stage] ?? r.stage));
     if (r.stoppedAt) out.append(line("Адрес", r.stoppedAt));
   }
-  out.append(
-    element(
-      "small",
-      "stamp",
-      [
-        r.location,
-        date(r.startedAt),
-        r.kind === "availability" && r.steps.length ? null : ms(r.durationMs),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    ),
-  );
+  if (r.kind !== "availability" || !r.steps.length)
+    out.append(
+      element("small", "stamp", "Время проверки · " + ms(r.durationMs)),
+    );
 }

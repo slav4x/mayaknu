@@ -1,3 +1,4 @@
+import { dnsSummary } from "./dns-report";
 import { checkStarted, goal } from "./metrika";
 import type { Step } from "./report";
 
@@ -99,7 +100,10 @@ function setup() {
       input.reportValidity();
       return;
     }
-    const target = form.dataset.kind === "ssl" ? url.hostname : raw;
+    const target =
+      form.dataset.kind === "ssl" || form.dataset.kind === "dns"
+        ? url.hostname
+        : raw;
     checkStarted(form.dataset.kind, url);
     button.disabled = true;
     out.hidden = false;
@@ -141,21 +145,29 @@ function setup() {
         goal(
           "check_error",
           form.dataset.kind,
-          data.steps?.length ? "partial" : "error",
+          data.stop === "partial" || data.steps?.length ? "partial" : "error",
         );
-      const details = out.querySelector("details");
-      if (details) details.open = true;
-      const summary = out.innerText;
-      if (details) details.open = false;
+      const closed = out.querySelectorAll("details:not([open])");
+      closed.forEach((el) => el.setAttribute("open", ""));
+      const summary =
+        data.kind === "dns" ? dnsSummary(out, data) : out.innerText;
+      closed.forEach((el) => el.removeAttribute("open"));
       const reading =
-        data.kind === "ssl" || data.stage === "tls"
-          ? ["/blog/https/", "Почему сайт не открывается по HTTPS"]
-          : data.kind === "availability"
-            ? [
-                "/blog/site-ne-otkryvaetsya/",
-                "Что проверить, если сайт не открывается",
-              ]
-            : null;
+        data.kind === "dns"
+          ? data.answers.some(
+              (a: { name: string; status: string }) =>
+                a.name === data.host && a.status === "nxdomain",
+            )
+            ? ["/blog/dns-probe-finished-nxdomain/", "Как исправить NXDOMAIN"]
+            : ["/blog/dns-server/", "Как работает DNS"]
+          : data.kind === "ssl" || data.stage === "tls"
+            ? ["/blog/https/", "Почему сайт не открывается по HTTPS"]
+            : data.kind === "availability"
+              ? [
+                  "/blog/site-ne-otkryvaetsya/",
+                  "Что проверить, если сайт не открывается",
+                ]
+              : null;
       if (reading) {
         const link = document.createElement("a");
         link.className = "reading";
@@ -163,6 +175,7 @@ function setup() {
         link.textContent = reading[1] + " →";
         out.append(link);
       }
+      add("h3", "Проверить дополнительно", "section-title");
       const actions = add("div", "", "actions");
       const controls = document.createElement("div");
       controls.className = "controls";
@@ -213,13 +226,16 @@ function setup() {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
             return;
           transfer =
-            kind === "ssl"
+            kind === "ssl" || kind === "dns"
               ? data.stage === "tls" && data.stoppedAt
                 ? new URL(data.stoppedAt).hostname
                 : url.hostname
               : target;
         };
-        a.textContent += " ↗";
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        a.append(arrow);
         actions.append(a);
         if (data.kind === "redirects" && kind === "ssl") {
           const hosts = new Set<string>();

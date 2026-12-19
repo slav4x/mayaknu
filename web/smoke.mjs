@@ -41,6 +41,7 @@ try {
     ["/tools/http-status/", "http://example.com"],
     ["/tools/redirects/", "http://example.com"],
     ["/tools/ssl/", "example.com"],
+    ["/tools/dns/", "example.org"],
   ]) {
     await page.goto(path);
     if (path === "/") {
@@ -58,6 +59,7 @@ try {
     await page.click("form button");
     const result = await response;
     assertContract(result.status(), await result.json());
+    assert.equal(result.status(), 200, path);
     await page.waitForSelector("#result h2");
     console.log(path, await page.innerText("#result h2"));
     if (path === "/") {
@@ -74,7 +76,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 20);
+  assert.equal(urls.length, 21);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of urls) {
     assert.equal((await page.goto(path)).status(), 200);
