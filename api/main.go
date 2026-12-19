@@ -109,7 +109,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl":
+	case "availability", "redirects", "http-status", "ssl", "dns":
 	default:
 		fail(400, "invalid_input")
 		return

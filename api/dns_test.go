@@ -6,6 +6,7 @@ import (
 	dns "golang.org/x/net/dns/dnsmessage"
 	"io"
 	"net"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -109,5 +110,35 @@ func TestDNSFallback(t *testing.T) {
 	queryDNS(context.Background(), &a)
 	if a.Status != "ok" || a.Records[0].Value != "v=spf1 -all" {
 		t.Fatal(a)
+	}
+}
+
+func TestDNSAPI(t *testing.T) {
+	old := settings.dnsAddress
+	settings.dnsAddress = ""
+	defer func() { settings.dnsAddress = old }()
+	const ip = "192.0.2.90"
+	defer delete(limits.hits, ip)
+	defer delete(limits.hits, "example.net")
+	for _, tc := range []struct {
+		body string
+		code int
+	}{
+		{`{"kind":"dns","target":"localhost"}`, 403},
+		{`{"kind":"dns","target":"127.0.0.1"}`, 403},
+		{`{"kind":"dns","target":"example.net","resolver":"custom"}`, 400},
+		{`{"kind":"dns","target":"example.net"}`, 503},
+	} {
+		q := httptest.NewRequest("POST", "/", strings.NewReader(tc.body))
+		q.RemoteAddr = ip + ":1234"
+		q.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		check(w, q)
+		if w.Code != tc.code {
+			t.Fatalf("DNS API %d, want %d", w.Code, tc.code)
+		}
+	}
+	if len(limits.hits[ip]) != 1 || len(limits.hits["example.net"]) != 1 {
+		t.Fatal("missing quota accounting")
 	}
 }
