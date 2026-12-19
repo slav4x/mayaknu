@@ -1,21 +1,9 @@
+import type { CheckResponse } from "./generated/api/types.gen";
 import { element as el, metrics, panel } from "./report-ui";
-type RecordDNS = { name: string; type: string; value: string; ttl: number };
-type Answer = {
-  name: string;
-  type: string;
-  status: string;
-  records: RecordDNS[];
-};
-export type DNSReport = {
-  kind: "dns";
-  host: string;
-  domain: string;
-  durationMs: number;
-  startedAt: string;
-  location: string;
-  stop: string;
-  answers: Answer[];
-};
+
+type DNSReport = Extract<CheckResponse, { kind: "dns" }>;
+type Answer = DNSReport["answers"][number];
+type RecordDNS = Answer["records"][number];
 const problems: Record<string, string> = {
   timeout: "время ожидания истекло",
   refused: "REFUSED — запрос отклонён",

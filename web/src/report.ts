@@ -1,44 +1,8 @@
+import type { CheckResponse } from "./generated/api/types.gen";
 import { element, line, metrics, panel } from "./report-ui";
-import { renderDNS, type DNSReport } from "./dns-report";
-export type Step = {
-  url: string;
-  status: number;
-  to: string | null;
-  ttfbMs: number | null;
-  queryChanged: boolean;
-};
-type Cert = {
-  notBefore: string;
-  notAfter: string;
-  issuer: string;
-  names: string[];
-  nameMatch: boolean;
-  period: string;
-  chain: string;
-  truncated: boolean;
-};
-type Report = {
-  startedAt: string;
-  location: string;
-  durationMs: number;
-  stop: string;
-  stage: string;
-  stoppedAt: string | null;
-  loopTo: number | null;
-} & (
-  | {
-      kind: "ssl";
-      host: string;
-      verdict: string;
-      checkedAt: string;
-      certificate: Cert | null;
-    }
-  | {
-      kind: "availability" | "http-status" | "redirects";
-      steps: Step[];
-      transitions: number;
-    }
-);
+import { renderDNS } from "./dns-report";
+
+type Report = Exclude<CheckResponse, { kind: "dns" }>;
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
@@ -96,7 +60,7 @@ function status(code: number) {
   );
 }
 type Tone = "good" | "warn" | "bad";
-type HttpReport = Extract<Report, { steps: Step[] }>;
+type HttpReport = Exclude<Report, SSLReport>;
 type SSLReport = Extract<Report, { kind: "ssl" }>;
 const ms = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("ru-RU") + " мс";
@@ -298,11 +262,7 @@ function headline(r: Report): [Tone, string] {
   }
   return [tone(code), status(code)];
 }
-export function renderReport(
-  root: HTMLElement,
-  r: Report | DNSReport,
-  host: string,
-) {
+export function renderReport(root: HTMLElement, r: CheckResponse, host: string) {
   if (r.kind === "dns") return renderDNS(root, r);
   const [state, title] = headline(r);
   const out = panel(root, state, title, host, r.location, r.startedAt);
@@ -318,7 +278,7 @@ export function renderReport(
     };
     if (r.stop === "timeout") out.append(line("До таймаута", ms(r.durationMs)));
     out.append(line("Этап остановки", stages[r.stage] ?? r.stage));
-    if (r.stoppedAt) out.append(line("Адрес", r.stoppedAt));
+    if ("stoppedAt" in r && r.stoppedAt) out.append(line("Адрес", r.stoppedAt));
   }
   if (r.kind !== "availability" || !r.steps.length)
     out.append(

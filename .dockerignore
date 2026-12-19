@@ -3,5 +3,6 @@
 web/node_modules
 web/.astro
 web/dist
+web/src/generated/api
 docs/inter
 docs/*.html

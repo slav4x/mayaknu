@@ -1,6 +1,10 @@
 import { dnsSummary } from "./dns-report";
+import type {
+  CheckData,
+  CheckError,
+  CheckResponse,
+} from "./generated/api/types.gen";
 import { checkStarted, goal } from "./metrika";
-import type { Step } from "./report";
 
 import { tools } from "./tools";
 import { renderReport, errors } from "./report";
@@ -104,6 +108,10 @@ function setup() {
       form.dataset.kind === "ssl" || form.dataset.kind === "dns"
         ? url.hostname
         : raw;
+    const body: CheckData["body"] = {
+      kind: form.dataset.kind as CheckData["body"]["kind"],
+      target,
+    };
     checkStarted(form.dataset.kind, url);
     button.disabled = true;
     out.hidden = false;
@@ -115,17 +123,19 @@ function setup() {
       AbortSignal.timeout(17000),
     ]);
     try {
-      const res = await fetch("/api/v1/check", {
+      const path: CheckData["url"] = "/api/v1/check";
+      const res = await fetch(path, {
         method: "POST",
         credentials: "omit",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: form.dataset.kind, target }),
+        body: JSON.stringify(body),
         signal,
       });
-      const data = await res.json();
+      const payload: unknown = await res.json();
       if (controller.signal.aborted) return;
       out.replaceChildren();
       if (!res.ok) {
+        const error = payload as CheckError;
         goal("check_error", form.dataset.kind, "error");
         out.dataset.tone = "bad";
         out.textContent =
@@ -134,10 +144,12 @@ function setup() {
             ? "Лимит проверок Маякну. Повторите через " +
               res.headers.get("Retry-After") +
               " с."
-            : (errors[data.code] ??
+            : (errors[error.code] ??
               "Сервис временно недоступен. Повторите позже.");
         return;
       }
+      const data = payload as CheckResponse;
+      const steps = "steps" in data ? data.steps : undefined;
       renderReport(out, data, url.hostname);
       if (data.stop === "complete")
         goal("check_result", form.dataset.kind, "complete");
@@ -145,7 +157,7 @@ function setup() {
         goal(
           "check_error",
           form.dataset.kind,
-          data.stop === "partial" || data.steps?.length ? "partial" : "error",
+          data.stop === "partial" || steps?.length ? "partial" : "error",
         );
       const closed = out.querySelectorAll("details:not([open])");
       closed.forEach((el) => el.setAttribute("open", ""));
@@ -155,8 +167,7 @@ function setup() {
       const reading =
         data.kind === "dns"
           ? data.answers.some(
-              (a: { name: string; status: string }) =>
-                a.name === data.host && a.status === "nxdomain",
+              (a) => a.name === data.host && a.status === "nxdomain",
             )
             ? ["/blog/dns-probe-finished-nxdomain/", "Как исправить NXDOMAIN"]
             : ["/blog/dns-server/", "Как работает DNS"]
@@ -191,7 +202,7 @@ function setup() {
         goal("check_retry", form.dataset.kind);
         form.requestSubmit();
       });
-      const last: Step | undefined = data.steps?.at(-1);
+      const last = steps?.at(-1);
       if (
         last &&
         [404, 410].includes(last.status) &&
@@ -227,7 +238,7 @@ function setup() {
             return;
           transfer =
             kind === "ssl" || kind === "dns"
-              ? data.stage === "tls" && data.stoppedAt
+              ? data.stage === "tls" && "stoppedAt" in data && data.stoppedAt
                 ? new URL(data.stoppedAt).hostname
                 : url.hostname
               : target;
@@ -239,7 +250,7 @@ function setup() {
         actions.append(a);
         if (data.kind === "redirects" && kind === "ssl") {
           const hosts = new Set<string>();
-          for (const step of data.steps as Step[]) {
+          for (const step of data.steps) {
             const hop = new URL(step.url);
             if (hop.protocol === "https:" && hop.hostname !== url.hostname)
               hosts.add(hop.hostname);

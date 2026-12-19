@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "check": "astro check"
+    "generate:types": "openapi-ts",
+    "dev": "pnpm generate:types && astro dev",
+    "build": "pnpm generate:types && astro build",
+    "check": "pnpm generate:types && astro check"
   },
   "dependencies": {
     "astro": "^7.5.2",
@@ -13,6 +14,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@hey-api/openapi-ts": "0.99.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",
     "ajv": "^8.20.0",
