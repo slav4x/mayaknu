@@ -11,6 +11,14 @@ const icons={
   crm:'M3 4h18v16H3z M3 9h18 M9 9v11 M15 9v11'
 }
 const guides: Record<string,[keyof typeof icons,string][]> = {
+ '/blog/mx-zapisi/':[['mail','Получатель'],['wifi','MX'],['page','Письмо']],
+ '/blog/ip-domena/':[['page','Имя'],['wifi','Адреса'],['device','Сверка']],
+ '/blog/obnovlenie-dns/':[['clock','Время'],['wifi','TTL'],['route','Сверка']],
+ '/blog/smena-hostinga/':[['wifi','Адреса'],['lock','HTTPS'],['mail','Заявки']],
+ '/blog/txt-zapis/':[['page','Имя'],['wifi','TXT'],['lock','Проверка']],
+ '/blog/a-i-cname/':[['page','Имя'],['route','Псевдоним'],['wifi','IP']],
+ '/blog/spf-dmarc/':[['wifi','DNS'],['mail','Письмо'],['lock','DMARC']],
+ '/blog/www-bez-www/':[['wifi','DNS'],['lock','SSL'],['route','Переходы']],
  '/blog/dns-probe-finished-nxdomain/':[['page','Адрес'],['wifi','DNS'],['route','Ответ']],
  '/blog/dns-server/':[['page','Домен'],['wifi','DNS'],['route','IP']],
  '/blog/mobile/':[['page','Ссылка'],['device','Телефон'],['wifi','Сеть']],
