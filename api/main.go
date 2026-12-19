@@ -141,16 +141,22 @@ func check(w http.ResponseWriter, q *http.Request) {
 			limits.leave(k)
 		}
 	}()
-	lookup := func(ctx context.Context, h string) ([]netip.Addr, string) {
+	reserve := func(h string) bool {
 		d, e := publicsuffix.EffectiveTLDPlusOne(h)
 		if e != nil {
 			d = h
 		}
 		if !domains[d] {
 			if !limits.enter(d, 30, 3) {
-				return nil, "rate_limited"
+				return false
 			}
 			domains[d] = true
+		}
+		return true
+	}
+	lookup := func(ctx context.Context, h string) ([]netip.Addr, string) {
+		if !reserve(h) {
+			return nil, "rate_limited"
 		}
 		return resolve(ctx, h)
 	}
@@ -162,7 +168,17 @@ func check(w http.ResponseWriter, q *http.Request) {
 		loc = "Локальный сервер"
 	}
 	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC(), "location": loc}
-	if input.Kind == "ssl" {
+	if input.Kind == "dns" {
+		if !reserve(u.Host) {
+			fail(429, "rate_limited")
+			return
+		}
+		if settings.dnsAddress == "" {
+			fail(503, "unavailable")
+			return
+		}
+		dnsReport(ctx, u.Host, r, queryDNS)
+	} else if input.Kind == "ssl" {
 		r["host"] = u.Host
 		r["checkedAt"] = start.UTC()
 		r["certificate"] = nil

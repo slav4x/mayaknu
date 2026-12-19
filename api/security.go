@@ -14,12 +14,13 @@ import (
 )
 
 type policy struct {
-	origin   string
-	ownHost  string
-	extra    []netip.Prefix
-	resolver *net.Resolver
-	proxy    string
-	ipv4Only bool
+	origin     string
+	ownHost    string
+	extra      []netip.Prefix
+	dnsAddress string
+	resolver   *net.Resolver
+	proxy      string
+	ipv4Only   bool
 }
 
 var settings = policy{origin: "https://mayaknu.ru", ownHost: "mayaknu.ru", resolver: net.DefaultResolver}
@@ -55,6 +56,7 @@ func loadPolicy() (policy, error) {
 		if e != nil || !ip.Is4() || ip.IsUnspecified() || ip.IsMulticast() {
 			return p, errors.New("invalid DNS_RESOLVER")
 		}
+		p.dnsAddress = net.JoinHostPort(ip.String(), "53")
 		p.resolver = &net.Resolver{PreferGo: true, StrictErrors: true, Dial: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, network, net.JoinHostPort(ip.String(), "53"))
 		}}

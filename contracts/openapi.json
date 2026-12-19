@@ -307,6 +307,154 @@
                         "verdict",
                         "certificate"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "dns"
+                        },
+                        "stage": {
+                          "const": "dns"
+                        },
+                        "host": {
+                          "type": "string",
+                          "maxLength": 253,
+                          "minLength": 1
+                        },
+                        "domain": {
+                          "type": "string",
+                          "maxLength": 253,
+                          "minLength": 1
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "partial",
+                            "dns_error"
+                          ]
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 253,
+                                "minLength": 1
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "A",
+                                  "AAAA",
+                                  "CNAME",
+                                  "NS",
+                                  "MX",
+                                  "TXT",
+                                  "SOA",
+                                  "CAA"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "ok",
+                                  "nodata",
+                                  "nxdomain",
+                                  "servfail",
+                                  "refused",
+                                  "timeout",
+                                  "limited",
+                                  "error"
+                                ]
+                              },
+                              "records": {
+                                "type": "array",
+                                "maxItems": 32,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 253,
+                                      "minLength": 1
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "A",
+                                        "AAAA",
+                                        "CNAME",
+                                        "NS",
+                                        "MX",
+                                        "TXT",
+                                        "SOA",
+                                        "CAA"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    },
+                                    "ttl": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "type",
+                                    "value",
+                                    "ttl"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "type",
+                              "status",
+                              "records"
+                            ]
+                          },
+                          "maxItems": 12,
+                          "minItems": 1
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "stage",
+                        "host",
+                        "domain",
+                        "stop",
+                        "answers"
+                      ]
                     }
                   ]
                 },
@@ -441,6 +589,169 @@
                         "chain": "unknown",
                         "period": "expired"
                       }
+                    }
+                  },
+                  "dns": {
+                    "value": {
+                      "requestId": "demo-01",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 210,
+                      "kind": "dns",
+                      "stage": "dns",
+                      "stop": "complete",
+                      "host": "example.org",
+                      "domain": "example.org",
+                      "answers": [
+                        {
+                          "name": "example.org",
+                          "type": "A",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "A",
+                              "value": "192.0.2.10",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "AAAA",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "AAAA",
+                              "value": "2001:db8::10",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "CNAME",
+                          "status": "nodata",
+                          "records": []
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "TXT",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "TXT",
+                              "value": "v=spf1 mx -all",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "CAA",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "CAA",
+                              "value": "0 issue \"letsencrypt.org\"",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "NS",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "NS",
+                              "value": "ns1.example.net",
+                              "ttl": 3600
+                            },
+                            {
+                              "name": "example.org",
+                              "type": "NS",
+                              "value": "ns2.example.net",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "MX",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "MX",
+                              "value": "10 mail.example.net",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "example.org",
+                          "type": "SOA",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "example.org",
+                              "type": "SOA",
+                              "value": "ns1.example.net hostmaster.example.org 1 3600 900 1209600 300",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "_dmarc.example.org",
+                          "type": "TXT",
+                          "status": "nodata",
+                          "records": []
+                        },
+                        {
+                          "name": "www.example.org",
+                          "type": "A",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "www.example.org",
+                              "type": "A",
+                              "value": "192.0.2.10",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "www.example.org",
+                          "type": "AAAA",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "www.example.org",
+                              "type": "AAAA",
+                              "value": "2001:db8::10",
+                              "ttl": 3600
+                            }
+                          ]
+                        },
+                        {
+                          "name": "www.example.org",
+                          "type": "CNAME",
+                          "status": "ok",
+                          "records": [
+                            {
+                              "name": "www.example.org",
+                              "type": "CNAME",
+                              "value": "example.org",
+                              "ttl": 3600
+                            }
+                          ]
+                        }
+                      ]
                     }
                   }
                 }
@@ -759,7 +1070,8 @@
                       "availability",
                       "http-status",
                       "redirects",
-                      "ssl"
+                      "ssl",
+                      "dns"
                     ]
                   },
                   "target": {
@@ -802,6 +1114,12 @@
                   "value": {
                     "kind": "ssl",
                     "target": "http://example.org/"
+                  }
+                },
+                "dns": {
+                  "value": {
+                    "kind": "dns",
+                    "target": "example.org"
                   }
                 }
               }
