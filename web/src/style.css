@@ -132,15 +132,10 @@ form {
   width: min(650px, 100%);
   margin: auto;
 }
-label,
 small {
   display: block;
   color: #656971;
   font-size: 13px;
-}
-label {
-  text-align: left;
-  margin: 0 0 7px 5px;
 }
 .bar {
   border: 1px solid #dadce0;
@@ -179,6 +174,7 @@ input {
 }
 #hint {
   margin-top: 20px;
+  text-wrap: balance;
 }
 article,
 #result {
@@ -397,11 +393,7 @@ article pre {
   border-radius: 9px;
 }
 
-#privacy-note {
-  margin: 6px auto 0;
-  text-wrap: balance;
-}
-#privacy-note a {
+#hint a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
