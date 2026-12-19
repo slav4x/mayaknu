@@ -29,7 +29,7 @@ export const blogPages = Array.from(
     const items = articles.slice(index * pageSize, number * pageSize);
     if (index > 0) {
       pages[url] = {
-        h1: `Блог Маякну · Страница ${number}`,
+        h1: pages["/blog/"].h1,
         title: `Блог Маякну — страница ${number} | Инструкции по проверке сайтов`,
         description: `Страница ${number} блога Маякну. ${items[0].excerpt}`,
       };

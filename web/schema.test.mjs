@@ -99,6 +99,10 @@ try {
     );
     if (main?.["@type"] === "Blog") {
       assert.equal(current["@type"], "CollectionPage");
+      assert.equal(h1, "Блог Маякну");
+      assert.deepEqual(await page.locator(".crumb a,.crumb span").allTextContents(), [
+        "Маякну", "Блог Маякну",
+      ]);
       listed.push(...main.blogPost.map((n) => n.url));
       const first = pathname === "/blog/";
       const rel = first ? "next" : "prev";

@@ -47,9 +47,7 @@ export function structuredData(canonical: URL, markdown: string) {
   });
   const crumbs = [
     { name: "Маякну", path: "/" },
-    ...(article || (index && index.number > 1)
-      ? [{ name: "Блог", path: "/blog/" }]
-      : []),
+    ...(article ? [{ name: "Блог", path: "/blog/" }] : []),
     { name: article?.shortTitle ?? h1, path },
   ];
   const site = {
