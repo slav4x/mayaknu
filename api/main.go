@@ -66,6 +66,7 @@ func (l *limiter) leave(key string) {
 }
 
 var slots = make(chan struct{}, 24)
+var journal *checkJournal
 
 func check(w http.ResponseWriter, q *http.Request) {
 	id := rand.Text()
@@ -160,20 +161,37 @@ func check(w http.ResponseWriter, q *http.Request) {
 		}
 		return resolve(ctx, h)
 	}
+	if !reserve(u.Host) {
+		fail(429, "rate_limited")
+		return
+	}
 	start := time.Now()
+	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC()}
+	if journal != nil {
+		target := u.Host
+		if input.Kind != "dns" && input.Kind != "ssl" {
+			target = safe(u)
+		}
+		if err := journal.start(id, target, input.Kind, start); err != nil {
+			log.Printf("id=%s journal insert: %v", id, err)
+		} else {
+			defer func() {
+				if err := journal.finish(id, r, q.Context().Err()); err != nil {
+					log.Printf("id=%s journal update: %v", id, err)
+				}
+			}()
+		}
+	}
 	ctx, cancel := context.WithTimeout(q.Context(), 12*time.Second)
 	defer cancel()
 	loc := os.Getenv("PROBE_LOCATION")
 	if loc == "" {
 		loc = "Локальный сервер"
 	}
-	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC(), "location": loc}
+	r["location"] = loc
 	if input.Kind == "dns" {
-		if !reserve(u.Host) {
-			fail(429, "rate_limited")
-			return
-		}
 		if settings.dnsAddress == "" {
+			r["stop"] = "unavailable"
 			fail(503, "unavailable")
 			return
 		}
@@ -220,6 +238,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if path := os.Getenv("CHECK_JOURNAL_PATH"); path != "" {
+		journal, err = openCheckJournal(path)
+		if err != nil {
+			log.Fatalf("open check journal: %v", err)
+		}
+	}
 	// Очистка даже при отсутствии новых запросов.
 	go func() {
 		ticker := time.NewTicker(10 * time.Second)
@@ -234,6 +258,15 @@ func main() {
 		addr = ":8080"
 	}
 	http.HandleFunc("POST /api/v1/check", check)
+	if password := os.Getenv("CHECK_JOURNAL_PASSWORD"); journal != nil && password != "" {
+		httpsHost := ""
+		if os.Getenv("CHECK_JOURNAL_HTTPS") == "1" {
+			httpsHost = settings.ownHost
+		}
+		handler := journal.protectedPage(password, httpsHost)
+		http.HandleFunc("GET /api/journal/{$}", handler)
+		http.HandleFunc("POST /api/journal/{$}", handler)
+	}
 	http.HandleFunc("GET /readyz", ready)
 	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
 	log.Fatal((&http.Server{Addr: addr, MaxHeaderBytes: 16 << 10, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe())

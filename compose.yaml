@@ -32,6 +32,10 @@ services:
       DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11}
       DENY_CIDRS: ${DENY_CIDRS:-}
       PROBE_LOCATION: Локальный сервер · Docker
+      CHECK_JOURNAL_PATH: /data/checks.sqlite
+      CHECK_JOURNAL_PASSWORD: "${CHECK_JOURNAL_PASSWORD:-}"
+    volumes:
+      - checks:/data
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -44,3 +48,6 @@ services:
     depends_on: [api]
     ports:
       - "127.0.0.1:4321:80"
+
+volumes:
+  checks:

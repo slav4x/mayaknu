@@ -1,0 +1,178 @@
+{{define "head"}}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Журнал проверок</title>
+  <link rel="icon" href="/icon.svg">
+  <style>
+    @font-face {
+      font-family: Inter;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url(/journal-fonts/inter.woff2);
+      unicode-range: U+0400-052F;
+    }
+    @font-face {
+      font-family: Inter;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url(/journal-fonts/latin.woff2);
+      unicode-range: U+0000-03FF, U+2000-FFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #131416;
+      background: white;
+      font: 460 16px/1.55 Inter, Arial, sans-serif;
+      letter-spacing: -.014em;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:hover { opacity: .68; }
+    :focus-visible { outline: 2px solid #17181b; outline-offset: 3px; }
+    main { width: min(1120px, 88%); margin: clamp(24px, 5vw, 70px) auto 96px; }
+    .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); font-weight: 610; line-height: 1.13; letter-spacing: -.04em; }
+    .button { display: inline-block; padding: 9px 13px; font-size: 13px; font-weight: 550; border: 1px solid #e1e2e4; border-radius: 10px; }
+    .login {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 20px;
+    }
+    .login form { position: relative; width: min(520px, 100%); }
+    .login-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 7px 7px 21px;
+      border: 1px solid #dadce0;
+      border-radius: 19px;
+      background: white;
+      box-shadow: 0 8px 26px #1a25300b, 0 0 0 5px #f4f4f5b0;
+    }
+    .login-bar:focus-within { border-color: #777; }
+    .login-bar svg { display: block; flex: none; }
+    .login-bar input {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      color: inherit;
+      background: white;
+      font: inherit;
+      font-size: 18px;
+      letter-spacing: inherit;
+    }
+    .login-bar button {
+      padding: 15px 22px;
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      background: #17181b;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 550;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+    .login-bar button:hover { opacity: .68; }
+    .login-bar button span { margin-left: 12px; font-size: 19px; }
+    .login p {
+      position: absolute;
+      inset: 100% 0 auto;
+      margin: 12px 0 0;
+      color: #ac3431;
+      text-align: center;
+      font-size: 14px;
+    }
+    .table { margin-top: 24px; overflow-x: auto; border: 1px solid #e0e2e6; border-radius: 21px; box-shadow: 0 5px 18px #13141604; }
+    table { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 16px; text-align: left; vertical-align: top; }
+    th { background: #f6f6f7; color: #54585e; font-weight: 550; }
+    tbody tr + tr { border-top: 1px solid #e6e7ea; }
+    td:first-child { width: 44%; overflow-wrap: anywhere; }
+    td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .status { display: inline-block; padding: 2px 7px; border-radius: 7px; background: #f4f4f5; }
+    [data-status="success"] { color: #147053; background: #e7f6ef; }
+    [data-status="partial"] { color: #915408; background: #fff3dc; }
+    [data-status="error"] { color: #ac3431; background: #fceceb; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; font-size: 14px; }
+    nav span { color: #62666c; }
+    @media (max-width: 600px) { .table { border-radius: 16px; } }
+    @media (max-width: 760px) {
+      .login-bar { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 8px; }
+      .login-bar svg { margin-left: 9px; }
+      .login-bar input { width: 100%; height: 43px; font-size: 16px; }
+      .login-bar button { grid-column: span 2; padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+{{end}}
+{{define "journal"}}{{template "head"}}
+  <main>
+    <div class="heading">
+      <h1>Журнал проверок</h1>
+      <a class="button" href="?page={{.Page}}">Обновить</a>
+    </div>
+    {{if .Rows}}
+    <div class="table" role="region" aria-label="История проверок" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Адрес</th>
+            <th scope="col">Инструмент</th>
+            <th scope="col">Время (UTC)</th>
+            <th scope="col">Статус</th>
+            <th scope="col">Причина ошибки</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Rows}}
+          <tr>
+            <td>{{.Target}}</td>
+            <td>{{if eq .Tool "availability"}}Доступность{{else if eq .Tool "http-status"}}HTTP-код{{else if eq .Tool "redirects"}}Редиректы{{else if eq .Tool "ssl"}}SSL{{else if eq .Tool "dns"}}DNS{{else}}{{.Tool}}{{end}}</td>
+            <td>{{.Time}}</td>
+            <td><code class="status" data-status="{{.Status}}">{{.Status}}</code></td>
+            <td>{{if .ErrorCode}}<code>{{.ErrorCode}}</code>{{else}}—{{end}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else if .Previous}}
+    <p>На этой странице нет записей. <a href="?page=1">К последним проверкам</a></p>
+    {{else}}
+    <p>Проверок пока нет.</p>
+    {{end}}
+    {{if or .Previous .Next}}
+    <nav aria-label="Страницы журнала">
+      {{if .Previous}}<a class="button" href="?page={{.Previous}}">← Новее</a>{{end}}
+      <span>Страница {{.Page}}</span>
+      {{if .Next}}<a class="button" href="?page={{.Next}}">Старее →</a>{{end}}
+    </nav>
+    {{end}}
+  </main>
+</body>
+</html>
+{{end}}
+{{define "login"}}{{template "head"}}
+  <main class="login">
+    <form method="post" action="/api/journal/">
+      <div class="login-bar">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        <input id="password" type="password" name="password" placeholder="Введите пароль" aria-label="Пароль" autocomplete="current-password" required{{if .}} aria-invalid="true" aria-describedby="password-error"{{end}}>
+        <button type="submit">Войти<span aria-hidden="true">→</span></button>
+      </div>
+      {{if .}}<p id="password-error" role="alert">Неверный пароль.</p>{{end}}
+    </form>
+  </main>
+</body>
+</html>
+{{end}}
