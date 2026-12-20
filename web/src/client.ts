@@ -172,7 +172,12 @@ function setup() {
       const summary =
         data.kind === "dns" ? dnsSummary(out, data) : out.innerText;
       closed.forEach((el) => el.removeAttribute("open"));
-      const reading = errorGuide
+      const robotsHelp = data.kind === "robots-txt"
+        ? data.decisions.some((decision) => decision.access !== "allowed")
+          ? ["/blog/poiskovik-ne-obhodit-stranitsu/", "Почему робот не обходит страницу"]
+          : ["/blog/robots-txt-user-agent-allow-disallow/", "Как работают Allow и Disallow"]
+        : null;
+      const reading = robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,
@@ -190,7 +195,7 @@ function setup() {
                   "/blog/site-ne-otkryvaetsya/",
                   "Что проверить, если сайт не открывается",
                 ]
-              : null;
+              : null);
       if (reading) {
         const link = document.createElement("a");
         link.className = "reading";

@@ -53,6 +53,7 @@ try {
       const decisions = page.locator(".robots-decision");
       assert.match(await decisions.nth(0).innerText(), /Яндекс[\s\S]*Обход запрещён[\s\S]*Disallow: \/catalog\/private[\s\S]*Строка\s+2/);
       assert.match(await decisions.nth(1).innerText(), /Google[\s\S]*Обход разрешён[\s\S]*Allow: \/catalog\/[\s\S]*Строка\s+5/);
+      assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/poiskovik-ne-obhodit-stranitsu/");
     }
     if (name === "partial")
       assert.equal(

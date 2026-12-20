@@ -8,7 +8,13 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 35);
+  assert.equal(urls.length, 39);
+  const robotsArticles = [
+    "/blog/kak-proverit-robots-txt/",
+    "/blog/robots-txt-user-agent-allow-disallow/",
+    "/blog/poiskovik-ne-obhodit-stranitsu/",
+    "/blog/sitemap-v-robots-txt/",
+  ];
   const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
@@ -110,13 +116,15 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 5);
+        assert.equal(await topics.getByRole("heading").count(), 6);
         for (const href of [
           "/blog/https/",
           "/blog/net-zayavok/",
           "/blog/oshibka-502/",
           "/blog/mobile/",
           "/tools/dns/",
+          "/blog/kak-proverit-robots-txt/",
+          "/blog/poiskovik-ne-obhodit-stranitsu/",
         ]) {
           assert.equal(await topics.locator(`a[href="${href}"]`).count(), 1);
         }
@@ -162,6 +170,8 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
+      if (robotsArticles.includes(pathname))
+        assert.equal(await page.locator('article a[href="/tools/robots-txt/"]').count(), 1);
       posts.push(url);
       assert.equal(main["@type"], "BlogPosting");
       assert.equal(main.headline, h1);
@@ -193,6 +203,9 @@ try {
         );
       }
     } else if (main) {
+      if (pathname === "/tools/robots-txt/")
+        for (const article of robotsArticles)
+          assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);
       assert.equal(main["@type"], "WebApplication");
       assert.equal(main.offers.price, 0);
       const visible = await page.locator("#faq").evaluate((el) => {

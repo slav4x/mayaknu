@@ -24,6 +24,26 @@
     "description": "Узнайте, разрешён ли обход страницы Яндексом и Google. Покажем группу User-agent, сработавшее правило robots.txt и номер строки.",
     "h1": "Проверка robots.txt для Яндекса и Google"
   },
+  "/blog/kak-proverit-robots-txt/": {
+    "title": "Как проверить robots.txt сайта и доступность страницы — Маякну",
+    "description": "Проверьте точный URL и разберите отчёт robots.txt. Где искать сработавшее правило, номер строки и причину ошибки загрузки файла.",
+    "h1": "Как проверить robots.txt сайта"
+  },
+  "/blog/robots-txt-user-agent-allow-disallow/": {
+    "title": "User-agent, Allow и Disallow в robots.txt — правила и примеры",
+    "description": "Как группы User-agent и директивы Allow и Disallow влияют на обход. Пример исключения для Яндекса и разбора конкретных строк.",
+    "h1": "Как работают User-agent, Allow и Disallow в robots.txt"
+  },
+  "/blog/poiskovik-ne-obhodit-stranitsu/": {
+    "title": "Почему Яндекс или Google не обходит страницу — Маякну",
+    "description": "Что проверить, когда поисковик не обходит страницу. Разберите robots.txt, HTTP-ответ, цепочку редиректов и статус URL в кабинете.",
+    "h1": "Почему Яндекс или Google не обходит страницу"
+  },
+  "/blog/sitemap-v-robots-txt/": {
+    "title": "Как указать Sitemap в robots.txt и проверить карту сайта",
+    "description": "Синтаксис директивы Sitemap с примерами. Как проверить адрес XML-карты, доступность страниц и старый домен после переноса.",
+    "h1": "Как указать Sitemap в robots.txt"
+  },
   "/blog/https/": {
     "title": "Сайт не открывается по HTTPS — как найти причину | Маякну",
     "description": "Разберите ошибку HTTPS по сообщению браузера. Проверьте дату, срок действия SSL-сертификата, имя домена и перенаправления с HTTP на HTTPS.",
