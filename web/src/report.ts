@@ -2,7 +2,7 @@ import type { CheckResponse } from "./generated/api/types.gen";
 import { element, line, metrics, panel } from "./report-ui";
 import { renderDNS } from "./dns-report";
 
-type Report = Exclude<CheckResponse, { kind: "dns" }>;
+type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" }>;
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
@@ -271,12 +271,55 @@ function headline(r: Report): [Tone, string] {
   }
   return [tone(code), status(code)];
 }
+function robots(root: HTMLElement, r: Extract<CheckResponse, { kind: "robots-txt" }>, host: string) {
+  const tone: Tone = r.stop !== "complete"
+    ? "warn"
+    : r.decisions.some((d) => d.access === "disallowed") ? "warn" : "good";
+  const out = panel(root, tone, "Обход страницы по robots.txt", host, r.location, r.startedAt);
+  out.append(line("Страница", r.page), line("Файл robots.txt", r.robotsUrl));
+  if (r.httpStatus !== null) out.append(line("Ответ файла", "HTTP " + r.httpStatus));
+  const failure: Record<string, string> = {
+    robots_too_large: "Файл больше 500 КиБ. Правила не удалось оценить в пределах проверки.",
+    robots_http_error: "По этому HTTP-ответу нельзя надёжно определить правила обхода.",
+    limit: "Файл перенаправляет запрос больше пяти раз.",
+    loop: "Файл перенаправляет запрос по кругу.",
+  };
+  if (r.stop !== "complete" && r.stop !== "partial") {
+    out.append(element("p", "advice", failure[r.stop] ?? errors[r.stop]));
+  }
+  const labels = {
+    allowed: "Обход разрешён",
+    disallowed: "Обход запрещён",
+    unknown: "Решение не определено",
+  };
+  const reasons = {
+    no_group: "Подходящей группы User-agent нет.",
+    no_match: "В выбранной группе нет правила для этого URL.",
+    no_file: "При таком HTTP-ответе робот считает, что файла с правилами нет.",
+    unavailable: "Ответ файла не позволяет определить действующее правило.",
+  };
+  for (const decision of r.decisions) {
+    const section = element("section", "robots-decision");
+    const name = decision.agent === "YandexBot" ? "Яндекс (YandexBot)" : "Google (Googlebot)";
+    section.append(element("h3", "section-title", name), element("strong", "", labels[decision.access]));
+    if (decision.group) section.append(line("User-agent", decision.group));
+    if (decision.rule) {
+      section.append(line("Правило", decision.rule.directive + ": " + decision.rule.pattern));
+      section.append(line("Строка", String(decision.rule.line)));
+    } else if (decision.reason !== "rule") {
+      section.append(element("p", "", reasons[decision.reason]));
+    }
+    out.append(section);
+  }
+  out.append(element("small", "stamp", "Время проверки · " + ms(r.durationMs)));
+}
 export function renderReport(
   root: HTMLElement,
   r: CheckResponse,
   host: string,
 ) {
   if (r.kind === "dns") return renderDNS(root, r);
+  if (r.kind === "robots-txt") return robots(root, r, host);
   const [state, title] = headline(r);
   const out = panel(root, state, title, host, r.location, r.startedAt);
   if (r.kind === "ssl") certificate(out, r);

@@ -4,4 +4,5 @@ export const tools = [
   ["/tools/redirects/", "Редиректы", "redirects", "redirects"],
   ["/tools/ssl/", "SSL", "ssl", "ssl"],
   ["/tools/dns/", "DNS", "dns", "dns"],
+  ["/tools/robots-txt/", "robots.txt", "robots-txt", "robots-txt"],
 ] as const;

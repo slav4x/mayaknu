@@ -110,7 +110,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl", "dns":
+	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt":
 	default:
 		fail(400, "invalid_input")
 		return
@@ -207,6 +207,8 @@ func check(w http.ResponseWriter, q *http.Request) {
 		if issue == "" {
 			ssl(ctx, u.Host, ips, r)
 		}
+	} else if input.Kind == "robots-txt" {
+		robotsReport(ctx, u, r, lookup)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}

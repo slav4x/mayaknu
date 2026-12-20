@@ -6,6 +6,7 @@ const examples = JSON.parse(readFileSync("../contracts/openapi.json", "utf8"))
   .examples;
 const expected = {
   dns: "Домен разрешается",
+  robots: "Обход страницы по robots.txt",
   direct: "Страница доступна",
   missing: "Страница не найдена",
   cycle: "Цикл",
@@ -42,11 +43,17 @@ try {
       value.kind === "availability" ? "/" : "/tools/" + value.kind + "/",
     );
     const input = page.getByLabel("Адрес страницы", { exact: true });
-    assert.equal(await input.getAttribute("placeholder"), "example.com");
+    assert.equal(await input.getAttribute("placeholder"),
+      name === "robots" ? "example.com/catalog/" : "example.com");
     await input.fill("example.org");
     await page.click("form button");
     assert.ok((await page.innerText("#result h2")).includes(expected[name]));
     if (name === "cycle") assert.equal(await page.locator(".loop").count(), 1);
+    if (name === "robots") {
+      const decisions = page.locator(".robots-decision");
+      assert.match(await decisions.nth(0).innerText(), /Яндекс[\s\S]*Обход запрещён[\s\S]*Disallow: \/catalog\/private[\s\S]*Строка\s+2/);
+      assert.match(await decisions.nth(1).innerText(), /Google[\s\S]*Обход разрешён[\s\S]*Allow: \/catalog\/[\s\S]*Строка\s+5/);
+    }
     if (name === "partial")
       assert.equal(
         await page.locator(".metric strong").nth(1).innerText(),

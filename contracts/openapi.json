@@ -455,6 +455,163 @@
                         "stop",
                         "answers"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "robots-txt"
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "dns",
+                            "http",
+                            "redirect"
+                          ]
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "partial",
+                            "robots_http_error",
+                            "robots_too_large",
+                            "dns_error",
+                            "timeout",
+                            "http_error",
+                            "missing_location",
+                            "invalid_location",
+                            "loop",
+                            "limit"
+                          ]
+                        },
+                        "page": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "robotsUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "httpStatus": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 100,
+                          "maximum": 999
+                        },
+                        "decisions": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "agent": {
+                                "type": "string",
+                                "enum": [
+                                  "YandexBot",
+                                  "Googlebot"
+                                ]
+                              },
+                              "access": {
+                                "type": "string",
+                                "enum": [
+                                  "allowed",
+                                  "disallowed",
+                                  "unknown"
+                                ]
+                              },
+                              "reason": {
+                                "type": "string",
+                                "enum": [
+                                  "rule",
+                                  "no_group",
+                                  "no_match",
+                                  "no_file",
+                                  "unavailable"
+                                ]
+                              },
+                              "group": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "directive": {
+                                        "type": "string",
+                                        "enum": [
+                                          "Allow",
+                                          "Disallow"
+                                        ]
+                                      },
+                                      "pattern": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "line": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "directive",
+                                      "pattern",
+                                      "line"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "agent",
+                              "access",
+                              "reason",
+                              "group",
+                              "rule"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "stage",
+                        "stop",
+                        "page",
+                        "robotsUrl",
+                        "httpStatus",
+                        "decisions"
+                      ]
                     }
                   ]
                 },
@@ -750,6 +907,44 @@
                               "ttl": 3600
                             }
                           ]
+                        }
+                      ]
+                    }
+                  },
+                  "robots": {
+                    "value": {
+                      "requestId": "demo-robots",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 143,
+                      "kind": "robots-txt",
+                      "stage": "http",
+                      "stop": "complete",
+                      "page": "https://example.org/catalog/private",
+                      "robotsUrl": "https://example.org/robots.txt",
+                      "httpStatus": 200,
+                      "decisions": [
+                        {
+                          "agent": "YandexBot",
+                          "access": "disallowed",
+                          "reason": "rule",
+                          "group": "Yandex",
+                          "rule": {
+                            "directive": "Disallow",
+                            "pattern": "/catalog/private",
+                            "line": 2
+                          }
+                        },
+                        {
+                          "agent": "Googlebot",
+                          "access": "allowed",
+                          "reason": "rule",
+                          "group": "Googlebot",
+                          "rule": {
+                            "directive": "Allow",
+                            "pattern": "/catalog/",
+                            "line": 5
+                          }
                         }
                       ]
                     }
@@ -1071,7 +1266,8 @@
                       "http-status",
                       "redirects",
                       "ssl",
-                      "dns"
+                      "dns",
+                      "robots-txt"
                     ]
                   },
                   "target": {
@@ -1120,6 +1316,12 @@
                   "value": {
                     "kind": "dns",
                     "target": "example.org"
+                  }
+                },
+                "robots": {
+                  "value": {
+                    "kind": "robots-txt",
+                    "target": "https://example.org/catalog/private"
                   }
                 }
               }

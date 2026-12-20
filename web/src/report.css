@@ -110,6 +110,14 @@ body:has(#result:not([hidden])) form {
 .fact div {
   font-weight: 520;
 }
+.robots-decision {
+  border-top: 1px solid #e6e7ea;
+  margin-top: 16px;
+}
+.robots-decision p {
+  margin: 8px 0;
+  color: #62666c;
+}
 .route {
   list-style: none;
   padding: 0;

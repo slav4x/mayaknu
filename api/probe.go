@@ -16,12 +16,20 @@ import (
 
 type M = map[string]any
 
+func probeTransport(ctx context.Context, u *url.URL, ips []netip.Addr) *http.Transport {
+	return &http.Transport{
+		DisableKeepAlives: true, DisableCompression: true, MaxResponseHeaderBytes: 32768,
+		TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second,
+		DialContext: func(_ context.Context, _, _ string) (net.Conn, error) { return connect(ctx, ips, port(u)) },
+	}
+}
+
 func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time) (int, []string, any, string, string) {
 	var current atomic.Value
 	current.Store("tcp")
 	var first atomic.Int64
 	first.Store(-1)
-	tr := &http.Transport{DisableKeepAlives: true, DisableCompression: true, MaxResponseHeaderBytes: 32768, TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second, DialContext: func(_ context.Context, _, _ string) (net.Conn, error) { return connect(ctx, ips, port(u)) }}
+	tr := probeTransport(ctx, u, ips)
 	trace := &httptrace.ClientTrace{TLSHandshakeStart: func() { current.Store("tls") }, GotConn: func(httptrace.GotConnInfo) { current.Store("http") }, GotFirstResponseByte: func() { first.Store(time.Since(start).Milliseconds()) }}
 	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", u.String(), nil)
 	if err != nil {
