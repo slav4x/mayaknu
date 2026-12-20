@@ -140,6 +140,27 @@ SITE_ORIGIN=https://stage.example.org pnpm exec astro build --outDir ../.local/a
 
 [Сверка с ТЗ](docs/MVP-REVIEW.md) · [Проверка конфиденциальности и требований 152-ФЗ](docs/PRIVACY-REVIEW.md)
 
+### Сбор семантики в Вордстате
+
+Скрипту нужен Python 3.8 или новее. В [Yandex AI Studio](https://aistudio.yandex.ru/) привяжите платёжный аккаунт и создайте ключ. Для Wordstat нужны область `yc.search-api.execute` и роль `search-api.webSearch.user` у сервисного аккаунта. Секретную часть ключа и ID каталога сохраните в `.local/wordstat.env`, который исключён из Git. [Инструкция Яндекса](https://aistudio.yandex.ru/ru/docs/search-api/quickstart/)
+
+~~~dotenv
+YANDEX_FOLDER_ID=идентификатор_каталога
+YANDEX_API_KEY=секретная_часть_ключа
+~~~
+
+Из корня проекта сначала оцените объём, затем проверьте доступ одним вызовом и запустите сбор по России.
+
+~~~sh
+python3 scripts/wordstat.py --dry-run
+python3 scripts/wordstat.py --max-requests 1
+python3 scripts/wordstat.py
+~~~
+
+Исходные фразы лежат в [docs/wordstat-seeds.tsv](docs/wordstat-seeds.tsv). Результат и исходные ответы сохраняются в `.local/wordstat/`. Повторный запуск использует сохранённые ответы и продолжает сбор. Для нового среза перенесите весь каталог результатов в архив. Скрипт прекращает запросы при ошибке API. `--max-requests` ограничивает число новых вызовов.
+
+Для замера отобранных фраз подготовьте TSV с колонками `topic` и `phrase` и передайте его через `python3 scripts/wordstat.py .local/wordstat-selected.tsv --exact --max-requests 300`. Кавычки исключают запросы с дополнительными словами, сохраняя варианты порядка и словоформ. Частотности из разных исходных фраз могут пересекаться. [Операторы Вордстата](https://aistudio.yandex.ru/ru/docs/search-api/concepts/search-operators)
+
 ### Автоматическая выкладка
 
 Пуш в master запускает [Deploy production](https://github.com/slav4x/mayaknu/actions/workflows/deploy.yml). Сборка проверяет Go, Astro, примеры OpenAPI и тесты установщика. В отдельном задании GitHub передаёт статику и бинарник по SSH. Устаревший коммит пропускается. Секрет MAYAKNU_DEPLOY_KEY хранит выделенный ключ для mayaknu-deploy, ключ хоста закреплён в workflow.
