@@ -254,6 +254,36 @@ try {
       }),
     );
   }
+  for (const [path, button, done, expected] of [
+    [
+      "/blog/smena-hostinga/",
+      "Скопировать чек-лист",
+      "Чек-лист скопирован",
+      /Сверить заказы и заявки на обеих копиях сайта/,
+    ],
+    [
+      "/blog/net-zayavok/",
+      "Скопировать таблицу",
+      "Таблица скопирована",
+      /Этап\tВремя\tЧто нашли/,
+    ],
+  ]) {
+    await page.goto(path);
+    await page.getByRole("button", { name: button }).click();
+    await page.getByRole("button", { name: done }).waitFor();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(
+      copied,
+      await page.locator("article pre code[data-copy-label]").textContent(),
+    );
+    assert.match(copied, expected);
+    assert.ok(
+      await page.locator("article pre").evaluate((pre) => {
+        return pre.scrollWidth === pre.clientWidth;
+      }),
+    );
+  }
+  assert.equal(await page.locator(".lead-stages dt").count(), 4);
   for (const code of [502, 503, 504]) {
     await page.goto(`/blog/oshibka-${code}/`);
     assert.equal(

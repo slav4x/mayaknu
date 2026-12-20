@@ -389,6 +389,26 @@ article pre:has(code[data-copy-label]) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+article pre.lead-table {
+  tab-size: 4;
+}
+.lead-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.lead-stages > div {
+  padding: 14px 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+.lead-stages dt {
+  font-weight: 650;
+}
+.lead-stages dd {
+  margin: 4px 0 0;
+  color: #414348;
+}
 .copy-table {
   font-size: 15px;
   font-weight: 550;
