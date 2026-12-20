@@ -1,6 +1,6 @@
 URL /blog/android/
-Title Не открываются сайты на Android — Chrome, DNS и ссылки из приложений | Маякну
-Description Что проверить на Android, если Chrome не находит сайт, а мессенджеры работают. Разбираем частный DNS, защищённый DNS браузера и встроенные окна приложений.
+Title Сайты не открываются на Android — настройки DNS
+Description Выясните, где возникает сбой: в Chrome, в окне приложения или во всех браузерах. Сравните частный DNS Android и защищённый DNS Chrome.
 ShortTitle Сайты на Android
 Published 2026-12-19T04:10:11+07:00
 

@@ -58,7 +58,8 @@ try {
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     for (const href of hrefs) {
       assert(!/example\.(ru|com)/.test(href), href);
-      if (href.startsWith("/")) assert(urls.includes(origin + href), href);
+      if (href.startsWith("/"))
+        assert(urls.includes(origin + new URL(href, origin).pathname), href);
     }
     for (const suffix of ["index.html?keep=1", "/?keep=1"]) {
       const res = await page.request.get(
@@ -107,6 +108,27 @@ try {
       listed.push(...main.blogPost.map((n) => n.url));
       const index = blogIndexPaths.indexOf(pathname);
       assert.notEqual(index, -1);
+      const topics = page.getByRole("navigation", { name: "Темы блога" });
+      if (index === 0) {
+        assert.equal(await topics.getByRole("heading").count(), 5);
+        for (const href of [
+          "/blog/https/",
+          "/blog/net-zayavok/",
+          "/blog/oshibka-502/",
+          "/blog/mobile/",
+          "/tools/dns/",
+        ]) {
+          assert.equal(await topics.locator(`a[href="${href}"]`).count(), 1);
+        }
+      } else {
+        assert.equal(await topics.count(), 0);
+        assert.equal(
+          await page
+            .getByRole("link", { name: "К темам блога" })
+            .getAttribute("href"),
+          "/blog/#blog-topics",
+        );
+      }
       for (const [rel, other] of [
         ["prev", blogIndexPaths[index - 1]],
         ["next", blogIndexPaths[index + 1]],
@@ -155,6 +177,21 @@ try {
           : null,
       );
       assert.match(main.timeRequired, /^PT[1-9]\d*M$/);
+      if (
+        [
+          "/blog/https/",
+          "/blog/net-zayavok/",
+          "/blog/site-ne-otkryvaetsya/",
+        ].includes(pathname)
+      ) {
+        assert.equal(main.datePublished, "2026-12-18");
+        assert.equal(
+          await page
+            .locator('meta[property="article:published_time"]')
+            .getAttribute("content"),
+          main.datePublished,
+        );
+      }
     } else if (main) {
       assert.equal(main["@type"], "WebApplication");
       assert.equal(main.offers.price, 0);

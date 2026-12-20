@@ -16,9 +16,16 @@ const canonical=new URL(path,Astro.site)
 const {crumbs,json}=structuredData(canonical,markdown)
 const article=articleInfo(path)
 const image='/og/'+previewId(path)+'.png'
-const hasSupportTemplate=/^\/blog\/oshibka-50[234]\/$/.test(path)
+const hasSupportTemplate=path==='/blog/site-ne-otkryvaetsya/' || /^\/blog\/oshibka-50[234]\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
 const nav=[...tools,['/blog/','Блог']]
+const blogTopics=[
+  ['HTTP-ошибки', [['/blog/site-ne-otkryvaetsya/','Сайт не открывается'], ['/blog/oshibka-502/','Ошибка 502'], ['/blog/oshibka-503/','Ошибка 503'], ['/blog/oshibka-504/','Ошибка 504']]],
+  ['DNS', [['/blog/dns-probe-finished-nxdomain/','Ошибка NXDOMAIN'], ['/tools/dns/','Проверить DNS']]],
+  ['Сайт на телефоне', [['/blog/mobile/','Телефон и компьютер'], ['/blog/mobile-internet/','Wi-Fi и мобильная сеть']]],
+  ['HTTPS', [['/blog/https/','Ошибки HTTPS'], ['/tools/ssl/','Проверить SSL']]],
+  ['Заявки и CRM', [['/blog/net-zayavok/','Найти потерянную заявку']]],
+] as const
 ---
 <!doctype html>
 <html lang="ru"><head>
@@ -71,7 +78,13 @@ const nav=[...tools,['/blog/','Блог']]
 </div>
 <ArticleGuide path={path}/>
 </>}
-{index&&<p>Разбираемся, почему сайт не открывается на телефоне или в браузере, как проверить DNS и HTTPS и где искать потерянные заявки.</p>}
+{index?.number===1&&<nav id="blog-topics" class="blog-topics" aria-label="Темы блога">
+  {blogTopics.map(([topic,links])=><div>
+    <h2>{topic}</h2>
+    <ul>{links.map(([href,label])=><li><a href={href}>{label}</a></li>)}</ul>
+  </div>)}
+</nav>}
+{index&&index.number>1&&<p><a href="/blog/#blog-topics">К темам блога</a></p>}
 {index?index.items.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 {hasSupportTemplate&&<section aria-labelledby="support-template">
 <h2 id="support-template">Что отправить в поддержку</h2>

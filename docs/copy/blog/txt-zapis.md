@@ -34,9 +34,7 @@ Published 2026-12-19T15:06:36+07:00
 
 Через `dig` можно проверить тот же код со своего компьютера.
 
-```bash
-dig +short TXT verify.example.com
-```
+<pre><code data-copy-label="Скопировать команду" data-copied-label="Команда скопирована">dig +short TXT verify.example.com</code></pre>
 
 Ожидаемый вывод — `"service-verification=abc123"`. Если `dig` выводит в одной строке `"service-verification=" "abc123"`, кавычки отделяют части одной TXT-записи. Сравнивайте их как единое значение. Маякну уже объединяет эти части.
 

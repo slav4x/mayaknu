@@ -284,11 +284,14 @@ try {
     );
   }
   assert.equal(await page.locator(".lead-stages dt").count(), 4);
-  for (const code of [502, 503, 504]) {
-    await page.goto(`/blog/oshibka-${code}/`);
+  for (const [path, published] of [
+    ...[502, 503, 504].map((code) => [`/blog/oshibka-${code}/`, "2026-12-20"]),
+    ["/blog/site-ne-otkryvaetsya/", "2026-12-18"],
+  ]) {
+    await page.goto(path);
     assert.equal(
       await page.locator("article time").getAttribute("datetime"),
-      "2026-12-20",
+      published,
     );
     const support = page.getByRole("region", {
       name: "Что отправить в поддержку",
