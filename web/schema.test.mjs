@@ -8,7 +8,8 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 30);
+  assert.equal(urls.length, 34);
+  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   assert.ok(
@@ -104,20 +105,25 @@ try {
         "Маякну", "Блог Маякну",
       ]);
       listed.push(...main.blogPost.map((n) => n.url));
-      const first = pathname === "/blog/";
-      const rel = first ? "next" : "prev";
-      const other = first ? "/blog/page/2/" : "/blog/";
-      assert.equal(
-        await page.locator(`head link[rel=${rel}]`).getAttribute("href"),
-        origin + other,
-      );
-      assert.equal(
-        await page.locator(`.pagination a[rel=${rel}]`).getAttribute("href"),
-        other,
-      );
+      const index = blogIndexPaths.indexOf(pathname);
+      assert.notEqual(index, -1);
+      for (const [rel, other] of [
+        ["prev", blogIndexPaths[index - 1]],
+        ["next", blogIndexPaths[index + 1]],
+      ]) {
+        const head = page.locator(`head link[rel=${rel}]`);
+        const link = page.locator(`.pagination a[rel=${rel}]`);
+        if (other) {
+          assert.equal(await head.getAttribute("href"), origin + other);
+          assert.equal(await link.getAttribute("href"), other);
+        } else {
+          assert.equal(await head.count(), 0);
+          assert.equal(await link.count(), 0);
+        }
+      }
       assert.equal(
         await page.locator(".pagination [aria-current]").textContent(),
-        first ? "1" : "2",
+        String(index + 1),
       );
       assert.deepEqual(
         main.blogPost.map((n) => n.url),
@@ -178,7 +184,7 @@ try {
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 15);
   assert.equal(previews.size, urls.length);
-  for (const path of ["/blog/page/1/", "/blog/page/3/", "/404.html", "/gone/"])
+  for (const path of ["/blog/page/1/", "/blog/page/4/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),
