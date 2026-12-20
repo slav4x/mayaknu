@@ -102,6 +102,35 @@ try {
   await page.click("form button");
   await page.getByText("Доменное имя не найдено", { exact: true }).waitFor();
   assert.equal(await page.locator(".dns-copy").count(), 0);
+
+  await page.goto("/blog/dns-probe-finished-nxdomain/");
+  await page.locator('article a[href="/tools/dns/"]').first().click();
+  await page.waitForURL("**/tools/dns/");
+  report = structuredClone(examples.dns.value);
+  report.host = "shop.example.org";
+  report.answers = report.answers.filter((a) => !a.name.startsWith("www."));
+  for (const answer of report.answers) {
+    if (!["A", "AAAA", "CNAME", "CAA"].includes(answer.type)) continue;
+    answer.name = report.host;
+    for (const record of answer.records) record.name = report.host;
+  }
+  await page.fill("#target", "https://shop.example.org/catalog");
+  const dnsRequest = page.waitForRequest("**/api/v1/check");
+  await page.click("form button");
+  assert.equal((await dnsRequest).postDataJSON().target, report.host);
+  await page
+    .getByText("MX, NS, SOA и сводка SPF/DMARC относятся к example.org.")
+    .waitFor();
+  assert.equal(
+    await page
+      .locator("#result")
+      .getByRole("heading", {
+        name: "Сравнение с www",
+      })
+      .count(),
+    0,
+  );
+
   await page.goto("/tools/ssl/");
   await page.fill("input", "example.org");
   report = structuredClone(examples.expired.value);
@@ -188,6 +217,24 @@ try {
     );
   }
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/blog/ip-domena/");
+  const commands = page.locator("article pre code[data-copy-label]");
+  assert.equal(await commands.count(), 4);
+  for (const [index, command] of (await commands.all()).entries()) {
+    const copy = page.locator("article button.copy-table").nth(index);
+    await copy.click();
+    await copy.filter({ hasText: "Команда скопирована" }).waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      await command.textContent(),
+    );
+    assert.ok(
+      await command.evaluate((el) => {
+        const pre = el.parentElement;
+        return pre.scrollWidth === pre.clientWidth;
+      }),
+    );
+  }
   for (const code of [502, 503, 504]) {
     await page.goto(`/blog/oshibka-${code}/`);
     assert.equal(

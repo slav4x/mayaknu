@@ -385,6 +385,10 @@ article pre {
   padding: 18px;
   font-size: 15px;
 }
+article pre:has(code[data-copy-label]) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .copy-table {
   font-size: 15px;
   font-weight: 550;

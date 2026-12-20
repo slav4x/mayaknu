@@ -41,23 +41,26 @@ function setup() {
     },
     { once: true },
   );
-  const sample = document.querySelector<HTMLElement>(
-    "article pre code.language-text",
-  );
-  if (sample && navigator.clipboard) {
-    const copy = document.createElement("button");
-    copy.className = "copy-table";
-    copy.textContent = sample.dataset.copyLabel ?? "Скопировать таблицу";
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(sample.textContent ?? "");
-        copy.textContent = sample.dataset.copiedLabel ?? "Таблица скопирована";
-      } catch {
-        window.getSelection()?.selectAllChildren(sample);
-        copy.textContent = "Текст выделен. Скопируйте вручную";
-      }
-    };
-    sample.parentElement?.after(copy);
+  if (navigator.clipboard) {
+    const samples = document.querySelectorAll<HTMLElement>(
+      "article pre code.language-text, article pre code[data-copy-label]",
+    );
+    for (const sample of samples) {
+      const copy = document.createElement("button");
+      copy.className = "copy-table";
+      copy.textContent = sample.dataset.copyLabel ?? "Скопировать таблицу";
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(sample.textContent ?? "");
+          copy.textContent =
+            sample.dataset.copiedLabel ?? "Таблица скопирована";
+        } catch {
+          window.getSelection()?.selectAllChildren(sample);
+          copy.textContent = "Текст выделен. Скопируйте вручную";
+        }
+      };
+      sample.parentElement?.after(copy);
+    }
   }
   const form = document.querySelector("form");
   if (!form) {

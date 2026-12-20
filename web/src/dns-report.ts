@@ -171,7 +171,13 @@ export function renderDNS(root: HTMLElement, r: DNSReport) {
     );
   if (!error && !noName(domain)) {
     if (host !== domain)
-      card.append(el("p", "stamp", "Почта, NS и SOA проверены для " + domain));
+      card.append(
+        el(
+          "p",
+          "stamp",
+          "MX, NS, SOA и сводка SPF/DMARC относятся к " + domain + ".",
+        ),
+      );
     const txt = values("TXT").filter((v) => /^v=spf1(\s|$)/i.test(v));
     const dmarc = find("TXT", "_dmarc." + domain);
     const policy = dmarc?.records.find((x) => /^v=DMARC1\s*;/i.test(x.value));
