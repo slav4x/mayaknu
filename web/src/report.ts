@@ -217,6 +217,15 @@ function certificate(out: HTMLElement, r: SSLReport) {
     );
     out.append(details);
   } else out.append(names);
+  const advice =
+    c.period === "expired"
+      ? "Установите продлённый сертификат на сервере и повторите проверку."
+      : !c.nameMatch
+        ? "Сверьте имя из проверяемой ссылки со списком имён в сертификате. Если используете www, проверьте обе версии адреса."
+        : c.chain === "untrusted"
+          ? "Проверьте, передаёт ли сервер промежуточные сертификаты и доверяет ли проверяющая система центру сертификации."
+          : "";
+  if (advice) out.append(element("p", "advice", advice));
 }
 function headline(r: Report): [Tone, string] {
   if (r.stop !== "complete")
@@ -262,7 +271,11 @@ function headline(r: Report): [Tone, string] {
   }
   return [tone(code), status(code)];
 }
-export function renderReport(root: HTMLElement, r: CheckResponse, host: string) {
+export function renderReport(
+  root: HTMLElement,
+  r: CheckResponse,
+  host: string,
+) {
   if (r.kind === "dns") return renderDNS(root, r);
   const [state, title] = headline(r);
   const out = panel(root, state, title, host, r.location, r.startedAt);

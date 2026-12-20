@@ -162,6 +162,25 @@ try {
       cert.names.at(-1),
     ),
   );
+  report.verdict = "invalid";
+  for (const [checks, text] of [
+    [
+      { period: "expired", nameMatch: true, chain: "unknown" },
+      "Установите продлённый сертификат",
+    ],
+    [
+      { period: "current", nameMatch: false, chain: "trusted" },
+      "Сверьте имя из проверяемой ссылки",
+    ],
+    [
+      { period: "current", nameMatch: true, chain: "untrusted" },
+      "Проверьте, передаёт ли сервер промежуточные сертификаты",
+    ],
+  ]) {
+    Object.assign(cert, checks);
+    await page.click("form button");
+    await page.locator("#result .advice").filter({ hasText: text }).waitFor();
+  }
   await page.goto("/tools/http-status/");
   report = structuredClone(examples.missing.value);
   for (const status of [404, 410]) {
