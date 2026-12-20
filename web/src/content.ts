@@ -90,12 +90,22 @@ export function articleInfo(path: string) {
   for (const value of [published, modified]) {
     if (
       value &&
-      (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(value) ||
-        isNaN(Date.parse(value)))
+      (!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d))?$/.test(
+        value,
+      ) ||
+        isNaN(Date.parse(value)) ||
+        (value.length === 10 &&
+          !new Date(value).toISOString().startsWith(value)))
     )
       throw Error("Неверная дата статьи " + path);
   }
-  if (modified && (!published || Date.parse(modified) < Date.parse(published)))
+  if (
+    modified &&
+    (!published ||
+      (published.length === 10 || modified.length === 10
+        ? modified.slice(0, 10) < published.slice(0, 10)
+        : Date.parse(modified) < Date.parse(published)))
+  )
     throw Error("Проверьте даты " + path);
   const words = raw.split("\n# ")[1].match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   return {

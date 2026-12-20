@@ -47,11 +47,11 @@ function setup() {
   if (sample && navigator.clipboard) {
     const copy = document.createElement("button");
     copy.className = "copy-table";
-    copy.textContent = "Скопировать таблицу";
+    copy.textContent = sample.dataset.copyLabel ?? "Скопировать таблицу";
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(sample.textContent ?? "");
-        copy.textContent = "Таблица скопирована";
+        copy.textContent = sample.dataset.copiedLabel ?? "Таблица скопирована";
       } catch {
         window.getSelection()?.selectAllChildren(sample);
         copy.textContent = "Текст выделен. Скопируйте вручную";

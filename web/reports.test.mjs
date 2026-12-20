@@ -187,6 +187,22 @@ try {
       0,
     );
   }
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const code of [502, 503, 504]) {
+    await page.goto(`/blog/oshibka-${code}/`);
+    assert.equal(
+      await page.locator("article time").getAttribute("datetime"),
+      "2026-12-20",
+    );
+    const support = page.getByRole("region", {
+      name: "Что отправить в поддержку",
+    });
+    await support.getByRole("button", { name: "Скопировать шаблон" }).click();
+    await support.getByText("Шаблон скопирован", { exact: true }).waitFor();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, await support.locator("pre code").textContent());
+    assert.match(copied, /Этап остановки:/);
+  }
   const plain = await browser.newPage({
     baseURL: "http://127.0.0.1:4321",
     javaScriptEnabled: false,

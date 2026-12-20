@@ -16,6 +16,7 @@ const canonical=new URL(path,Astro.site)
 const {crumbs,json}=structuredData(canonical,markdown)
 const article=articleInfo(path)
 const image='/og/'+previewId(path)+'.png'
+const hasSupportTemplate=/^\/blog\/oshibka-50[234]\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
 const nav=[...tools,['/blog/','Блог']]
 ---
@@ -72,6 +73,17 @@ const nav=[...tools,['/blog/','Блог']]
 </>}
 {index&&<p>Разбираемся, почему сайт не открывается на телефоне или в браузере, как проверить DNS и HTTPS и где искать потерянные заявки.</p>}
 {index?index.items.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
+{hasSupportTemplate&&<section aria-labelledby="support-template">
+<h2 id="support-template">Что отправить в поддержку</h2>
+<p>Заполните данные из отчёта и браузера. Перед отправкой удалите из ссылки параметры с личными данными и кодами доступа.</p>
+<pre><code class="language-text" data-copy-label="Скопировать шаблон" data-copied-label="Шаблон скопирован">{`Публичная ссылка:
+Время и часовой пояс:
+Первый HTTP-код:
+Конечный HTTP-код:
+Этап остановки:
+Ошибка в браузере:
+ID запроса (если есть):`}</code></pre>
+</section>}
 {index&&blogPages.length>1&&<nav class="pagination" aria-label="Страницы блога">
   {prev&&<a rel="prev" href={prev.url} aria-label="Предыдущая страница">← Назад</a>}
   {blogPages.map(({number,url})=>number===index.number
