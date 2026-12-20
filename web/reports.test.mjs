@@ -42,12 +42,7 @@ try {
       value.kind === "availability" ? "/" : "/tools/" + value.kind + "/",
     );
     const input = page.getByLabel("Адрес страницы", { exact: true });
-    assert.equal(
-      await input.getAttribute("placeholder"),
-      value.kind === "ssl" || value.kind === "dns"
-        ? "example.com"
-        : "example.com/catalog",
-    );
+    assert.equal(await input.getAttribute("placeholder"), "example.com");
     await input.fill("example.org");
     await page.click("form button");
     assert.ok((await page.innerText("#result h2")).includes(expected[name]));
