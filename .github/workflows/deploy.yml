@@ -66,14 +66,27 @@ jobs:
           unset DEPLOY_KEY
           echo '195.161.55.141 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKoC/KOQI4WMteLx3PiulObZyB+P9kYjOwNSnYQGRXS0' > "$RUNNER_TEMP/known_hosts"
           checksum=$(sha256sum release.tar | cut -d' ' -f1)
+          ssh_options=(
+            -CT -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts"
+            -o IPQoS=none -o ConnectTimeout=20
+            -o ServerAliveInterval=10 -o ServerAliveCountMax=6
+          )
           for attempt in 1 2 3; do
+            echo "SSH deploy attempt $attempt of 3"
             status=0
-            { echo "$GITHUB_SHA"; echo "$checksum"; cat release.tar; } | ssh -CT -i "$key" -o BatchMode=yes \
-              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
-              -o ServerAliveInterval=8 -o ServerAliveCountMax=3 -o ConnectTimeout=15 \
-              mayaknu-deploy@195.161.55.141 || status=$?
+            { printf '%s\n' "$GITHUB_SHA" "$checksum"; cat release.tar; } |
+              ssh "${ssh_options[@]}" mayaknu-deploy@195.161.55.141 || status=$?
             if [[ "$status" == 0 ]]; then break; fi
-            if [[ "$status" != 255 || "$attempt" == 3 ]]; then exit "$status"; fi
+            if [[ "$attempt" == 3 || ( "$status" != 255 && "$status" != 142 ) ]]; then
+              exit "$status"
+            fi
+            echo "SSH transfer interrupted (exit $status), retrying"
             sleep 10
           done
-          curl -fsS --max-time 15 https://mayaknu.ru/ -o /dev/null
+          expected=$(tar -xOf release.tar site/index.html | sha256sum | cut -d' ' -f1)
+          live=$(curl -fsS --max-time 15 https://mayaknu.ru/ | sha256sum | cut -d' ' -f1)
+          if [[ "$live" != "$expected" ]]; then
+            echo "Public homepage differs from the release artifact" >&2
+            exit 1
+          fi
