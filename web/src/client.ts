@@ -150,6 +150,11 @@ function setup() {
       }
       const data = payload as CheckResponse;
       const steps = "steps" in data ? data.steps : undefined;
+      const last = steps?.at(-1);
+      const finalStatus = data.stop === "complete" ? last?.status : undefined;
+      const errorGuide =
+        (data.kind === "availability" || data.kind === "http-status") &&
+        (finalStatus === 502 || finalStatus === 503 || finalStatus === 504);
       renderReport(out, data, url.hostname);
       if (data.stop === "complete")
         goal("check_result", form.dataset.kind, "complete");
@@ -164,8 +169,12 @@ function setup() {
       const summary =
         data.kind === "dns" ? dnsSummary(out, data) : out.innerText;
       closed.forEach((el) => el.removeAttribute("open"));
-      const reading =
-        data.kind === "dns"
+      const reading = errorGuide
+        ? [
+            `/blog/oshibka-${finalStatus}/`,
+            `Что делать при ошибке ${finalStatus}`,
+          ]
+        : data.kind === "dns"
           ? data.answers.some(
               (a) => a.name === data.host && a.status === "nxdomain",
             )
@@ -202,7 +211,6 @@ function setup() {
         goal("check_retry", form.dataset.kind);
         form.requestSubmit();
       });
-      const last = steps?.at(-1);
       if (
         last &&
         [404, 410].includes(last.status) &&

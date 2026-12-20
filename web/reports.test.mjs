@@ -23,19 +23,32 @@ try {
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.addInitScript(() =>
-    localStorage.setItem("mayaknu.cookieNotice.v1", "seen"),
-  );
   let report;
   await page.route("**/api/v1/check", (route) =>
     route.fulfill({ json: report }),
   );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const notice = page.locator("#analytics");
+  await notice.waitFor();
+  assert.equal(
+    await notice.evaluate((el) => getComputedStyle(el).position),
+    "fixed",
+  );
+  await notice.getByRole("button", { name: "Хорошо" }).click();
   for (const [name, { value }] of Object.entries(examples)) {
     report = value;
     await page.goto(
       value.kind === "availability" ? "/" : "/tools/" + value.kind + "/",
     );
-    await page.fill("input", "example.org");
+    const input = page.getByLabel("Адрес страницы", { exact: true });
+    assert.equal(
+      await input.getAttribute("placeholder"),
+      value.kind === "ssl" || value.kind === "dns"
+        ? "example.com"
+        : "example.com/catalog",
+    );
+    await input.fill("example.org");
     await page.click("form button");
     assert.ok((await page.innerText("#result h2")).includes(expected[name]));
     if (name === "cycle") assert.equal(await page.locator(".loop").count(), 1);
@@ -149,6 +162,36 @@ try {
   );
   await page.click("form button");
   await page.getByText(/через 37 с/).waitFor();
+  await page.unroute("**/api/v1/check");
+  await page.route("**/api/v1/check", (route) =>
+    route.fulfill({ json: report }),
+  );
+  for (const [path, kind] of [
+    ["/", "availability"],
+    ["/tools/http-status/", "http-status"],
+  ]) {
+    await page.goto(path);
+    await page.fill("#target", "example.org/path");
+    for (const code of [502, 503, 504]) {
+      report = structuredClone(examples.missing.value);
+      report.kind = kind;
+      report.steps.at(-1).status = code;
+      await page.click("form button");
+      const guide = page.getByRole("link", {
+        name: `Что делать при ошибке ${code}`,
+      });
+      await guide.waitFor();
+      assert.equal(await guide.getAttribute("href"), `/blog/oshibka-${code}/`);
+    }
+    report = { ...examples.partial.value, kind };
+    await page.click("form button");
+    await page.getByText(/Итоговый HTTP-код не получен/).waitFor();
+    assert.match(await page.locator("#result").innerText(), /Этап остановки/);
+    assert.equal(
+      await page.locator('#result a[href^="/blog/oshibka-"]').count(),
+      0,
+    );
+  }
   const plain = await browser.newPage({
     baseURL: "http://127.0.0.1:4321",
     javaScriptEnabled: false,

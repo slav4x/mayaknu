@@ -279,6 +279,17 @@ export function renderReport(root: HTMLElement, r: CheckResponse, host: string) 
     if (r.stop === "timeout") out.append(line("До таймаута", ms(r.durationMs)));
     out.append(line("Этап остановки", stages[r.stage] ?? r.stage));
     if ("stoppedAt" in r && r.stoppedAt) out.append(line("Адрес", r.stoppedAt));
+    if (
+      r.stop === "timeout" &&
+      (r.kind === "availability" || r.kind === "http-status")
+    )
+      out.append(
+        element(
+          "p",
+          "advice",
+          "Итоговый HTTP-код не получен. Посмотрите, на каком этапе истекло время проверки.",
+        ),
+      );
   }
   if (r.kind !== "availability" || !r.steps.length)
     out.append(
