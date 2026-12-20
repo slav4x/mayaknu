@@ -101,7 +101,23 @@ try {
   );
   const copy = page.getByRole("button", { name: "Скопировать", exact: true });
   await copy.click();
-  await page.waitForSelector("#result textarea", { state: "attached" });
+  const manual = page.getByRole("textbox", {
+    name: "Текст отчёта для ручного копирования",
+  });
+  await manual.waitFor();
+  await copy.click();
+  await page.waitForFunction(
+    () => document.activeElement?.tagName === "TEXTAREA",
+  );
+  assert.equal(await page.locator("#result textarea").count(), 1);
+  assert.ok(
+    await manual.evaluate(
+      (field) =>
+        field.readOnly &&
+        field.selectionStart === 0 &&
+        field.selectionEnd === field.value.length,
+    ),
+  );
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: async () => {} },
@@ -109,6 +125,7 @@ try {
   );
   await copy.click();
   await page.getByText("Скопировано", { exact: true }).waitFor();
+  assert.equal(await manual.count(), 0);
   for (const host of [
     "http://www.EXAMPLE.org./path?a=marker",
     "marker.example.net",

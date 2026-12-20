@@ -226,17 +226,31 @@ function setup() {
             form.requestSubmit();
           });
       }
+      let manualCopy: HTMLTextAreaElement | undefined;
       const copy = action("Скопировать", async () => {
         try {
           await navigator.clipboard.writeText(summary);
+          if (!copy.isConnected) return;
+          manualCopy?.remove();
+          manualCopy = undefined;
           goal("result_copy", form.dataset.kind);
           copy.textContent = "Скопировано";
         } catch {
-          const area = document.createElement("textarea");
-          area.className = "ym-disable-keys";
-          area.value = summary;
-          out.append(area);
-          area.select();
+          if (!copy.isConnected) return;
+          if (!manualCopy) {
+            manualCopy = document.createElement("textarea");
+            manualCopy.className = "ym-disable-keys";
+            manualCopy.readOnly = true;
+            manualCopy.setAttribute(
+              "aria-label",
+              "Текст отчёта для ручного копирования",
+            );
+            manualCopy.value = summary;
+            out.append(manualCopy);
+          }
+          copy.textContent = "Скопировать";
+          manualCopy.focus();
+          manualCopy.select();
         }
       });
       for (const [path, name, kind] of tools) {
