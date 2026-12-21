@@ -1,4 +1,5 @@
 ShortTitle ERR_TOO_MANY_REDIRECTS
+Published 2026-12-21
 
 # ERR_TOO_MANY_REDIRECTS. Что делать, если переадресаций слишком много
 
