@@ -54,7 +54,10 @@ try {
     await input.fill("example.org");
     await page.click("form button");
     assert.ok((await page.innerText("#result h2")).includes(expected[name]));
-    if (name === "cycle") assert.equal(await page.locator(".loop").count(), 1);
+    if (name === "cycle") {
+      assert.equal(await page.locator(".loop").count(), 1);
+      assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/err-too-many-redirects/");
+    }
     if (name === "robots") {
       const decisions = page.locator(".robots-decision");
       assert.match(await decisions.nth(0).innerText(), /Яндекс[\s\S]*Обход запрещён[\s\S]*Disallow: \/catalog\/private[\s\S]*Строка\s+2/);
@@ -276,7 +279,7 @@ try {
   ]) {
     await page.goto(path);
     await page.fill("#target", "example.org/path");
-    for (const code of [502, 503, 504]) {
+    for (const code of [500, 502, 503, 504]) {
       report = structuredClone(examples.missing.value);
       report.kind = kind;
       report.steps.at(-1).status = code;

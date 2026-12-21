@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 54);
+  assert.equal(urls.length, 56);
   const speedArticles = [
     "/blog/kak-proverit-skorost-sayta/",
     "/blog/kak-umenshit-ttfb/",
@@ -143,11 +143,13 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 9);
+        assert.equal(await topics.getByRole("heading").count(), 10);
         for (const href of [
           "/blog/https/",
           "/blog/net-zayavok/",
           "/blog/oshibka-502/",
+          "/blog/oshibka-500/",
+          "/blog/err-too-many-redirects/",
           "/blog/mobile/",
           "/tools/dns/",
           "/blog/kak-proverit-robots-txt/",
@@ -200,6 +202,10 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
+      if (pathname === "/blog/oshibka-500/")
+        assert.equal(await page.locator('article a[href="/tools/http-status/"]').count(), 1);
+      if (pathname === "/blog/err-too-many-redirects/")
+        assert.equal(await page.locator('article a[href="/tools/redirects/"]').count(), 1);
       if (speedArticles.includes(pathname))
         assert.equal(await page.locator('article a[href="/tools/speed/"]').count(), 1);
       if (whoisArticles.includes(pathname))
@@ -239,6 +245,10 @@ try {
         );
       }
     } else if (main) {
+      if (pathname === "/tools/http-status/")
+        assert.equal(await page.locator('article a[href="/blog/oshibka-500/"]').count(), 1);
+      if (pathname === "/tools/redirects/")
+        assert.equal(await page.locator('article a[href="/blog/err-too-many-redirects/"]').count(), 1);
       if (pathname === "/tools/speed/")
         for (const article of speedArticles)
           assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);

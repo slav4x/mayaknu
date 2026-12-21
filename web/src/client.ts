@@ -199,7 +199,7 @@ function setup() {
       const finalStatus = data.stop === "complete" ? last?.status : undefined;
       const errorGuide =
         (data.kind === "availability" || data.kind === "http-status") &&
-        (finalStatus === 502 || finalStatus === 503 || finalStatus === 504);
+        (finalStatus === 500 || finalStatus === 502 || finalStatus === 503 || finalStatus === 504);
       renderReport(out, data, url.hostname);
       for (const link of out.querySelectorAll<HTMLAnchorElement>("a[data-check-target]")) {
         link.onclick = (event) => {
@@ -242,7 +242,10 @@ function setup() {
       const speedHelp = data.kind === "speed"
         ? ["/blog/kak-proverit-skorost-sayta/", "Как прочитать отчёт скорости"]
         : null;
-      const reading = speedHelp ?? whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
+      const redirectsHelp = data.kind === "redirects" && (data.stop === "loop" || data.stop === "limit")
+        ? ["/blog/err-too-many-redirects/", "Что делать, если переадресаций слишком много"]
+        : null;
+      const reading = redirectsHelp ?? speedHelp ?? whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,
