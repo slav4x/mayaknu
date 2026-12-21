@@ -34,6 +34,43 @@ try {
   page.setDefaultTimeout(18000);
   await page.goto("/");
   await page.waitForTimeout(500);
+  const nav = page.getByRole("navigation", { name: "Основная навигация", includeHidden: true });
+  const tools = nav.locator("#tools-menu");
+  const summary = tools.locator("summary");
+  assert.deepEqual(await nav.locator(":scope > a").allTextContents(), [
+    "Доступность сайта", "Блог", "Как работает",
+  ]);
+  assert.equal(await tools.locator("a").count(), 7);
+  await summary.press("Enter");
+  assert.ok(await tools.getByRole("link", { name: "WHOIS" }).isVisible());
+  await page.keyboard.press("Escape");
+  assert.equal(await tools.getAttribute("open"), null);
+  assert.ok(await summary.evaluate((node) => node === document.activeElement));
+  await summary.click();
+  await page.locator("h1").click();
+  assert.equal(await tools.getAttribute("open"), null);
+  await page.setViewportSize({ width: 641, height: 780 });
+  assert.ok(await nav.isVisible());
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 641);
+  await page.setViewportSize({ width: 390, height: 780 });
+  const menu = page.getByRole("button", { name: "Меню" });
+  assert.equal(await nav.isVisible(), false);
+  await menu.click();
+  await summary.click();
+  await page.keyboard.press("Escape");
+  assert.ok(await nav.isVisible());
+  assert.equal(await tools.getAttribute("open"), null);
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  assert.ok(await menu.evaluate((node) => node === document.activeElement));
+  await menu.click();
+  await summary.click();
+  await tools.getByRole("link", { name: "DNS" }).click();
+  await page.waitForURL("**/tools/dns/");
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  assert.equal(await tools.locator('[aria-current="page"]').getAttribute("href"), "/tools/dns/");
+  await page.setViewportSize({ width: 1366, height: 840 });
+  await page.goto("/");
   if (process.env.SHOTS)
     await page.screenshot({ path: "../.local/desktop.png" });
   for (const [path, target] of [

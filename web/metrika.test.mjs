@@ -34,6 +34,7 @@ try {
       .count(),
     2,
   );
+  await page.locator("#tools-menu summary").click();
   await page.locator('header a[href="/tools/ssl/"]').click();
   await page.waitForFunction(() => window.calls?.length === 4);
   const calls = await page.evaluate(() => window.calls);

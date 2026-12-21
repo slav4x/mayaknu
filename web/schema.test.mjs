@@ -258,6 +258,11 @@ try {
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 24);
   assert.equal(previews.size, urls.length);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/tools/dns/");
+  assert.ok(await page.locator("#links").isVisible());
+  await page.locator("#tools-menu summary").press("Enter");
+  assert.ok(await page.locator('#tools-menu a[href="/tools/dns/"][aria-current="page"]').isVisible());
   for (const path of ["/blog/page/1/", "/blog/page/5/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(

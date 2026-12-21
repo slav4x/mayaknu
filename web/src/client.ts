@@ -13,18 +13,33 @@ let transfer = "";
 function setup() {
   const menu = document.querySelector<HTMLButtonElement>("#menu");
   if (!menu) return;
-  menu.onclick = () =>
-    menu.setAttribute(
-      "aria-expanded",
-      String(menu.getAttribute("aria-expanded") !== "true"),
-    );
+  const nav = document.getElementById("links");
+  const toolsMenu = document.querySelector<HTMLDetailsElement>("#tools-menu");
+  const setMenu = (open: boolean) => {
+    menu.setAttribute("aria-expanded", String(open));
+    if (!open && toolsMenu) toolsMenu.open = false;
+  };
+  menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
   const escape = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
-      menu.setAttribute("aria-expanded", "false");
+    if (e.key !== "Escape") return;
+    if (toolsMenu?.open) {
+      toolsMenu.open = false;
+      toolsMenu.querySelector("summary")?.focus();
+    } else if (menu.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
       menu.focus();
     }
   };
+  const closeOutside = (e: MouseEvent) => {
+    if (!(e.target instanceof Element) || menu.contains(e.target)) return;
+    if (!nav?.contains(e.target) || e.target.closest("a")) {
+      setMenu(false);
+    } else if (toolsMenu && !toolsMenu.contains(e.target)) {
+      toolsMenu.open = false;
+    }
+  };
   document.addEventListener("keydown", escape);
+  document.addEventListener("click", closeOutside);
   const sky = document.querySelector(".sky");
   let stop: (() => void) | undefined;
   if (sky)
@@ -38,6 +53,7 @@ function setup() {
       stop?.();
       request?.abort();
       document.removeEventListener("keydown", escape);
+      document.removeEventListener("click", closeOutside);
     },
     { once: true },
   );

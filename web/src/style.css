@@ -66,13 +66,64 @@ svg {
 }
 header nav {
   display: flex;
+  align-items: center;
   gap: clamp(14px, 2vw, 30px);
   font-size: 15px;
   color: #56595f;
 }
-header nav [aria-current] {
+header nav :is([aria-current], a[data-current], [data-current] > summary) {
   color: #111;
   font-weight: 650;
+}
+#tools-menu {
+  position: relative;
+}
+#tools-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  list-style: none;
+  cursor: pointer;
+}
+#tools-menu summary::-webkit-details-marker {
+  display: none;
+}
+#tools-menu summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#tools-menu[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.tools-dropdown {
+  position: absolute;
+  top: calc(100% + 13px);
+  inset-inline-start: -14px;
+  min-width: 188px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #e8e9eb;
+  border-radius: 14px;
+  box-shadow: 0 8px 26px #0001;
+}
+.tools-dropdown a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.tools-dropdown a:is(:hover, :focus-visible, [aria-current]) {
+  opacity: 1;
+  background: #f4f4f5;
+}
+#links :is(a, summary):focus-visible {
+  outline: 2px solid #656971;
+  outline-offset: 3px;
 }
 #menu {
   display: none;
@@ -312,7 +363,7 @@ body:has(#result:not([hidden])) .sky {
   max-width: 952px;
   scroll-margin: 20px;
 }
-@media (max-width: 860px) {
+@media (max-width: 640px) {
   header {
     height: 74px;
   }
@@ -331,15 +382,28 @@ body:has(#result:not([hidden])) .sky {
     position: absolute;
     top: 66px;
     right: 5%;
-    padding: 20px;
+    width: min(280px, 90vw);
+    max-height: calc(100dvh - 78px);
+    overflow: auto;
+    padding: 16px 18px;
     background: white;
     box-shadow: 0 8px 26px #0001;
     border: 1px solid #eee;
     border-radius: 18px;
-    gap: 15px;
+    gap: 13px;
   }
   #menu[aria-expanded="true"] + nav {
     display: grid;
+  }
+  .tools-dropdown {
+    position: static;
+    min-width: 0;
+    margin-top: 6px;
+    padding: 0 0 0 8px;
+    border: 0;
+    border-inline-start: 1px solid #e8e9eb;
+    border-radius: 0;
+    box-shadow: none;
   }
   .home {
     min-height: calc(100svh - 74px);
@@ -515,7 +579,7 @@ article pre.lead-table {
 #analytics button:hover {
   background: #303030;
 }
-@media (scripting: none) {
+@media (max-width: 640px) and (scripting: none) {
   #menu {
     display: none;
   }
@@ -528,7 +592,14 @@ article pre.lead-table {
     position: static;
     flex-wrap: wrap;
     gap: 12px;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 12px;
+    border: 0;
+    box-shadow: none;
   }
+  #tools-menu[open] { width: 100%; }
 }
 
 .pagination {

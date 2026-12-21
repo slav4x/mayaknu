@@ -18,7 +18,7 @@ const article=articleInfo(path)
 const image='/og/'+previewId(path)+'.png'
 const hasSupportTemplate=path==='/blog/site-ne-otkryvaetsya/' || /^\/blog\/oshibka-50[234]\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
-const nav=[...tools,['/blog/','Блог']]
+const footerLinks=[...tools,['/blog/','Блог']]
 const blogTopics=[
   ['HTTP-ошибки', [['/blog/site-ne-otkryvaetsya/','Сайт не открывается'], ['/blog/oshibka-502/','Ошибка 502'], ['/blog/oshibka-503/','Ошибка 503'], ['/blog/oshibka-504/','Ошибка 504']]],
   ['DNS', [['/blog/dns-probe-finished-nxdomain/','Ошибка NXDOMAIN'], ['/tools/dns/','Проверить DNS']]],
@@ -53,7 +53,17 @@ const blogTopics=[
 <body>
 <header><a href="/"><img src="/mayaknu.svg" width="112" height="30" alt="Маякну"/></a>
 <button id="menu" aria-expanded="false" aria-controls="links">Меню</button>
-<nav id="links">{nav.map(([url,name])=><a href={url} aria-current={path===url?'page':undefined}>{name}</a>)}</nav>
+<nav id="links" aria-label="Основная навигация">
+  <a href="/" aria-current={home?'page':undefined}>Доступность сайта</a>
+  <details id="tools-menu" data-current={tool&&!home?'true':undefined}>
+    <summary>Инструменты</summary>
+    <ul class="tools-dropdown">
+      {tools.slice(1).map(([url,name])=><li><a href={url} aria-current={path===url?'page':undefined}>{name}</a></li>)}
+    </ul>
+  </details>
+  <a href="/blog/" data-current={path.startsWith('/blog/')?'true':undefined} aria-current={path==='/blog/'?'page':undefined}>Блог</a>
+  <a href="/how-it-works/" aria-current={path==='/how-it-works/'?'page':undefined}>Как работает</a>
+</nav>
 </header>
 <main>
 {tool&&<section class:list={['hero',{home}]}>
@@ -109,7 +119,7 @@ ID запроса (если есть):`}</code></pre>
 </nav>}
 </article>
 </main>
-<footer><strong>Маякну</strong>{nav.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
+<footer><strong>Маякну</strong>{footerLinks.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
 <aside id="analytics" hidden aria-label="Уведомление об аналитике">
 <p>Используем куки и Метрику с Вебвизором. <a href="/privacy/">Подробнее</a></p>
 <button type="button">Хорошо</button>
