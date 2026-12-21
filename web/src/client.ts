@@ -190,7 +190,14 @@ function setup() {
             ? ["/blog/indeks-sitemap/", "Как устроен индекс Sitemap"]
             : ["/blog/kak-otpravit-sitemap/", "Как отправить Sitemap поисковикам"]
         : null;
-      const reading = sitemapHelp ?? robotsHelp ?? (errorGuide
+      const whoisHelp = data.kind === "whois"
+        ? data.registration.status !== "registered"
+          ? ["/blog/whois-domen-ne-nayden/", "Что делать, если WHOIS не показал данные"]
+          : data.registration.expiresAt
+            ? ["/blog/srok-deystviya-domena/", "Как проверить срок действия и продление"]
+            : ["/blog/kak-proverit-whois/", "Как прочитать отчёт WHOIS"]
+        : null;
+      const reading = whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,

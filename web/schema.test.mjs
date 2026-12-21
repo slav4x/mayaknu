@@ -8,7 +8,13 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 45);
+  assert.equal(urls.length, 50);
+  const whoisArticles = [
+    "/blog/kak-proverit-whois/",
+    "/blog/srok-deystviya-domena/",
+    "/blog/kak-uznat-registratora-domena/",
+    "/blog/whois-domen-ne-nayden/",
+  ];
   const sitemapArticles = [
     "/blog/kak-proverit-sitemap-xml/",
     "/blog/sitemap-ne-chitaetsya/",
@@ -21,7 +27,7 @@ try {
     "/blog/poiskovik-ne-obhodit-stranitsu/",
     "/blog/sitemap-v-robots-txt/",
   ];
-  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/"];
+  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   assert.ok(
@@ -122,7 +128,7 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 7);
+        assert.equal(await topics.getByRole("heading").count(), 8);
         for (const href of [
           "/blog/https/",
           "/blog/net-zayavok/",
@@ -132,6 +138,7 @@ try {
           "/blog/kak-proverit-robots-txt/",
           "/blog/poiskovik-ne-obhodit-stranitsu/",
           ...sitemapArticles,
+          ...whoisArticles,
         ]) {
           assert.equal(await topics.locator(`a[href="${href}"]`).count(), 1);
         }
@@ -177,6 +184,8 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
+      if (whoisArticles.includes(pathname))
+        assert.equal(await page.locator('article a[href="/tools/whois/"]').count(), 1);
       if (sitemapArticles.includes(pathname))
         assert.equal(await page.locator('article a[href="/tools/sitemap/"]').count(), 1);
       if (robotsArticles.includes(pathname))
@@ -212,6 +221,9 @@ try {
         );
       }
     } else if (main) {
+      if (pathname === "/tools/whois/")
+        for (const article of whoisArticles)
+          assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);
       if (pathname === "/tools/sitemap/")
         for (const article of sitemapArticles)
           assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);
@@ -246,7 +258,7 @@ try {
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 24);
   assert.equal(previews.size, urls.length);
-  for (const path of ["/blog/page/1/", "/blog/page/4/", "/404.html", "/gone/"])
+  for (const path of ["/blog/page/1/", "/blog/page/5/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),

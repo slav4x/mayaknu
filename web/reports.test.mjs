@@ -68,6 +68,9 @@ try {
       assert.equal(await maps.nth(2).getByRole("link", { name: "Проверить редиректы" }).getAttribute("data-check-target"), "https://example.org/news.xml");
       assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/sitemap-ne-chitaetsya/");
     }
+    if (name === "whois") {
+      assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/srok-deystviya-domena/");
+    }
     if (name === "partial")
       assert.equal(
         await page.locator(".metric strong").nth(1).innerText(),
@@ -104,6 +107,7 @@ try {
     report = { ...examples.whois.value, stop, registration: { ...examples.whois.value.registration, status } };
     await page.click("form button");
     await page.getByRole("heading", { name: heading }).waitFor();
+    assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/whois-domen-ne-nayden/");
   }
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
