@@ -884,6 +884,182 @@
                         "registration",
                         "displayDomain"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "speed"
+                        },
+                        "steps": {
+                          "type": "array",
+                          "maxItems": 11,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "status": {
+                                "type": "integer",
+                                "minimum": 100,
+                                "maximum": 599
+                              },
+                              "to": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "queryChanged": {
+                                "type": "boolean"
+                              },
+                              "ttfbMs": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "status",
+                              "to",
+                              "queryChanged",
+                              "ttfbMs"
+                            ]
+                          }
+                        },
+                        "transitions": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "dns",
+                            "tcp",
+                            "tls",
+                            "http",
+                            "redirect",
+                            "done",
+                            "body"
+                          ]
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "dns_error",
+                            "connect_error",
+                            "tls_error",
+                            "timeout",
+                            "http_error",
+                            "missing_location",
+                            "invalid_location",
+                            "loop",
+                            "limit",
+                            "blocked",
+                            "unavailable",
+                            "rate_limited",
+                            "http_status",
+                            "body_limit"
+                          ]
+                        },
+                        "stoppedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "loopTo": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 11
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "transfer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "bytes": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 2097152
+                                },
+                                "durationMs": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "bytes",
+                                "durationMs"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "steps",
+                        "transitions",
+                        "stage",
+                        "stop",
+                        "stoppedAt",
+                        "loopTo",
+                        "transfer"
+                      ]
                     }
                   ]
                 },
@@ -1295,6 +1471,40 @@
                       },
                       "displayDomain": "example.org"
                     }
+                  },
+                  "speed": {
+                    "value": {
+                      "requestId": "demo-speed",
+                      "startedAt": "2026-12-21T12:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 480,
+                      "kind": "speed",
+                      "steps": [
+                        {
+                          "url": "http://example.org/",
+                          "status": 301,
+                          "to": "https://example.org/",
+                          "queryChanged": false,
+                          "ttfbMs": 80
+                        },
+                        {
+                          "url": "https://example.org/",
+                          "status": 200,
+                          "to": null,
+                          "queryChanged": false,
+                          "ttfbMs": 300
+                        }
+                      ],
+                      "transitions": 1,
+                      "stage": "done",
+                      "stop": "complete",
+                      "stoppedAt": null,
+                      "loopTo": null,
+                      "transfer": {
+                        "bytes": 24576,
+                        "durationMs": 100
+                      }
+                    }
                   }
                 }
               }
@@ -1616,7 +1826,8 @@
                       "dns",
                       "robots-txt",
                       "sitemap",
-                      "whois"
+                      "whois",
+                      "speed"
                     ]
                   },
                   "target": {
@@ -1683,6 +1894,12 @@
                   "value": {
                     "kind": "whois",
                     "target": "example.org"
+                  }
+                },
+                "speed": {
+                  "value": {
+                    "kind": "speed",
+                    "target": "https://example.org/"
                   }
                 }
               }

@@ -4,7 +4,8 @@ import { renderDNS } from "./dns-report";
 import { renderSitemap } from "./sitemap-report";
 import { renderWhois } from "./whois-report";
 
-type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" | "sitemap" | "whois" }>;
+type SpeedReport = Extract<CheckResponse, { kind: "speed" }>;
+type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" | "sitemap" | "whois" | "speed" }>;
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
@@ -42,6 +43,7 @@ function left(ms: number) {
 function status(code: number) {
   const codes: Record<number, string> = {
     204: "Успешный ответ без содержимого",
+    206: "Частичный ответ",
     401: "Требуется вход",
     403: "Доступ ограничен",
     404: "Страница не найдена",
@@ -66,6 +68,14 @@ type HttpReport = Exclude<Report, SSLReport>;
 type SSLReport = Extract<Report, { kind: "ssl" }>;
 const ms = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("ru-RU") + " мс";
+const stages: Record<string, string> = {
+  tcp: "Подключение к серверу",
+  dns: "Поиск IP-адреса",
+  tls: "Защищённое соединение",
+  http: "Ожидание ответа HTTP",
+  redirect: "Перенаправление",
+  body: "Загрузка ответа",
+};
 function tone(code: number): Tone {
   return code >= 200 && code < 300
     ? "good"
@@ -73,7 +83,7 @@ function tone(code: number): Tone {
       ? "bad"
       : "warn";
 }
-function route(out: HTMLElement, r: HttpReport) {
+function route(out: HTMLElement, r: HttpReport | SpeedReport) {
   const list = element("ol", "route");
   r.steps.forEach((s, i) => {
     const next = r.steps[i + 1];
@@ -95,7 +105,9 @@ function route(out: HTMLElement, r: HttpReport) {
       if (s.to.startsWith("http:") && s.url.startsWith("https:"))
         notes.push("переход на HTTP");
       if (s.queryChanged) notes.push("изменились скрытые параметры");
-    } else if (!next && r.stop === "complete") notes.push("Конечный адрес");
+    } else if (!next && (r.stop === "complete" || r.stage === "body" || r.stop === "http_status")) {
+      notes.push("Конечный адрес");
+    }
     if (r.loopTo === i + 1) notes.push("начало цикла");
     desc.append(element("small", "", notes.join(" · ")));
     if (s.to && !next) desc.append(element("small", "address", "→ " + s.to));
@@ -315,6 +327,46 @@ function robots(root: HTMLElement, r: Extract<CheckResponse, { kind: "robots-txt
   }
   out.append(element("small", "stamp", "Время проверки · " + ms(r.durationMs)));
 }
+
+function speed(root: HTMLElement, r: SpeedReport, host: string) {
+  const complete = r.stop === "complete";
+  const last = r.steps.at(-1);
+  const final = r.stage === "done" || r.stage === "body" ? last : undefined;
+  const title = complete
+    ? "Результат проверки скорости"
+    : r.stop === "body_limit"
+      ? "Достигнут лимит загрузки"
+      : r.stop === "http_status" && final
+        ? `HTTP ${final.status} · ${status(final.status)}`
+        : r.stop === "timeout" && r.stage === "body"
+          ? "Сервер не успел передать ответ целиком"
+          : errors[r.stop] ?? "Не удалось завершить замер";
+  const out = panel(root, complete ? "good" : "warn", title, host, r.location, r.startedAt);
+  const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+  const bytes = r.transfer?.bytes;
+  let size = "—";
+  if (bytes !== undefined) {
+    size = bytes >= 1024 ? number.format(bytes / 1024) + " КиБ" : number.format(bytes) + " Б";
+  }
+  metrics(out, [
+    ["Общее время замера", ms(r.durationMs)],
+    ["Первый байт (TTFB)", ms(final?.ttfbMs ?? null)],
+    ["Передача ответа", ms(r.transfer?.durationMs ?? null)],
+    [complete ? "Размер ответа" : "Получено данных", size],
+  ]);
+  if (final) out.append(line("Конечный адрес", final.url), line("HTTP-код", String(final.status)));
+  if (!complete && stages[r.stage]) out.append(line("Этап остановки", stages[r.stage]));
+  if (!final && r.stoppedAt) out.append(line("Адрес остановки", r.stoppedAt));
+  if (r.stop === "body_limit") {
+    out.append(element("p", "advice", "Получены первые 2 МиБ ответа. Время передачи указано для этой части."));
+  }
+  if (r.steps.length > 1 || r.stage === "redirect" || (!final && last)) {
+    out.append(element("h3", "section-title", "Цепочка запросов"));
+    route(out, r);
+  }
+  out.append(element("p", "advice", "Замер со стороны сервера Маякну охватывает только ответ на введённый адрес."));
+}
+
 export function renderReport(
   root: HTMLElement,
   r: CheckResponse,
@@ -324,18 +376,12 @@ export function renderReport(
   if (r.kind === "robots-txt") return robots(root, r, host);
   if (r.kind === "sitemap") return renderSitemap(root, r, host, errors);
   if (r.kind === "whois") return renderWhois(root, r);
+  if (r.kind === "speed") return speed(root, r, host);
   const [state, title] = headline(r);
   const out = panel(root, state, title, host, r.location, r.startedAt);
   if (r.kind === "ssl") certificate(out, r);
   else http(out, r);
   if (r.stop !== "complete") {
-    const stages: Record<string, string> = {
-      tcp: "Подключение к серверу",
-      dns: "Поиск IP-адреса",
-      tls: "Защищённое соединение",
-      http: "Ожидание ответа HTTP",
-      redirect: "Перенаправление",
-    };
     if (r.stop === "timeout") out.append(line("До таймаута", ms(r.durationMs)));
     out.append(line("Этап остановки", stages[r.stage] ?? r.stage));
     if ("stoppedAt" in r && r.stoppedAt) out.append(line("Адрес", r.stoppedAt));

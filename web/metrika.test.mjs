@@ -169,6 +169,7 @@ try {
     ["/tools/robots-txt/", "robots_txt", examples.robots.value],
     ["/tools/sitemap/", "sitemap", examples.sitemap.value],
     ["/tools/whois/", "whois", examples.whois.value],
+    ["/tools/speed/", "speed", examples.speed.value],
     ["/tools/ssl/", "ssl", examples.expired.value],
     ["/tools/http-status/", "http_status", examples.missing.value],
     ["/tools/redirects/", "redirects", { ...direct, kind: "redirects" }],

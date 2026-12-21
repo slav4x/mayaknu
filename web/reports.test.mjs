@@ -9,6 +9,7 @@ const expected = {
   robots: "Обход страницы по robots.txt",
   sitemap: "Результат проверки Sitemap",
   whois: "Домен зарегистрирован",
+  speed: "Результат проверки скорости",
   direct: "Страница доступна",
   missing: "Страница не найдена",
   cycle: "Цикл",
@@ -71,6 +72,10 @@ try {
     if (name === "whois") {
       assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/srok-deystviya-domena/");
     }
+    if (name === "speed") {
+      assert.deepEqual(await page.locator(".metric strong").allTextContents(), ["480 мс", "300 мс", "100 мс", "24 КиБ"]);
+      assert.equal(await page.locator(".route .hop").count(), 2);
+    }
     if (name === "partial")
       assert.equal(
         await page.locator(".metric strong").nth(1).innerText(),
@@ -89,6 +94,17 @@ try {
           .screenshot({ path: "../.local/" + name + width + ".png" });
     }
   }
+  report = {
+    ...examples.speed.value,
+    stage: "body",
+    stop: "body_limit",
+    transfer: { bytes: 2097152, durationMs: 200 },
+  };
+  await page.goto("/tools/speed/");
+  await page.fill("#target", "example.org");
+  await page.click("form button");
+  assert.match(await page.innerText("#result h2"), /Достигнут лимит загрузки/);
+  assert.match(await page.locator("#result .advice").first().innerText(), /первые 2 МиБ/);
   report = examples.sitemap.value;
   await page.goto("/tools/sitemap/");
   await page.fill("#target", "example.org");

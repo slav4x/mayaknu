@@ -1,0 +1,46 @@
+package main
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/netip"
+	"net/url"
+	"time"
+)
+
+const speedBodyLimit = 2 * 1024 * 1024
+
+func speedReport(
+	ctx context.Context,
+	u *url.URL,
+	r M,
+	lookup func(context.Context, string) ([]netip.Addr, string),
+	get func(context.Context, *url.URL, []netip.Addr, time.Time, string) (*http.Response, any, string, string),
+) {
+	r["transfer"] = nil
+	inspect(ctx, u, r, lookup, func(ctx context.Context, target *url.URL, ips []netip.Addr, start time.Time) (int, []string, any, string, string) {
+		response, ttfb, stage, stop := get(ctx, target, ips, start, "gzip")
+		if response == nil {
+			return 0, nil, nil, stage, stop
+		}
+		defer response.Body.Close()
+		status := response.StatusCode
+		if isRedirect(status) {
+			return status, response.Header.Values("Location"), ttfb, stage, stop
+		}
+		if status < 200 || status >= 300 || status == http.StatusPartialContent {
+			return status, nil, ttfb, stage, "http_status"
+		}
+		started := time.Now()
+		bytes, err := io.Copy(io.Discard, io.LimitReader(response.Body, speedBodyLimit+1))
+		r["transfer"] = M{"bytes": min(bytes, speedBodyLimit), "durationMs": time.Since(started).Milliseconds()}
+		if err != nil {
+			return status, nil, ttfb, "body", probeReadError(err)
+		}
+		if bytes > speedBodyLimit {
+			return status, nil, ttfb, "body", "body_limit"
+		}
+		return status, nil, ttfb, stage, stop
+	})
+}

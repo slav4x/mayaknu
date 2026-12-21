@@ -30,6 +30,7 @@ docker compose down
 - [robots.txt](http://127.0.0.1:4321/tools/robots-txt/) — по адресу страницы показывает решение для YandexBot и Googlebot, группу, правило и номер строки.
 - [Sitemap](http://127.0.0.1:4321/tools/sitemap/) — находит карты по домену или проверяет прямую ссылку, показывает HTTP-код, формат, число записей и состояние дочерних карт.
 - [WHOIS](http://127.0.0.1:4321/tools/whois/) — показывает данные о регистрации домена, регистратора, даты регистрации и окончания, статусы и NS-серверы.
+- [Скорость сайта](http://127.0.0.1:4321/tools/speed/) — измеряет TTFB, передачу тела ответа, его размер и общее время с редиректами.
 - [Блог](http://127.0.0.1:4321/blog/) — 34 статьи, до 10 на страницу. Первая страница — /blog/, остальные — /blog/page/2/ и далее. Порядок задаёт [реестр статей](docs/copy/README.md). На каждой странице свой canonical, ссылки на соседние страницы и разметка только видимых статей.
 
 Проверки выполняются из Docker на вашей машине. VPN, DNS и регион могут влиять на результаты. Доступность из другой сети и работу форм этот тест не подтверждает. Используйте только публичные ссылки без секретов, паролей и токенов. Параметры запроса направляются проверяемому сайту, в отчёте они скрыты.
@@ -69,7 +70,13 @@ sqlite3 -header -column .local/check-journal/checks.sqlite \
 curl -sS http://127.0.0.1:4321/api/v1/check -H 'Content-Type: application/json' --data '{"kind":"http-status","target":"https://example.com"}'
 ~~~
 
-Значения kind — availability, http-status, redirects, ssl, dns, robots-txt, sitemap, whois. HTTP 200 API означает, что сформирован отчёт. Для HTTP-чекеров статус целевого сайта находится в steps. Если stop отличается от complete, проверьте stage и детали отчёта.
+Значения kind — availability, http-status, redirects, ssl, dns, robots-txt, sitemap, whois, speed. HTTP 200 API означает, что сформирован отчёт. Для HTTP-чекеров статус целевого сайта находится в steps. Если stop отличается от complete, проверьте stage и детали отчёта.
+
+### Скорость сайта
+
+Для `POST /api/v1/check` используйте `{"kind":"speed","target":"https://example.org/"}`. `steps[].ttfbMs` измеряется от начала каждого шага и включает DNS, подключение и ожидание первого байта. `durationMs` охватывает всю цепочку. `transfer` содержит время чтения тела конечного ответа после заголовков и число полученных байтов до декодирования. Если чтение тела не началось, `transfer` равен `null`.
+
+Используются общие лимиты HTTP: 12 секунд и до 10 переходов. Чтение ограничено 2 МиБ. `body_limit` и остановка на этапе `body` означают частичный замер. HTTP-ответы вне 2xx и ответ 206 возвращают `http_status` с кодом и TTFB. Замер охватывает HTTP-ответ из одной точки.
 
 ### DNS
 
@@ -120,6 +127,7 @@ Compose использует параметры из [.env.example](.env.example
 | https://mayaknu.ru/tools/robots-txt/ | robots_txt_start | robots_txt_result |
 | https://mayaknu.ru/tools/sitemap/ | sitemap_start | sitemap_result |
 | https://mayaknu.ru/tools/whois/ | whois_start | whois_result |
+| https://mayaknu.ru/tools/speed/ | speed_start | speed_result |
 | https://mayaknu.ru/tools/ssl/ | ssl_start | ssl_result |
 | https://mayaknu.ru/tools/http-status/ | http_status_start | http_status_result |
 | https://mayaknu.ru/tools/redirects/ | redirects_start | redirects_result |
@@ -174,7 +182,7 @@ node smoke.mjs
 
 ## Локальная SEO-проверка
 
-В sitemap входят 50 страниц. Дополнительно к инструментам и блогу доступны [проект](http://127.0.0.1:4321/about/), [методика проверок](http://127.0.0.1:4321/how-it-works/), [контакты с примером обращения](http://127.0.0.1:4321/contacts/) и [описание работы с данными](http://127.0.0.1:4321/privacy/). В инструкциях по [переезду](http://127.0.0.1:4321/blog/smena-hostinga/) и [проверке заявок](http://127.0.0.1:4321/blog/net-zayavok/) можно скопировать чек-лист и таблицу. Ссылка на support@mayaknu.ru открывает почтовый клиент.
+В sitemap входит 51 страница. Дополнительно к инструментам и блогу доступны [проект](http://127.0.0.1:4321/about/), [методика проверок](http://127.0.0.1:4321/how-it-works/), [контакты с примером обращения](http://127.0.0.1:4321/contacts/) и [описание работы с данными](http://127.0.0.1:4321/privacy/). В инструкциях по [переезду](http://127.0.0.1:4321/blog/smena-hostinga/) и [проверке заявок](http://127.0.0.1:4321/blog/net-zayavok/) можно скопировать чек-лист и таблицу. Ссылка на support@mayaknu.ru открывает почтовый клиент.
 
 В начале [блога](http://127.0.0.1:4321/blog/#blog-topics) есть ссылки на инструкции по темам. Архив сохраняет порядок карточек и свою пагинацию. Черновики коротких постов и ссылки для внешних справок собраны в [материалах для публикаций](docs/content-distribution.md).
 

@@ -43,8 +43,9 @@ try {
   assert.deepEqual(await tools.locator("a").allTextContents(), [
     "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
     "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
+    "Проверка скорости сайта",
   ]);
-  const lastTool = tools.getByRole("link", { name: "Проверка WHOIS", exact: true });
+  const lastTool = tools.getByRole("link", { name: "Проверка скорости сайта", exact: true });
   const sslTool = tools.getByRole("link", { name: "Проверка SSL-сертификата", exact: true });
   const dropdown = tools.locator("ul");
   const sslLineCount = () => sslTool.evaluate((link) => {
@@ -113,6 +114,7 @@ try {
     ["/tools/robots-txt/", "example.org/catalog"],
     ["/tools/sitemap/", "example.org"],
     ["/tools/whois/", "example.org"],
+    ["/tools/speed/", "example.org"],
   ]) {
     await page.goto(path);
     if (path === "/") {
@@ -129,8 +131,13 @@ try {
     const response = page.waitForResponse("**/api/v1/check");
     await page.click("form button");
     const result = await response;
-    assertContract(result.status(), await result.json());
+    const report = await result.json();
+    assertContract(result.status(), report);
     assert.equal(result.status(), 200, path);
+    if (path === "/tools/speed/") {
+      assert.equal(report.stop, "complete");
+      assert.ok(report.transfer.bytes > 0);
+    }
     await page.waitForSelector("#result h2");
     console.log(path, await page.innerText("#result h2"));
     if (path === "/") {
@@ -147,7 +154,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 50);
+  assert.equal(urls.length, 51);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],

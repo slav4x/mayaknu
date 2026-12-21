@@ -110,7 +110,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap", "whois":
+	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap", "whois", "speed":
 	default:
 		fail(400, "invalid_input")
 		return
@@ -220,6 +220,8 @@ func check(w http.ResponseWriter, q *http.Request) {
 		sitemapReport(ctx, u, r, lookup, requestProbeFile)
 	} else if input.Kind == "whois" {
 		whoisReport(ctx, u.Host, r)
+	} else if input.Kind == "speed" {
+		speedReport(ctx, u, r, lookup, probeResponse)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}

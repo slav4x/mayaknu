@@ -24,7 +24,7 @@ func probeTransport(ctx context.Context, u *url.URL, ips []netip.Addr) *http.Tra
 	}
 }
 
-func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time) (int, []string, any, string, string) {
+func probeResponse(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time, acceptEncoding string) (*http.Response, any, string, string) {
 	var current atomic.Value
 	current.Store("tcp")
 	var first atomic.Int64
@@ -33,24 +33,44 @@ func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time)
 	trace := &httptrace.ClientTrace{TLSHandshakeStart: func() { current.Store("tls") }, GotConn: func(httptrace.GotConnInfo) { current.Store("http") }, GotFirstResponseByte: func() { first.Store(time.Since(start).Milliseconds()) }}
 	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), "GET", u.String(), nil)
 	if err != nil {
-		return 0, nil, nil, "http", "http_error"
+		return nil, nil, "http", "http_error"
 	}
 	req.Header.Set("User-Agent", "MayaknuBot/1.0 (+"+settings.origin+"/contacts/)")
+	if acceptEncoding != "" {
+		req.Header.Set("Accept-Encoding", acceptEncoding)
+	}
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
 		stage := current.Load().(string)
 		var ne net.Error
 		if errors.As(err, &ne) && ne.Timeout() {
-			return 0, nil, nil, stage, "timeout"
+			return nil, nil, stage, "timeout"
 		}
-		return 0, nil, nil, stage, map[string]string{"tls": "tls_error", "tcp": "connect_error", "http": "http_error"}[stage]
+		return nil, nil, stage, map[string]string{"tls": "tls_error", "tcp": "connect_error", "http": "http_error"}[stage]
 	}
-	resp.Body.Close()
 	var ttfb any
 	if t := first.Load(); t >= 0 {
 		ttfb = t
 	}
-	return resp.StatusCode, resp.Header.Values("Location"), ttfb, "done", "complete"
+	return resp, ttfb, "done", "complete"
+}
+
+func measure(ctx context.Context, u *url.URL, ips []netip.Addr, start time.Time) (int, []string, any, string, string) {
+	resp, ttfb, stage, stop := probeResponse(ctx, u, ips, start, "")
+	if resp == nil {
+		return 0, nil, nil, stage, stop
+	}
+	resp.Body.Close()
+	return resp.StatusCode, resp.Header.Values("Location"), ttfb, stage, stop
+}
+
+func isRedirect(code int) bool {
+	switch code {
+	case 301, 302, 303, 307, 308:
+		return true
+	default:
+		return false
+	}
 }
 func inspect(ctx context.Context, u *url.URL, r M, lookup func(context.Context, string) ([]netip.Addr, string), get func(context.Context, *url.URL, []netip.Addr, time.Time) (int, []string, any, string, string)) {
 	steps := []M{}
@@ -86,10 +106,10 @@ func inspect(ctx context.Context, u *url.URL, r M, lookup func(context.Context, 
 
 		row := M{"url": safe(u), "status": code, "ttfbMs": first, "to": nil, "queryChanged": false}
 		steps = append(steps, row)
-		switch code {
-		case 301, 302, 303, 307, 308:
-		default:
-			r["stoppedAt"] = nil
+		if !isRedirect(code) {
+			if stop == "complete" {
+				r["stoppedAt"] = nil
+			}
 			return
 		}
 		r["stage"] = "redirect"

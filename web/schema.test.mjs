@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 50);
+  assert.equal(urls.length, 51);
   const whoisArticles = [
     "/blog/kak-proverit-whois/",
     "/blog/srok-deystviya-domena/",
@@ -266,7 +266,7 @@ try {
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
   assert.deepEqual(listed.sort(), posts.sort());
-  assert.equal(count, 24);
+  assert.equal(count, 27);
   assert.equal(previews.size, urls.length);
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/tools/dns/");
