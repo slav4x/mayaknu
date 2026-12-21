@@ -40,14 +40,29 @@ try {
   assert.deepEqual(await nav.locator(":scope > a").allTextContents(), [
     "Доступность сайта", "Блог", "Как работает",
   ]);
-  assert.equal(await tools.locator("a").count(), 7);
+  assert.deepEqual(await tools.locator("a").allTextContents(), [
+    "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
+    "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
+  ]);
+  const lastTool = tools.getByRole("link", { name: "Проверка WHOIS", exact: true });
   await summary.press("Enter");
-  assert.ok(await tools.getByRole("link", { name: "WHOIS" }).isVisible());
+  assert.ok(await lastTool.isVisible());
   await page.keyboard.press("Escape");
   assert.equal(await tools.getAttribute("open"), null);
   assert.ok(await summary.evaluate((node) => node === document.activeElement));
   await summary.click();
   await page.locator("h1").click();
+  assert.equal(await tools.getAttribute("open"), null);
+  await summary.hover();
+  assert.ok(await lastTool.isVisible());
+  const toggleBox = await summary.boundingBox();
+  const dropdownBox = await tools.locator("ul").boundingBox();
+  await page.mouse.move(toggleBox.x + toggleBox.width / 2, (toggleBox.y + toggleBox.height + dropdownBox.y) / 2);
+  assert.ok(await lastTool.isVisible());
+  await lastTool.hover();
+  assert.ok(await lastTool.isVisible());
+  assert.equal(await lastTool.evaluate((link) => getComputedStyle(link.parentElement).marginBottom), "0px");
+  await page.locator("h1").hover();
   assert.equal(await tools.getAttribute("open"), null);
   await page.setViewportSize({ width: 641, height: 780 });
   assert.ok(await nav.isVisible());
@@ -65,7 +80,7 @@ try {
   assert.ok(await menu.evaluate((node) => node === document.activeElement));
   await menu.click();
   await summary.click();
-  await tools.getByRole("link", { name: "DNS" }).click();
+  await tools.getByRole("link", { name: "Проверка DNS-записей", exact: true }).click();
   await page.waitForURL("**/tools/dns/");
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
   assert.equal(await tools.locator('[aria-current="page"]').getAttribute("href"), "/tools/dns/");

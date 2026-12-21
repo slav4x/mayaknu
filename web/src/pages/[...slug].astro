@@ -54,11 +54,11 @@ const blogTopics=[
 <header><a href="/"><img src="/mayaknu.svg" width="112" height="30" alt="Маякну"/></a>
 <button id="menu" aria-expanded="false" aria-controls="links">Меню</button>
 <nav id="links" aria-label="Основная навигация">
-  <a href="/" aria-current={home?'page':undefined}>Доступность сайта</a>
+  <a href="/" aria-current={home?'page':undefined}>{tools[0][4]}</a>
   <details id="tools-menu" data-current={tool&&!home?'true':undefined}>
     <summary>Инструменты</summary>
     <ul class="tools-dropdown">
-      {tools.slice(1).map(([url,name])=><li><a href={url} aria-current={path===url?'page':undefined}>{name}</a></li>)}
+      {tools.slice(1).map(([url, , , , menuLabel])=><li><a href={url} aria-current={path===url?'page':undefined}>{menuLabel}</a></li>)}
     </ul>
   </details>
   <a href="/blog/" data-current={path.startsWith('/blog/')?'true':undefined} aria-current={path==='/blog/'?'page':undefined}>Блог</a>

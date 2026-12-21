@@ -103,7 +103,7 @@ header nav :is([aria-current], a[data-current], [data-current] > summary) {
   position: absolute;
   top: calc(100% + 13px);
   inset-inline-start: -14px;
-  min-width: 188px;
+  min-width: 232px;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -111,6 +111,15 @@ header nav :is([aria-current], a[data-current], [data-current] > summary) {
   border: 1px solid #e8e9eb;
   border-radius: 14px;
   box-shadow: 0 8px 26px #0001;
+}
+.tools-dropdown::before {
+  content: "";
+  position: absolute;
+  inset: -14px 0 auto;
+  height: 14px;
+}
+.tools-dropdown li {
+  margin: 0;
 }
 .tools-dropdown a {
   display: block;
@@ -404,6 +413,9 @@ body:has(#result:not([hidden])) .sky {
     border-inline-start: 1px solid #e8e9eb;
     border-radius: 0;
     box-shadow: none;
+  }
+  .tools-dropdown::before {
+    display: none;
   }
   .home {
     min-height: calc(100svh - 74px);

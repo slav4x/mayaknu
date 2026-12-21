@@ -15,16 +15,42 @@ function setup() {
   if (!menu) return;
   const nav = document.getElementById("links");
   const toolsMenu = document.querySelector<HTMLDetailsElement>("#tools-menu");
+  const toolsToggle = toolsMenu?.querySelector("summary");
+  let openedOnHover = false;
+  const closeTools = () => {
+    openedOnHover = false;
+    if (toolsMenu) toolsMenu.open = false;
+  };
+  if (toolsMenu && toolsToggle) {
+    toolsMenu.onpointerenter = (event) => {
+      if (event.pointerType === "mouse" && menu.offsetWidth === 0 && !toolsMenu.open) {
+        toolsMenu.open = true;
+        openedOnHover = true;
+      }
+    };
+    toolsMenu.onpointerleave = (event) => {
+      if (event.pointerType !== "mouse" || !openedOnHover) return;
+      if (toolsMenu.contains(document.activeElement)) {
+        openedOnHover = false;
+      } else {
+        closeTools();
+      }
+    };
+    toolsToggle.onclick = (event) => {
+      if (openedOnHover && event.detail > 0) event.preventDefault();
+      openedOnHover = false;
+    };
+  }
   const setMenu = (open: boolean) => {
     menu.setAttribute("aria-expanded", String(open));
-    if (!open && toolsMenu) toolsMenu.open = false;
+    if (!open) closeTools();
   };
   menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
   const escape = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
     if (toolsMenu?.open) {
-      toolsMenu.open = false;
-      toolsMenu.querySelector("summary")?.focus();
+      closeTools();
+      toolsToggle?.focus();
     } else if (menu.getAttribute("aria-expanded") === "true") {
       setMenu(false);
       menu.focus();
@@ -34,8 +60,8 @@ function setup() {
     if (!(e.target instanceof Element) || menu.contains(e.target)) return;
     if (!nav?.contains(e.target) || e.target.closest("a")) {
       setMenu(false);
-    } else if (toolsMenu && !toolsMenu.contains(e.target)) {
-      toolsMenu.open = false;
+    } else if (!toolsMenu?.contains(e.target)) {
+      closeTools();
     }
   };
   document.addEventListener("keydown", escape);

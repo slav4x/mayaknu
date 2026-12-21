@@ -1,10 +1,10 @@
 export const tools = [
-  ["/", "Доступность", "availability", "home"],
-  ["/tools/http-status/", "Код ответа", "http-status", "http-status"],
-  ["/tools/redirects/", "Редиректы", "redirects", "redirects"],
-  ["/tools/ssl/", "SSL", "ssl", "ssl"],
-  ["/tools/dns/", "DNS", "dns", "dns"],
-  ["/tools/robots-txt/", "robots.txt", "robots-txt", "robots-txt"],
-  ["/tools/sitemap/", "Sitemap", "sitemap", "sitemap"],
-  ["/tools/whois/", "WHOIS", "whois", "whois"],
+  ["/", "Доступность", "availability", "home", "Доступность сайта"],
+  ["/tools/http-status/", "Код ответа", "http-status", "http-status", "Проверка кода ответа"],
+  ["/tools/redirects/", "Редиректы", "redirects", "redirects", "Проверка редиректов"],
+  ["/tools/ssl/", "SSL", "ssl", "ssl", "Проверка SSL-сертификата"],
+  ["/tools/dns/", "DNS", "dns", "dns", "Проверка DNS-записей"],
+  ["/tools/robots-txt/", "robots.txt", "robots-txt", "robots-txt", "Проверка robots.txt"],
+  ["/tools/sitemap/", "Sitemap", "sitemap", "sitemap", "Проверка Sitemap"],
+  ["/tools/whois/", "WHOIS", "whois", "whois", "Проверка WHOIS"],
 ] as const;
