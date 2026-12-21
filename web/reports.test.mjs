@@ -65,6 +65,7 @@ try {
       assert.match(await maps.nth(1).innerText(), /products.xml[\s\S]*URL в файле\s+35/);
       assert.match(await maps.nth(2).innerText(), /news.xml[\s\S]*HTTP 503/);
       assert.equal(await maps.nth(2).getByRole("link", { name: "Проверить редиректы" }).getAttribute("data-check-target"), "https://example.org/news.xml");
+      assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/sitemap-ne-chitaetsya/");
     }
     if (name === "partial")
       assert.equal(

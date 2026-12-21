@@ -16,4 +16,4 @@ ShortTitle Почему робот не обходит страницу
 
 Если обход разрешён и страница возвращает 200, посмотрите URL в [Яндекс Вебмастере](https://yandex.ru/support/webmaster/ru/robot-workings/control) или в [Проверке URL Search Console](https://support.google.com/webmasters/answer/9012289?hl=ru). Сверьте статус и адрес, который поисковик считает основным. Проверьте `noindex` в HTML и в заголовке `X-Robots-Tag`. Чтобы Google увидел `noindex`, ему нужно иметь возможность загрузить страницу. [Справка Google о noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 
-Для новой страницы также проверьте, что на неё ведёт внутренняя ссылка и её актуальный URL указан в карте сайта. [Как указать Sitemap в robots.txt](/blog/sitemap-v-robots-txt/)
+Для новой страницы также проверьте, что на неё ведёт внутренняя ссылка и её актуальный URL указан в карте сайта. [Как найти и проверить sitemap.xml](/blog/kak-proverit-sitemap-xml/)

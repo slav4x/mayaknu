@@ -183,9 +183,14 @@ function setup() {
           ? ["/blog/poiskovik-ne-obhodit-stranitsu/", "Почему робот не обходит страницу"]
           : ["/blog/robots-txt-user-agent-allow-disallow/", "Как работают Allow и Disallow"]
         : null;
-      const reading = data.kind === "sitemap"
-        ? ["/blog/sitemap-v-robots-txt/", "Как указать Sitemap в robots.txt"]
-        : robotsHelp ?? (errorGuide
+      const sitemapHelp = data.kind === "sitemap"
+        ? data.maps.some((map) => map.issue && map.issue !== "not_checked")
+          ? ["/blog/sitemap-ne-chitaetsya/", "Что делать, если Sitemap не читается"]
+          : data.maps.some((map) => map.format === "sitemapindex")
+            ? ["/blog/indeks-sitemap/", "Как устроен индекс Sitemap"]
+            : ["/blog/kak-otpravit-sitemap/", "Как отправить Sitemap поисковикам"]
+        : null;
+      const reading = sitemapHelp ?? robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,

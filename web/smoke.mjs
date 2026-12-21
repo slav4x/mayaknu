@@ -78,11 +78,11 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 40);
+  assert.equal(urls.length, 44);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],
-    ["/blog/page/3/", 6],
+    ["/blog/page/3/", 10],
   ]);
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of urls) {

@@ -82,6 +82,10 @@
 
 | Статья | Запрос из ядра | Анонс для списка статей |
 |---|---|---|
+| [Как проверить Sitemap](blog/kak-proverit-sitemap-xml.md) | как проверить sitemap.xml сайта | Найдите карту по домену и разберите адрес, код ответа, тип XML и число записей. |
+| [Почему Sitemap не читается](blog/sitemap-ne-chitaetsya.md) | sitemap не читается | Проверьте, где сбой, если карта возвращает 404, открывает HTML вместо XML или не читается в кабинете. |
+| [Индекс Sitemap](blog/indeks-sitemap.md) | sitemap index дочерние карты | Посмотрите пример XML-индекса и проверьте отдельно файлы товаров и категорий. |
+| [Отправка Sitemap поисковикам](blog/kak-otpravit-sitemap.md) | как добавить sitemap в Яндекс Вебмастер и Google Search Console | Отправьте карту или индекс в два кабинета и узнайте, где смотреть статус обработки. |
 | [Как проверить robots.txt](blog/kak-proverit-robots-txt.md) | как проверить robots.txt сайта | Проверьте точную ссылку и найдите строку, которая разрешает или запрещает обход. |
 | [User-agent, Allow и Disallow](blog/robots-txt-user-agent-allow-disallow.md) | robots.txt allow disallow user-agent | Разберите, как открыть одну страницу внутри закрытого каталога и почему боты видят разные правила. |
 | [Почему робот не обходит страницу](blog/poiskovik-ne-obhodit-stranitsu.md) | почему Яндекс или Google не обходит страницу | Проверьте правила, HTTP-ответ и статус URL в кабинете поисковика. |
