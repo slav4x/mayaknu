@@ -107,8 +107,8 @@ func TestFetchRobots(t *testing.T) {
 		})
 	}
 	for _, status := range []int{404, 403, 429, 503} {
-		google := robotsFileDecision(robotsFile{status: status}, page, "Googlebot")
-		yandex := robotsFileDecision(robotsFile{status: status}, page, "YandexBot")
+		google := robotsFileDecision(probeFile{status: status}, page, "Googlebot")
+		yandex := robotsFileDecision(probeFile{status: status}, page, "YandexBot")
 		if (google.Access == "allowed") != (status == 404 || status == 403) ||
 			(yandex.Access == "allowed") != (status == 404) {
 			t.Errorf("HTTP %d: Google %q, Yandex %q", status, google.Access, yandex.Access)

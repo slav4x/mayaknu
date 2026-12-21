@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 39);
+  assert.equal(urls.length, 40);
   const robotsArticles = [
     "/blog/kak-proverit-robots-txt/",
     "/blog/robots-txt-user-agent-allow-disallow/",
@@ -232,7 +232,7 @@ try {
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
   assert.deepEqual(listed.sort(), posts.sort());
-  assert.equal(count, 18);
+  assert.equal(count, 21);
   assert.equal(previews.size, urls.length);
   for (const path of ["/blog/page/1/", "/blog/page/4/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);

@@ -7,6 +7,7 @@ const examples = JSON.parse(readFileSync("../contracts/openapi.json", "utf8"))
 const expected = {
   dns: "Домен разрешается",
   robots: "Обход страницы по robots.txt",
+  sitemap: "Результат проверки Sitemap",
   direct: "Страница доступна",
   missing: "Страница не найдена",
   cycle: "Цикл",
@@ -42,7 +43,10 @@ try {
     await page.goto(
       value.kind === "availability" ? "/" : "/tools/" + value.kind + "/",
     );
-    const input = page.getByLabel("Адрес страницы", { exact: true });
+    const input = page.getByLabel(
+      name === "sitemap" ? "Домен или URL карты" : "Адрес страницы",
+      { exact: true },
+    );
     assert.equal(await input.getAttribute("placeholder"),
       name === "robots" ? "example.com/catalog/" : "example.com");
     await input.fill("example.org");
@@ -54,6 +58,13 @@ try {
       assert.match(await decisions.nth(0).innerText(), /Яндекс[\s\S]*Обход запрещён[\s\S]*Disallow: \/catalog\/private[\s\S]*Строка\s+2/);
       assert.match(await decisions.nth(1).innerText(), /Google[\s\S]*Обход разрешён[\s\S]*Allow: \/catalog\/[\s\S]*Строка\s+5/);
       assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/poiskovik-ne-obhodit-stranitsu/");
+    }
+    if (name === "sitemap") {
+      const maps = page.locator(".sitemap-file");
+      assert.equal(await maps.count(), 3);
+      assert.match(await maps.nth(1).innerText(), /products.xml[\s\S]*URL в файле\s+35/);
+      assert.match(await maps.nth(2).innerText(), /news.xml[\s\S]*HTTP 503/);
+      assert.equal(await maps.nth(2).getByRole("link", { name: "Проверить редиректы" }).getAttribute("data-check-target"), "https://example.org/news.xml");
     }
     if (name === "partial")
       assert.equal(
@@ -73,6 +84,11 @@ try {
           .screenshot({ path: "../.local/" + name + width + ".png" });
     }
   }
+  await page.locator(".sitemap-file").last().getByRole("link", { name: "Проверить редиректы" }).click();
+  await page.waitForURL("**/tools/redirects/");
+  await page.waitForFunction(
+    () => document.querySelector("#target")?.value === "https://example.org/news.xml",
+  );
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   report = structuredClone(examples.dns.value);

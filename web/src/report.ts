@@ -1,8 +1,9 @@
 import type { CheckResponse } from "./generated/api/types.gen";
 import { element, line, metrics, panel } from "./report-ui";
 import { renderDNS } from "./dns-report";
+import { renderSitemap } from "./sitemap-report";
 
-type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" }>;
+type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" | "sitemap" }>;
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
@@ -320,6 +321,7 @@ export function renderReport(
 ) {
   if (r.kind === "dns") return renderDNS(root, r);
   if (r.kind === "robots-txt") return robots(root, r, host);
+  if (r.kind === "sitemap") return renderSitemap(root, r, host, errors);
   const [state, title] = headline(r);
   const out = panel(root, state, title, host, r.location, r.startedAt);
   if (r.kind === "ssl") certificate(out, r);

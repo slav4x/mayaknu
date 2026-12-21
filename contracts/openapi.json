@@ -612,6 +612,163 @@
                         "httpStatus",
                         "decisions"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "sitemap"
+                        },
+                        "stage": {
+                          "const": "sitemap"
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "partial",
+                            "sitemap_unavailable"
+                          ]
+                        },
+                        "target": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "robotsUrl": {
+                          "type": "string"
+                        },
+                        "robotsStatus": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 100,
+                          "maximum": 999
+                        },
+                        "robotsIssue": {
+                          "type": "string"
+                        },
+                        "maps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "finalUrl": {
+                                "type": "string"
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "robots",
+                                  "default",
+                                  "index"
+                                ]
+                              },
+                              "parent": {
+                                "type": "string"
+                              },
+                              "httpStatus": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 100,
+                                "maximum": 999
+                              },
+                              "format": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "urlset",
+                                  "sitemapindex"
+                                ]
+                              },
+                              "entries": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "issue": {
+                                "type": "string",
+                                "enum": [
+                                  "",
+                                  "not_checked",
+                                  "file_too_large",
+                                  "invalid_xml",
+                                  "invalid_sitemap",
+                                  "unsupported_format",
+                                  "nested_index",
+                                  "http_status",
+                                  "invalid_input",
+                                  "forbidden",
+                                  "dns_error",
+                                  "unavailable",
+                                  "rate_limited",
+                                  "blocked",
+                                  "timeout",
+                                  "http_error",
+                                  "missing_location",
+                                  "invalid_location",
+                                  "loop",
+                                  "limit"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "finalUrl",
+                              "source",
+                              "parent",
+                              "httpStatus",
+                              "format",
+                              "entries",
+                              "issue"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 50
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "stage",
+                        "stop",
+                        "target",
+                        "robotsUrl",
+                        "robotsStatus",
+                        "robotsIssue",
+                        "maps",
+                        "truncated"
+                      ]
                     }
                   ]
                 },
@@ -948,6 +1105,54 @@
                         }
                       ]
                     }
+                  },
+                  "sitemap": {
+                    "value": {
+                      "requestId": "demo-sitemap",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 301,
+                      "kind": "sitemap",
+                      "stage": "sitemap",
+                      "stop": "complete",
+                      "target": "https://example.org/",
+                      "robotsUrl": "https://example.org/robots.txt",
+                      "robotsStatus": 200,
+                      "robotsIssue": "",
+                      "maps": [
+                        {
+                          "url": "https://example.org/sitemap.xml",
+                          "finalUrl": "https://example.org/sitemap.xml",
+                          "source": "robots",
+                          "parent": "",
+                          "httpStatus": 200,
+                          "format": "sitemapindex",
+                          "entries": 2,
+                          "issue": ""
+                        },
+                        {
+                          "url": "https://example.org/products.xml",
+                          "finalUrl": "https://example.org/products.xml",
+                          "source": "index",
+                          "parent": "https://example.org/sitemap.xml",
+                          "httpStatus": 200,
+                          "format": "urlset",
+                          "entries": 35,
+                          "issue": ""
+                        },
+                        {
+                          "url": "https://example.org/news.xml",
+                          "finalUrl": "https://example.org/news.xml",
+                          "source": "index",
+                          "parent": "https://example.org/sitemap.xml",
+                          "httpStatus": 503,
+                          "format": "",
+                          "entries": 0,
+                          "issue": "http_status"
+                        }
+                      ],
+                      "truncated": false
+                    }
                   }
                 }
               }
@@ -1267,7 +1472,8 @@
                       "redirects",
                       "ssl",
                       "dns",
-                      "robots-txt"
+                      "robots-txt",
+                      "sitemap"
                     ]
                   },
                   "target": {
@@ -1322,6 +1528,12 @@
                   "value": {
                     "kind": "robots-txt",
                     "target": "https://example.org/catalog/private"
+                  }
+                },
+                "sitemap": {
+                  "value": {
+                    "kind": "sitemap",
+                    "target": "https://example.org/sitemap.xml"
                   }
                 }
               }

@@ -26,6 +26,7 @@ docker compose down
 - [DNS](http://127.0.0.1:4321/tools/dns/) — домен или URL, для проверки отправляется только имя хоста.
 - [SSL](http://127.0.0.1:4321/tools/ssl/) — принимает домен или ссылку и подключается к указанному имени на 443. При истёкшем сроке, несовпадении имени или неподтверждённой цепочке отчёт подсказывает следующий шаг.
 - [robots.txt](http://127.0.0.1:4321/tools/robots-txt/) — по адресу страницы показывает решение для YandexBot и Googlebot, группу, правило и номер строки.
+- [Sitemap](http://127.0.0.1:4321/tools/sitemap/) — находит карты по домену или проверяет прямую ссылку, показывает HTTP-код, формат, число записей и состояние дочерних карт.
 - [Блог](http://127.0.0.1:4321/blog/) — 26 статей, до 10 на страницу. Первая страница — /blog/, остальные — /blog/page/2/ и далее. Порядок задаёт [реестр статей](docs/copy/README.md). На каждой странице свой canonical, ссылки на соседние страницы и разметка только видимых статей.
 
 Проверки выполняются из Docker на вашей машине. VPN, DNS и регион могут влиять на результаты. Доступность из другой сети и работу форм этот тест не подтверждает. Используйте только публичные ссылки без секретов, паролей и токенов. Параметры запроса направляются проверяемому сайту, в отчёте они скрыты.
@@ -65,7 +66,7 @@ sqlite3 -header -column .local/check-journal/checks.sqlite \
 curl -sS http://127.0.0.1:4321/api/v1/check -H 'Content-Type: application/json' --data '{"kind":"http-status","target":"https://example.com"}'
 ~~~
 
-Значения kind — availability, http-status, redirects, ssl, dns, robots-txt. HTTP 200 API означает, что сформирован отчёт. Для HTTP-чекеров статус целевого сайта находится в steps. Если stop отличается от complete, проверьте stage и детали отчёта.
+Значения kind — availability, http-status, redirects, ssl, dns, robots-txt, sitemap. HTTP 200 API означает, что сформирован отчёт. Для HTTP-чекеров статус целевого сайта находится в steps. Если stop отличается от complete, проверьте stage и детали отчёта.
 
 ### DNS
 
@@ -78,6 +79,12 @@ curl -sS http://127.0.0.1:4321/api/v1/check -H 'Content-Type: application/json' 
 Для `POST /api/v1/check` используйте `{"kind":"robots-txt","target":"https://example.org/catalog/?view=print"}`. API запрашивает файл в корне того же протокола и хоста. Путь и параметры исходной страницы используются только при сравнении с правилами. В отчёте `decisions` содержит два решения с группой и выбранной строкой файла. При отсутствии применимого правила поле `rule` равно `null`.
 
 Проверка допускает до пяти HTTP-переходов и читает до 500 КиБ файла. При превышении лимита отчёт оставляет решение неопределённым. При 404 или 410 роботы считаются не ограниченными файлом. Другие ошибки HTTP показываются с учётом правил каждого робота. Проверка использует текущий ответ из одной точки. [Правила Яндекса](https://yandex.ru/support/webmaster/ru/robot-workings/allow-disallow.html) · [Правила Google](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec)
+
+### Sitemap
+
+Для `POST /api/v1/check` используйте `{"kind":"sitemap","target":"example.org"}` для поиска или передайте прямую ссылку на XML-карту. По домену API читает директивы Sitemap из robots.txt. Если подходящая карта не найдена, пробует `/sitemap.xml`. Отчёт `maps` показывает HTTP-код, конечный адрес, тип XML, число записей и ошибки отдельных файлов. Параметры адресов в отчёте скрыты.
+
+Поддерживаются XML и gzip, один уровень дочерних файлов, до 12 проверяемых карт с учётом общего таймаута 12 секунд и до 50 адресов в отчёте. Каждый файл ограничен 2 МиБ после распаковки. Код `partial` означает, что часть файлов не проверена. Страницы из обычной карты не загружаются. [Протокол Sitemap](https://www.sitemaps.org/protocol.html)
 
 ## Настройки API
 
@@ -102,6 +109,7 @@ Compose использует параметры из [.env.example](.env.example
 | https://mayaknu.ru/ | availability_start | availability_result |
 | https://mayaknu.ru/tools/dns/ | dns_start | dns_result |
 | https://mayaknu.ru/tools/robots-txt/ | robots_txt_start | robots_txt_result |
+| https://mayaknu.ru/tools/sitemap/ | sitemap_start | sitemap_result |
 | https://mayaknu.ru/tools/ssl/ | ssl_start | ssl_result |
 | https://mayaknu.ru/tools/http-status/ | http_status_start | http_status_result |
 | https://mayaknu.ru/tools/redirects/ | redirects_start | redirects_result |
@@ -155,7 +163,7 @@ node smoke.mjs
 
 ## Локальная SEO-проверка
 
-В sitemap входят 39 страниц. Дополнительно к инструментам и блогу доступны [проект](http://127.0.0.1:4321/about/), [методика проверок](http://127.0.0.1:4321/how-it-works/), [контакты с примером обращения](http://127.0.0.1:4321/contacts/) и [описание работы с данными](http://127.0.0.1:4321/privacy/). В инструкциях по [переезду](http://127.0.0.1:4321/blog/smena-hostinga/) и [проверке заявок](http://127.0.0.1:4321/blog/net-zayavok/) можно скопировать чек-лист и таблицу. Ссылка на support@mayaknu.ru открывает почтовый клиент.
+В sitemap входят 40 страниц. Дополнительно к инструментам и блогу доступны [проект](http://127.0.0.1:4321/about/), [методика проверок](http://127.0.0.1:4321/how-it-works/), [контакты с примером обращения](http://127.0.0.1:4321/contacts/) и [описание работы с данными](http://127.0.0.1:4321/privacy/). В инструкциях по [переезду](http://127.0.0.1:4321/blog/smena-hostinga/) и [проверке заявок](http://127.0.0.1:4321/blog/net-zayavok/) можно скопировать чек-лист и таблицу. Ссылка на support@mayaknu.ru открывает почтовый клиент.
 
 В начале [блога](http://127.0.0.1:4321/blog/#blog-topics) есть ссылки на инструкции по темам. Архив сохраняет порядок карточек и свою пагинацию. Черновики коротких постов и ссылки для внешних справок собраны в [материалах для публикаций](docs/content-distribution.md).
 

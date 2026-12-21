@@ -43,6 +43,7 @@ try {
     ["/tools/ssl/", "example.com"],
     ["/tools/dns/", "example.org"],
     ["/tools/robots-txt/", "example.org/catalog"],
+    ["/tools/sitemap/", "example.org"],
   ]) {
     await page.goto(path);
     if (path === "/") {
@@ -77,7 +78,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 39);
+  assert.equal(urls.length, 40);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],

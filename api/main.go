@@ -110,7 +110,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt":
+	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap":
 	default:
 		fail(400, "invalid_input")
 		return
@@ -209,6 +209,8 @@ func check(w http.ResponseWriter, q *http.Request) {
 		}
 	} else if input.Kind == "robots-txt" {
 		robotsReport(ctx, u, r, lookup)
+	} else if input.Kind == "sitemap" {
+		sitemapReport(ctx, u, r, lookup, requestProbeFile)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}

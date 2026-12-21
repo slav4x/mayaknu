@@ -159,6 +159,12 @@ function setup() {
         (data.kind === "availability" || data.kind === "http-status") &&
         (finalStatus === 502 || finalStatus === 503 || finalStatus === 504);
       renderReport(out, data, url.hostname);
+      for (const link of out.querySelectorAll<HTMLAnchorElement>("a[data-check-target]")) {
+        link.onclick = (event) => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+            transfer = link.dataset.checkTarget ?? "";
+        };
+      }
       if (data.stop === "complete")
         goal("check_result", form.dataset.kind, "complete");
       else
@@ -177,7 +183,9 @@ function setup() {
           ? ["/blog/poiskovik-ne-obhodit-stranitsu/", "Почему робот не обходит страницу"]
           : ["/blog/robots-txt-user-agent-allow-disallow/", "Как работают Allow и Disallow"]
         : null;
-      const reading = robotsHelp ?? (errorGuide
+      const reading = data.kind === "sitemap"
+        ? ["/blog/sitemap-v-robots-txt/", "Как указать Sitemap в robots.txt"]
+        : robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,

@@ -110,7 +110,8 @@ body:has(#result:not([hidden])) form {
 .fact div {
   font-weight: 520;
 }
-.robots-decision {
+.robots-decision,
+.sitemap-file {
   border-top: 1px solid #e6e7ea;
   margin-top: 16px;
 }
