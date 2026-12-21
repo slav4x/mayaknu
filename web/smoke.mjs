@@ -45,6 +45,13 @@ try {
     "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
   ]);
   const lastTool = tools.getByRole("link", { name: "Проверка WHOIS", exact: true });
+  const sslTool = tools.getByRole("link", { name: "Проверка SSL-сертификата", exact: true });
+  const dropdown = tools.locator("ul");
+  const sslLineCount = () => sslTool.evaluate((link) => {
+    const text = document.createRange();
+    text.selectNodeContents(link);
+    return text.getClientRects().length;
+  });
   await summary.press("Enter");
   assert.ok(await lastTool.isVisible());
   await page.keyboard.press("Escape");
@@ -55,8 +62,13 @@ try {
   assert.equal(await tools.getAttribute("open"), null);
   await summary.hover();
   assert.ok(await lastTool.isVisible());
+  assert.equal(await sslLineCount(), 1);
+  assert.equal(await dropdown.evaluate((node) => getComputedStyle(node).animationName), "tools-dropdown-enter");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await dropdown.evaluate((node) => getComputedStyle(node).animationName), "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const toggleBox = await summary.boundingBox();
-  const dropdownBox = await tools.locator("ul").boundingBox();
+  const dropdownBox = await dropdown.boundingBox();
   await page.mouse.move(toggleBox.x + toggleBox.width / 2, (toggleBox.y + toggleBox.height + dropdownBox.y) / 2);
   assert.ok(await lastTool.isVisible());
   await lastTool.hover();
@@ -66,12 +78,16 @@ try {
   assert.equal(await tools.getAttribute("open"), null);
   await page.setViewportSize({ width: 641, height: 780 });
   assert.ok(await nav.isVisible());
+  await summary.hover();
+  assert.equal(await sslLineCount(), 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 641);
-  await page.setViewportSize({ width: 390, height: 780 });
+  await page.locator("header img").hover();
+  await page.setViewportSize({ width: 320, height: 780 });
   const menu = page.getByRole("button", { name: "Меню" });
   assert.equal(await nav.isVisible(), false);
   await menu.click();
   await summary.click();
+  assert.equal(await sslLineCount(), 1);
   await page.keyboard.press("Escape");
   assert.ok(await nav.isVisible());
   assert.equal(await tools.getAttribute("open"), null);

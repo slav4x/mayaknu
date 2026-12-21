@@ -103,7 +103,8 @@ header nav :is([aria-current], a[data-current], [data-current] > summary) {
   position: absolute;
   top: calc(100% + 13px);
   inset-inline-start: -14px;
-  min-width: 232px;
+  width: max-content;
+  min-width: 272px;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -125,6 +126,7 @@ header nav :is([aria-current], a[data-current], [data-current] > summary) {
   display: block;
   padding: 7px 10px;
   border-radius: 8px;
+  white-space: nowrap;
 }
 .tools-dropdown a:is(:hover, :focus-visible, [aria-current]) {
   opacity: 1;
@@ -136,6 +138,24 @@ header nav :is([aria-current], a[data-current], [data-current] > summary) {
 }
 #menu {
   display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tools-menu[open] .tools-dropdown {
+    animation: tools-dropdown-enter 160ms ease-out;
+  }
+  #tools-menu summary::after {
+    transition: transform 160ms ease-out;
+  }
+}
+@keyframes tools-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .hero {
   position: relative;
@@ -391,7 +411,7 @@ body:has(#result:not([hidden])) .sky {
     position: absolute;
     top: 66px;
     right: 5%;
-    width: min(280px, 90vw);
+    width: min(304px, 90vw);
     max-height: calc(100dvh - 78px);
     overflow: auto;
     padding: 16px 18px;
@@ -406,6 +426,7 @@ body:has(#result:not([hidden])) .sky {
   }
   .tools-dropdown {
     position: static;
+    width: auto;
     min-width: 0;
     margin-top: 6px;
     padding: 0 0 0 8px;
@@ -416,6 +437,9 @@ body:has(#result:not([hidden])) .sky {
   }
   .tools-dropdown::before {
     display: none;
+  }
+  .tools-dropdown a {
+    white-space: normal;
   }
   .home {
     min-height: calc(100svh - 74px);
