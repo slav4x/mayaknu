@@ -93,7 +93,7 @@ curl -sS http://127.0.0.1:4321/api/v1/check -H 'Content-Type: application/json' 
 
 Для `POST /api/v1/check` используйте `{"kind":"whois","target":"example.org"}`. API выделяет зарегистрированное доменное имя из домена или ссылки. Для зон с RDAP запрашивает HTTPS-адрес реестра из обновляемого каталога IANA. Для .ru и .рф используется WHOIS ТЦИ. В отчёте отделены отсутствие записи, неподдерживаемая зона, тайм-аут, лимит источника и ошибка загрузки. Контакты администратора и исходный ответ в отчёт не включаются. [Каталог IANA](https://data.iana.org/rdap/dns.json) · [Описание WHOIS ТЦИ](https://tcinet.ru/documents/whois_ru_rf.pdf)
 
-В локальном Compose параметр `TCI_WHOIS_IPV4` разрешает TCP/43 только к одному IPv4 сервера ТЦИ. API сверяет этот адрес с DNS `whois.tcinet.ru`. Текущее значение задано в Compose. Пустое значение отключает этот источник. Для выпуска .ru и .рф на проде отдельно требуется правило сетевого фильтра для ТЦИ.
+В Compose и в конфигурации продакшена TCP/43 разрешён только к IPv4 сервера ТЦИ `212.193.111.1`. API сверяет `TCI_WHOIS_IPV4` с DNS `whois.tcinet.ru`. Если адрес изменится, обновите его одновременно в настройках API и сетевом фильтре. Пустое значение отключает источник.
 
 ## Настройки API
 
@@ -162,6 +162,7 @@ node smoke.mjs
 - Из нового каталога переключите версию командой `ln -s "$PWD" /opt/mayaknu/next && mv -Tf /opt/mayaknu/next /opt/mayaknu/current && systemctl restart mayaknu`. При ошибке повторите из каталога предыдущей версии.
 - Проверка на сервере — `wget -S -O- http://127.0.0.1:8080/readyz` (204), `systemctl status mayaknu caddy nftables`, `journalctl -u mayaknu -n 30`. Снаружи проверьте HTTPS и четыре инструмента.
 - Конфигурация вне каталога релиза. При изменениях отдельно проверьте и обновите /etc/caddy/Caddyfile, /etc/systemd/system/mayaknu.service и /etc/mayaknu.nft. Сетевые правила рассчитаны на текущие подсети сервера, SSH на 22 и DNS 127.0.0.53. Перед сменой хоста пересмотрите их. Копии исходных настроек сервера сохранены в /root/mayaknu-initial.
+- Для WHOIS `.ru` и `.рф` проверьте конфигурацию фильтра через `nft -c -f /etc/mayaknu.nft`, затем загрузите её через `nft -f /etc/mayaknu.nft`. После установки unit-файла выполните `systemctl daemon-reload && systemctl restart mayaknu` и проверьте отчёты для `mayaknu.ru` и `президент.рф` через публичный чекер.
 
 Для включения журнала службе нужен `StateDirectory=mayaknu` и доступ к `/etc/mayaknu/journal.env` через `EnvironmentFile`. В этом файле с правами `0600` задаются `CHECK_JOURNAL_PATH=/var/lib/mayaknu/checks.sqlite`, `CHECK_JOURNAL_HTTPS=1` и `CHECK_JOURNAL_PASSWORD`. Пароль задаётся на сервере. Перезагрузите конфигурацию systemd и перезапустите API. Журнал доступен по `/api/journal/` на основном HTTPS-домене. SQLite лежит вне каталога релизов. Для резервного копирования действующей базы используйте SQLite Backup API или команду `.backup`.
 

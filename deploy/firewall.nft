@@ -18,6 +18,7 @@ table inet mayaknu {
   ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
   ip daddr { BLOCKED_IPV4, 195.161.54.0/23 } reject
   meta nfproto ipv4 tcp dport { 80, 443 } accept
+  ip daddr 212.193.111.1 tcp dport 43 accept
   reject
  }
 }

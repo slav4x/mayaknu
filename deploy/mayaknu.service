@@ -12,6 +12,7 @@ Environment=SITE_ORIGIN=https://mayaknu.ru
 Environment=LOCAL_CADDY=1
 Environment=TRUSTED_PROXY=127.0.0.1
 Environment=DNS_RESOLVER=127.0.0.53
+Environment=TCI_WHOIS_IPV4=212.193.111.1
 Environment="DENY_CIDRS=195.161.54.0/23 2001:1bb0:e000:1e::/64"
 Environment="PROBE_LOCATION=Сервер Маякну"
 Environment=GOMEMLIMIT=200MiB
