@@ -1,0 +1,66 @@
+import { marked } from "marked";
+import { articles, content, info, pages, tools } from "./content";
+
+const intro = `# Маякну
+
+> Бесплатные разовые проверки сайтов и доменов и инструкции по диагностике сбоев.
+
+Маякну выполняет замеры из одной точки. В отчёте указаны время и точка проверки. Чекер скорости измеряет HTTP-ответ страницы. Загрузку ресурсов и отрисовку можно проверить в браузере.`;
+
+const toolPaths = tools.map(([path]) => path);
+const infoPaths = info.map(([path]) => path);
+
+function indexSection(site: URL, title: string, paths: readonly string[]) {
+  return [
+    `## ${title}`,
+    ...paths.map((path) => {
+      const { h1, description } = pages[path];
+      return `- [${h1}](${new URL(path, site)}): ${description}`;
+    }),
+  ].join("\n");
+}
+
+export function llmsIndex(site: URL) {
+  const guides = [
+    "/blog/site-ne-otkryvaetsya/",
+    "/blog/dns-probe-finished-nxdomain/",
+    "/blog/oshibka-500/",
+    "/blog/err-too-many-redirects/",
+    "/blog/kak-proverit-skorost-sayta/",
+    "/blog/kak-proverit-robots-txt/",
+    "/blog/kak-proverit-sitemap-xml/",
+    "/blog/kak-proverit-whois/",
+  ];
+  return [
+    intro,
+    indexSection(site, "Инструменты", toolPaths),
+    indexSection(site, "Инструкции", guides),
+    indexSection(site, "О сервисе", infoPaths),
+    `## Все материалы\n- [Блог](${new URL("/blog/", site)}): Все публичные инструкции.\n- [llms-full.txt](${new URL("/llms-full.txt", site)}): Тексты чекеров, статей и справочных страниц в одном файле.`,
+  ].join("\n\n") + "\n";
+}
+
+function fullPage(site: URL, path: string) {
+  const url = new URL(path, site);
+  const { tool, lead, markdown } = content(path);
+  const body = (tool ? `${lead}\n\n${markdown}` : markdown)
+    .replace(/<pre\b[^>]*><code\b[^>]*>([\s\S]*?)<\/code><\/pre>/g, "```text\n$1\n```")
+    .replace(/<dl\b[^>]*>([\s\S]*?)<\/dl>/g, (_, list: string) =>
+      Array.from(list.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g),
+        ([, title, detail]) => `- **${title}** — ${detail}`,
+      ).join("\n"),
+    );
+  const text = marked.lexer(body).map((token) => {
+    if (token.type === "code") return token.raw;
+    const raw = token.raw.replace(/\]\(((?:\/(?!\/)|#)[^\s)]*)\)/g,
+      (_, target: string) => `](${new URL(target, url)})`,
+    );
+    return token.type === "heading" ? raw.replace(/^#{1,5}(?= )/, "$&#") : raw;
+  }).join("").trim();
+  return `## [${pages[path].h1}](${url})\n\n${text}`;
+}
+
+export function llmsFull(site: URL) {
+  const paths = [...toolPaths, ...infoPaths, ...articles.map((article) => article.url)];
+  return [intro, ...paths.map((path) => fullPage(site, path))].join("\n\n---\n\n") + "\n";
+}

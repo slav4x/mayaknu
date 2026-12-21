@@ -35,6 +35,29 @@ try {
   const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
+  const [indexResponse, fullResponse] = await Promise.all([
+    page.request.get("/llms.txt"),
+    page.request.get("/llms-full.txt"),
+  ]);
+  for (const response of [indexResponse, fullResponse]) {
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()["content-type"], /^text\/plain\b/);
+  }
+  const indexText = await indexResponse.text();
+  const fullText = await fullResponse.text();
+  assert.match(indexText, /^# Маякну\n\n> /);
+  assert.ok(indexText.length < fullText.length);
+  const indexLinks = [...indexText.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
+  assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
+  for (const link of indexLinks) {
+    assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
+  }
+  const fullPages = [...fullText.matchAll(/^## \[[^\n]+?\]\(([^)]+)\)$/gm)].map((match) => match[1]);
+  const publicContent = urls.filter((url) => !/^\/blog\/(?:page\/\d+\/)?$/.test(new URL(url).pathname));
+  assert.deepEqual(fullPages.sort(), publicContent.sort());
+  assert.ok(fullText.includes(origin + "/blog/site-ne-otkryvaetsya/#support-template"));
+  assert.ok(fullText.includes("```text\nResolve-DnsName example.com -Type A"));
+  assert.doesNotMatch(fullText, /data-copy-label|<pre\b|<dl\b/);
   assert.ok(
     (await (await page.request.get("/robots.txt")).text()).includes(
       "Sitemap: " + origin + "/sitemap.xml",
@@ -73,6 +96,7 @@ try {
       current.url,
       await page.locator('[rel="canonical"]').getAttribute("href"),
     );
+    assert.equal(await page.locator('link[rel="describedby"]').getAttribute("href"), origin + "/llms.txt");
     assert.equal(byType("WebSite").name, "Маякну");
     const main = nodes.find((n) => n["@id"] === current.mainEntity?.["@id"]);
     const preview = await page
