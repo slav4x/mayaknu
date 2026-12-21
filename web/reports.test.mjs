@@ -75,6 +75,7 @@ try {
     if (name === "speed") {
       assert.deepEqual(await page.locator(".metric strong").allTextContents(), ["480 мс", "300 мс", "100 мс", "24 КиБ"]);
       assert.equal(await page.locator(".route .hop").count(), 2);
+      assert.equal(await page.locator("#result .reading").getAttribute("href"), "/blog/kak-proverit-skorost-sayta/");
     }
     if (name === "partial")
       assert.equal(

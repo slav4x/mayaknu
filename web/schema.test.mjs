@@ -8,7 +8,12 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 51);
+  assert.equal(urls.length, 54);
+  const speedArticles = [
+    "/blog/kak-proverit-skorost-sayta/",
+    "/blog/kak-umenshit-ttfb/",
+    "/blog/sayt-dolgo-zagruzhaetsya/",
+  ];
   const whoisArticles = [
     "/blog/kak-proverit-whois/",
     "/blog/srok-deystviya-domena/",
@@ -138,7 +143,7 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 8);
+        assert.equal(await topics.getByRole("heading").count(), 9);
         for (const href of [
           "/blog/https/",
           "/blog/net-zayavok/",
@@ -149,6 +154,7 @@ try {
           "/blog/poiskovik-ne-obhodit-stranitsu/",
           ...sitemapArticles,
           ...whoisArticles,
+          ...speedArticles,
         ]) {
           assert.equal(await topics.locator(`a[href="${href}"]`).count(), 1);
         }
@@ -194,6 +200,8 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
+      if (speedArticles.includes(pathname))
+        assert.equal(await page.locator('article a[href="/tools/speed/"]').count(), 1);
       if (whoisArticles.includes(pathname))
         assert.equal(await page.locator('article a[href="/tools/whois/"]').count(), 1);
       if (sitemapArticles.includes(pathname))
@@ -231,6 +239,9 @@ try {
         );
       }
     } else if (main) {
+      if (pathname === "/tools/speed/")
+        for (const article of speedArticles)
+          assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);
       if (pathname === "/tools/whois/")
         for (const article of whoisArticles)
           assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);

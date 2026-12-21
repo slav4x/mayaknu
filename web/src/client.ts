@@ -239,7 +239,10 @@ function setup() {
             ? ["/blog/srok-deystviya-domena/", "Как проверить срок действия и продление"]
             : ["/blog/kak-proverit-whois/", "Как прочитать отчёт WHOIS"]
         : null;
-      const reading = whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
+      const speedHelp = data.kind === "speed"
+        ? ["/blog/kak-proverit-skorost-sayta/", "Как прочитать отчёт скорости"]
+        : null;
+      const reading = speedHelp ?? whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,

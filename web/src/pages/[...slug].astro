@@ -19,6 +19,7 @@ const image='/og/'+previewId(path)+'.png'
 const hasSupportTemplate=path==='/blog/site-ne-otkryvaetsya/' || /^\/blog\/oshibka-50[234]\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
 const blogTopics=[
+  ['Скорость сайта', [['/blog/kak-proverit-skorost-sayta/','Проверка скорости'], ['/blog/kak-umenshit-ttfb/','Высокий TTFB'], ['/blog/sayt-dolgo-zagruzhaetsya/','Медленная загрузка в браузере']]],
   ['HTTP-ошибки', [['/blog/site-ne-otkryvaetsya/','Сайт не открывается'], ['/blog/oshibka-502/','Ошибка 502'], ['/blog/oshibka-503/','Ошибка 503'], ['/blog/oshibka-504/','Ошибка 504']]],
   ['DNS', [['/blog/dns-probe-finished-nxdomain/','Ошибка NXDOMAIN'], ['/tools/dns/','Проверить DNS']]],
   ['WHOIS', [['/blog/kak-proverit-whois/','Как проверить домен'], ['/blog/srok-deystviya-domena/','Срок действия домена'], ['/blog/kak-uznat-registratora-domena/','Узнать регистратора'], ['/blog/whois-domen-ne-nayden/','Домен не найден']]],
