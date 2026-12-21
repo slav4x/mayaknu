@@ -212,14 +212,14 @@ YANDEX_API_KEY=секретная_часть_ключа
 Из корня проекта сначала оцените объём, затем проверьте доступ одним вызовом и запустите сбор по России.
 
 ~~~sh
-python3 scripts/wordstat.py --dry-run
+python3 scripts/wordstat.py --dry-run --max-requests 150
 python3 scripts/wordstat.py --max-requests 1
-python3 scripts/wordstat.py
+python3 scripts/wordstat.py --max-requests 150
 ~~~
 
-Исходные фразы лежат в [docs/wordstat-seeds.tsv](docs/wordstat-seeds.tsv). Результат и исходные ответы сохраняются в `.local/wordstat/`. Повторный запуск использует сохранённые ответы и продолжает сбор. Для нового среза перенесите весь каталог результатов в архив. Скрипт прекращает запросы при ошибке API. `--max-requests` ограничивает число новых вызовов.
+Исходные фразы лежат в [docs/wordstat-seeds.tsv](docs/wordstat-seeds.tsv). Последняя карта запросов и URL описана в [отчёте Wordstat](docs/wordstat-2026-12-21.md). Результат и исходные ответы сохраняются в `.local/wordstat/`. Повторный запуск использует сохранённые ответы и продолжает сбор. Для нового среза перенесите весь каталог результатов в архив. Скрипт прекращает запросы при ошибке API. `--max-requests` ограничивает число новых вызовов.
 
-Для замера отобранных фраз подготовьте TSV с колонками `topic` и `phrase` и передайте его через `python3 scripts/wordstat.py .local/wordstat-selected.tsv --exact --max-requests 300`. Кавычки исключают запросы с дополнительными словами, сохраняя варианты порядка и словоформ. Частотности из разных исходных фраз могут пересекаться. [Операторы Вордстата](https://aistudio.yandex.ru/ru/docs/search-api/concepts/search-operators)
+Для замера отобранных фраз подготовьте TSV с колонками `topic` и `phrase` и передайте его через `python3 scripts/wordstat.py .local/wordstat-selected.tsv --exact --max-requests 350`. Кавычки исключают запросы с дополнительными словами, сохраняя варианты порядка и словоформ. Частотности из разных исходных фраз могут пересекаться. [Операторы Вордстата](https://yandex.ru/support2/wordstat/ru/content/operators)
 
 ### Автоматическая выкладка
 
