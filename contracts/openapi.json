@@ -769,6 +769,121 @@
                         "maps",
                         "truncated"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "whois"
+                        },
+                        "stage": {
+                          "const": "registration"
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "source_unsupported",
+                            "source_unavailable",
+                            "source_timeout",
+                            "source_rate_limited"
+                          ]
+                        },
+                        "domain": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 253
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "protocol": {
+                          "type": "string",
+                          "enum": [
+                            "rdap",
+                            "whois"
+                          ]
+                        },
+                        "registration": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "registered",
+                                "not_found",
+                                "reserved",
+                                "unknown"
+                              ]
+                            },
+                            "registrar": {
+                              "type": "string"
+                            },
+                            "registeredAt": {
+                              "type": "string"
+                            },
+                            "expiresAt": {
+                              "type": "string"
+                            },
+                            "nameservers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "states": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "registrar",
+                            "registeredAt",
+                            "expiresAt",
+                            "nameservers",
+                            "states"
+                          ]
+                        },
+                        "displayDomain": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "stage",
+                        "stop",
+                        "domain",
+                        "source",
+                        "protocol",
+                        "registration",
+                        "displayDomain"
+                      ]
                     }
                   ]
                 },
@@ -1153,6 +1268,33 @@
                       ],
                       "truncated": false
                     }
+                  },
+                  "whois": {
+                    "value": {
+                      "requestId": "demo-whois",
+                      "startedAt": "2026-12-18T07:00:00Z",
+                      "location": "Тестовая точка",
+                      "durationMs": 132,
+                      "kind": "whois",
+                      "stage": "registration",
+                      "stop": "complete",
+                      "domain": "example.org",
+                      "source": "rdap.publicinterestregistry.org",
+                      "protocol": "rdap",
+                      "registration": {
+                        "status": "registered",
+                        "registrar": "Example Registrar",
+                        "registeredAt": "2021-08-03T10:00:00Z",
+                        "expiresAt": "2028-08-03T10:00:00Z",
+                        "nameservers": [
+                          "ns1.example.org"
+                        ],
+                        "states": [
+                          "client transfer prohibited"
+                        ]
+                      },
+                      "displayDomain": "example.org"
+                    }
                   }
                 }
               }
@@ -1473,7 +1615,8 @@
                       "ssl",
                       "dns",
                       "robots-txt",
-                      "sitemap"
+                      "sitemap",
+                      "whois"
                     ]
                   },
                   "target": {
@@ -1534,6 +1677,12 @@
                   "value": {
                     "kind": "sitemap",
                     "target": "https://example.org/sitemap.xml"
+                  }
+                },
+                "whois": {
+                  "value": {
+                    "kind": "whois",
+                    "target": "example.org"
                   }
                 }
               }

@@ -19,13 +19,26 @@ type probeFile struct {
 	body             string
 }
 
+type probeFileOptions struct {
+	limit        int
+	allowGzip    bool
+	readNotFound bool
+}
+
 func requestProbeFile(ctx context.Context, u *url.URL, ips []netip.Addr) (*http.Response, error) {
+	return requestProbeDocument(ctx, u, ips, "")
+}
+
+func requestProbeDocument(ctx context.Context, u *url.URL, ips []netip.Addr, accept string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "MayaknuBot/1.0 (+"+settings.origin+"/contacts/)")
 	req.Header.Set("Accept-Encoding", "identity")
+	if accept != "" {
+		req.Header.Set("Accept", accept)
+	}
 	return probeTransport(ctx, u, ips).RoundTrip(req)
 }
 
@@ -34,8 +47,7 @@ func fetchProbeFile(
 	u *url.URL,
 	lookup func(context.Context, string) ([]netip.Addr, string),
 	get func(context.Context, *url.URL, []netip.Addr) (*http.Response, error),
-	limit int,
-	allowGzip bool,
+	options probeFileOptions,
 ) probeFile {
 	file := probeFile{url: safe(u)}
 	seen := map[string]bool{}
@@ -91,10 +103,11 @@ func fetchProbeFile(
 			}
 		default:
 			defer response.Body.Close()
-			if file.status < 200 || file.status >= 300 || file.status == http.StatusPartialContent {
+			success := file.status >= 200 && file.status < 300 && file.status != http.StatusPartialContent
+			if !success && !(options.readNotFound && file.status == http.StatusNotFound) {
 				return file
 			}
-			file.body, file.stop = readProbeFile(response, limit, allowGzip)
+			file.body, file.stop = readProbeFile(response, options.limit, options.allowGzip)
 			return file
 		}
 	}

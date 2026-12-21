@@ -168,7 +168,7 @@ func examineSitemap(
 		result.Issue = issue
 		return result
 	}
-	file := fetchProbeFile(ctx, target, lookup, get, sitemapSizeLimit, true)
+	file := fetchProbeFile(ctx, target, lookup, get, probeFileOptions{limit: sitemapSizeLimit, allowGzip: true})
 	result.FinalURL, result.Issue = file.url, file.stop
 	if file.status != 0 {
 		result.HTTPStatus = &file.status

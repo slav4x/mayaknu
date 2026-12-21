@@ -16,6 +16,9 @@ for cidr in $(cat /blocked.txt) ${DENY_CIDRS:-}; do
     *) iptables -A OUTPUT -d "$cidr" -j REJECT ;;
   esac
 done
+if [ -n "${TCI_WHOIS_IPV4:-}" ]; then
+  iptables -A OUTPUT -p tcp -d "$TCI_WHOIS_IPV4/32" --dport 43 -j ACCEPT
+fi
 iptables -A OUTPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
 touch /tmp/ready
 exec setpriv --bounding-set=-all --no-new-privs sleep infinity

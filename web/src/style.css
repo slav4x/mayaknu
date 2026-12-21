@@ -312,7 +312,7 @@ body:has(#result:not([hidden])) .sky {
   max-width: 952px;
   scroll-margin: 20px;
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   header {
     height: 74px;
   }
@@ -341,11 +341,15 @@ body:has(#result:not([hidden])) .sky {
   #menu[aria-expanded="true"] + nav {
     display: grid;
   }
+  .home {
+    min-height: calc(100svh - 74px);
+  }
+}
+@media (max-width: 760px) {
   .hero {
     padding: 50px 20px;
   }
   .home {
-    min-height: calc(100svh - 74px);
     padding-bottom: 105px;
   }
   .hero h1 {

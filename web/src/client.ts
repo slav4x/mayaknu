@@ -108,7 +108,7 @@ function setup() {
       return;
     }
     const target =
-      form.dataset.kind === "ssl" || form.dataset.kind === "dns"
+      form.dataset.kind === "ssl" || form.dataset.kind === "dns" || form.dataset.kind === "whois"
         ? url.hostname
         : raw;
     const body: CheckData["body"] = {
@@ -280,7 +280,7 @@ function setup() {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
             return;
           transfer =
-            kind === "ssl" || kind === "dns"
+            kind === "ssl" || kind === "dns" || kind === "whois"
               ? data.stage === "tls" && "stoppedAt" in data && data.stoppedAt
                 ? new URL(data.stoppedAt).hostname
                 : url.hostname

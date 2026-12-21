@@ -6,4 +6,5 @@ export const tools = [
   ["/tools/dns/", "DNS", "dns", "dns"],
   ["/tools/robots-txt/", "robots.txt", "robots-txt", "robots-txt"],
   ["/tools/sitemap/", "Sitemap", "sitemap", "sitemap"],
+  ["/tools/whois/", "WHOIS", "whois", "whois"],
 ] as const;

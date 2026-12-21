@@ -8,6 +8,7 @@ const expected = {
   dns: "Домен разрешается",
   robots: "Обход страницы по robots.txt",
   sitemap: "Результат проверки Sitemap",
+  whois: "Домен зарегистрирован",
   direct: "Страница доступна",
   missing: "Страница не найдена",
   cycle: "Цикл",
@@ -44,7 +45,7 @@ try {
       value.kind === "availability" ? "/" : "/tools/" + value.kind + "/",
     );
     const input = page.getByLabel(
-      name === "sitemap" ? "Домен или URL карты" : "Адрес страницы",
+      name === "sitemap" ? "Домен или URL карты" : name === "whois" ? "Домен или URL" : "Адрес страницы",
       { exact: true },
     );
     assert.equal(await input.getAttribute("placeholder"),
@@ -85,11 +86,25 @@ try {
           .screenshot({ path: "../.local/" + name + width + ".png" });
     }
   }
+  report = examples.sitemap.value;
+  await page.goto("/tools/sitemap/");
+  await page.fill("#target", "example.org");
+  await page.click("form button");
   await page.locator(".sitemap-file").last().getByRole("link", { name: "Проверить редиректы" }).click();
   await page.waitForURL("**/tools/redirects/");
   await page.waitForFunction(
     () => document.querySelector("#target")?.value === "https://example.org/news.xml",
   );
+  await page.goto("/tools/whois/");
+  await page.fill("#target", "example.org");
+  for (const [status, stop, heading] of [
+    ["not_found", "complete", "Домен не найден в реестре"],
+    ["unknown", "source_unavailable", "Не удалось проверить домен"],
+  ]) {
+    report = { ...examples.whois.value, stop, registration: { ...examples.whois.value.registration, status } };
+    await page.click("form button");
+    await page.getByRole("heading", { name: heading }).waitFor();
+  }
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   report = structuredClone(examples.dns.value);

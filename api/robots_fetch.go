@@ -16,7 +16,7 @@ func fetchRobots(
 	get func(context.Context, *url.URL, []netip.Addr) (*http.Response, error),
 ) probeFile {
 	u := &url.URL{Scheme: page.Scheme, Host: page.Host, Path: "/robots.txt"}
-	file := fetchProbeFile(ctx, u, lookup, get, robotsSizeLimit, false)
+	file := fetchProbeFile(ctx, u, lookup, get, probeFileOptions{limit: robotsSizeLimit})
 	if file.stop == "file_too_large" {
 		file.stop = "robots_too_large"
 	}

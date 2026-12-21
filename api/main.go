@@ -110,12 +110,12 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap":
+	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap", "whois":
 	default:
 		fail(400, "invalid_input")
 		return
 	}
-	u, issue := parse(input.Target)
+	u, issue := parseTarget(input.Target, input.Kind == "whois")
 	if issue != "" {
 		if issue == "forbidden" {
 			fail(403, issue)
@@ -123,6 +123,13 @@ func check(w http.ResponseWriter, q *http.Request) {
 			fail(400, issue)
 		}
 		return
+	}
+	if input.Kind == "whois" {
+		u.Host = registeredName(u.Host)
+		if u.Host == "" {
+			fail(400, "invalid_input")
+			return
+		}
 	}
 	if !limits.enter(ip, 10, 10) {
 		fail(429, "rate_limited")
@@ -169,7 +176,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC()}
 	if journal != nil {
 		target := u.Host
-		if input.Kind != "dns" && input.Kind != "ssl" {
+		if input.Kind != "dns" && input.Kind != "ssl" && input.Kind != "whois" {
 			target = safe(u)
 		}
 		if err := journal.start(id, target, input.Kind, start); err != nil {
@@ -211,6 +218,8 @@ func check(w http.ResponseWriter, q *http.Request) {
 		robotsReport(ctx, u, r, lookup)
 	} else if input.Kind == "sitemap" {
 		sitemapReport(ctx, u, r, lookup, requestProbeFile)
+	} else if input.Kind == "whois" {
+		whoisReport(ctx, u.Host, r)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}

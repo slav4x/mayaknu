@@ -40,6 +40,10 @@ func public(ip netip.Addr) bool {
 	return true
 }
 func parse(raw string) (*url.URL, string) {
+	return parseTarget(raw, false)
+}
+
+func parseTarget(raw string, registryLookup bool) (*url.URL, string) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" || len(raw) > 2048 || strings.ContainsAny(raw, "\\\r\n\t ") {
 		return nil, "invalid_input"
@@ -67,9 +71,16 @@ func parse(raw string) (*url.URL, string) {
 	if strings.Trim(labels[len(labels)-1], "0123456789") == "" || !strings.Contains(host, ".") || net.ParseIP(host) != nil || strings.Trim(host, ".0123456789") == "" {
 		return nil, "forbidden"
 	}
-	for _, s := range []string{"localhost", "internal", "local", "home.arpa", "invalid", "test", "onion", "lan", "arpa", "localdomain", "home", "corp", "mayaknu.ru", settings.ownHost} {
+	for _, s := range []string{"localhost", "internal", "local", "home.arpa", "invalid", "test", "onion", "lan", "arpa", "localdomain", "home", "corp"} {
 		if host == s || strings.HasSuffix(host, "."+s) {
 			return nil, "forbidden"
+		}
+	}
+	if !registryLookup {
+		for _, own := range []string{"mayaknu.ru", settings.ownHost} {
+			if host == own || strings.HasSuffix(host, "."+own) {
+				return nil, "forbidden"
+			}
 		}
 	}
 	u.Host = host
