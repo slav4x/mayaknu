@@ -371,13 +371,9 @@ th {
   font-size: 15px;
 }
 footer {
-  padding-block: 42px;
+  padding-block: 26px;
   border-top: 1px solid #eee;
-  flex-wrap: wrap;
   font-size: 14px;
-}
-footer small {
-  width: 100%;
 }
 body:has(#result:not([hidden])) .hero {
   min-height: auto;
@@ -487,9 +483,6 @@ body:has(#result:not([hidden])) .sky {
   th {
     padding: 5px;
   }
-  footer {
-    gap: 15px;
-  }
 }
 .reading {
   font-size: 14px;
@@ -500,16 +493,11 @@ body:has(#result:not([hidden])) .sky {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-.more,
+footer nav,
 .byline {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
-}
-.more {
-  width: 100%;
-  border-top: 1px solid #eee;
-  padding-top: 20px;
 }
 .byline {
   font-size: 15px;

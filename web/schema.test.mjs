@@ -43,6 +43,16 @@ try {
   for (const url of urls) {
     const { pathname } = new URL(url);
     assert.equal((await page.goto(pathname)).status(), 200);
+    if (pathname === "/") {
+      const footer = page.locator("footer");
+      const links = footer.getByRole("navigation", { name: "Информация о проекте" }).getByRole("link");
+      assert.deepEqual(await links.evaluateAll((items) => items.map((item) => item.pathname)), [
+        "/about/", "/how-it-works/", "/contacts/", "/privacy/",
+      ]);
+      const labels = ["О проекте", "Как работает", "Контакты", "Конфиденциальность"];
+      assert.deepEqual(await links.allTextContents(), labels);
+      assert.equal((await footer.textContent()).replace(/\s+/g, ""), labels.join("").replace(/\s+/g, ""));
+    }
     const raw = await page
       .locator('script[type="application/ld+json"]')
       .textContent();

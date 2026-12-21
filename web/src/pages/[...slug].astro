@@ -18,7 +18,6 @@ const article=articleInfo(path)
 const image='/og/'+previewId(path)+'.png'
 const hasSupportTemplate=path==='/blog/site-ne-otkryvaetsya/' || /^\/blog\/oshibka-50[234]\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
-const footerLinks=[...tools,['/blog/','Блог']]
 const blogTopics=[
   ['HTTP-ошибки', [['/blog/site-ne-otkryvaetsya/','Сайт не открывается'], ['/blog/oshibka-502/','Ошибка 502'], ['/blog/oshibka-503/','Ошибка 503'], ['/blog/oshibka-504/','Ошибка 504']]],
   ['DNS', [['/blog/dns-probe-finished-nxdomain/','Ошибка NXDOMAIN'], ['/tools/dns/','Проверить DNS']]],
@@ -119,7 +118,11 @@ ID запроса (если есть):`}</code></pre>
 </nav>}
 </article>
 </main>
-<footer><strong>Маякну</strong>{footerLinks.map(([url,name])=><a href={url}>{name}</a>)}<div class="more">{info.map(([url,name])=><a href={url}>{name}</a>)}</div><small>Проверки выполняются по запросу из одной точки. История отчётов не сохраняется.</small></footer>
+<footer>
+  <nav aria-label="Информация о проекте">
+    {info.map(([url,name])=><a href={url}>{name}</a>)}
+  </nav>
+</footer>
 <aside id="analytics" hidden aria-label="Уведомление об аналитике">
 <p>Используем куки и Метрику с Вебвизором. <a href="/privacy/">Подробнее</a></p>
 <button type="button">Хорошо</button>
