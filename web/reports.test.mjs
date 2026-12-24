@@ -366,6 +366,75 @@ try {
     assert.equal(copied, await support.locator("pre code").textContent());
     assert.match(copied, /Этап остановки:/);
   }
+  await page.unroute("**/api/v1/check");
+  const auditReports = {
+    availability: examples.direct.value,
+    "http-status": examples.missing.value,
+    redirects: examples.cycle.value,
+    ssl: examples.expired.value,
+    dns: examples.dns.value,
+    "robots-txt": examples.robots.value,
+    sitemap: examples.sitemap.value,
+    whois: examples.whois.value,
+    speed: examples.speed.value,
+  };
+  const requests = [];
+  let active = 0;
+  let peak = 0;
+  await page.route("**/api/v1/check", async (route) => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    active--;
+    if (body.kind === "whois") {
+      await route.fulfill({ status: 429, headers: { "Retry-After": "60" }, json: { code: "rate_limited" } });
+    } else {
+      await route.fulfill({ json: auditReports[body.kind] });
+    }
+  });
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Меню" }).click();
+  await page.locator("header").getByRole("link", { name: "Аудит сайта" }).click();
+  await page.waitForURL("**/audit/");
+  assert.equal(await page.locator("header a[aria-current=page]").textContent(), "Аудит сайта");
+  const runAudit = page.getByRole("button", { name: "Запустить аудит" });
+  const address = "https://example.org/catalog/?view=grid";
+  await page.fill("#target", address + "#items");
+  await runAudit.click();
+  const audit = page.locator("#result");
+  await audit.getByRole("status").filter({ hasText: "Полностью завершено" }).waitFor();
+  assert.equal(requests.length, 9);
+  assert.equal(peak, 2);
+  assert.deepEqual(Object.fromEntries(requests.map(({ kind, target }) => [kind, target])), {
+    availability: address,
+    "http-status": address,
+    redirects: address,
+    ssl: "example.org",
+    dns: "example.org",
+    "robots-txt": address,
+    sitemap: "https://example.org",
+    whois: "example.org",
+    speed: address,
+  });
+  assert.equal(await audit.locator(".audit-check").count(), 9);
+  assert.equal(await audit.locator(".audit-details").count(), 8);
+  assert.match(await audit.innerText(), /Лимит проверок Маякну/);
+  assert.doesNotMatch(await audit.innerText(), /view=grid|#items/);
+  const speed = audit.locator(".audit-details").filter({ hasText: "HTTP-ответ за" });
+  await speed.locator("summary").click();
+  assert.ok(await speed.getByText("Первый байт (TTFB)").isVisible());
+  for (const width of [320, 641, 1280]) {
+    await page.setViewportSize({ width, height: 680 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await speed.getByRole("link", { name: "Открыть чекер «Скорость»" }).click();
+  await page.waitForURL("**/tools/speed/");
+  await page.waitForFunction(
+    (target) => document.querySelector("#target")?.value === target,
+    address,
+  );
   const plain = await browser.newPage({
     baseURL: "http://127.0.0.1:4321",
     javaScriptEnabled: false,

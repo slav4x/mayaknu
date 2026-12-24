@@ -1,6 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import type { APIRoute } from "astro";
 import { pages, tools, previewId } from "../../content";
+import { auditPath } from "../../tools";
 import land from "../../land.txt?raw";
 
 const font = {
@@ -50,7 +51,7 @@ export function getStaticPaths() {
 }
 export const GET: APIRoute = ({ props, site }) => {
   const path = String(props.path);
-  const label = tools.some((t) => t[0] === path)
+  const label = path === auditPath || tools.some((t) => t[0] === path)
     ? "Онлайн-проверка"
     : path.startsWith("/blog/")
       ? "Блог"

@@ -8,7 +8,7 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 56);
+  assert.equal(urls.length, 57);
   const speedArticles = [
     "/blog/kak-proverit-skorost-sayta/",
     "/blog/kak-umenshit-ttfb/",
@@ -49,6 +49,7 @@ try {
   assert.ok(indexText.length < fullText.length);
   const indexLinks = [...indexText.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
   assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
+  assert.ok(indexLinks.includes(origin + "/audit/"));
   for (const link of indexLinks) {
     assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
   }
@@ -268,6 +269,11 @@ try {
           main.datePublished,
         );
       }
+    } else if (pathname === "/audit/") {
+      assert.equal(main["@type"], "WebApplication");
+      assert.equal(main.offers.price, 0);
+      assert.equal(await page.locator("form[data-kind=audit]").count(), 1);
+      assert.equal(await page.locator("header a[aria-current=page]").getAttribute("href"), pathname);
     } else if (main) {
       if (pathname === "/tools/http-status/")
         assert.equal(await page.locator('article a[href="/blog/oshibka-500/"]').count(), 1);

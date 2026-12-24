@@ -1,5 +1,6 @@
 import { marked } from "marked";
-import { articleInfo, previewId, blogPage, pages, tools } from "./content";
+import { articleInfo, previewId, blogPage, pages } from "./content";
+import { auditPath, tools } from "./tools";
 
 function faqFromMarkdown(markdown: string) {
   const section = markdown
@@ -30,7 +31,7 @@ export function structuredData(canonical: URL, markdown: string) {
   const url = canonical.href;
   const absolute = (ref: string) => new URL(ref, canonical).href;
   const ref = (id: string) => ({ "@id": absolute(id) });
-  const tool = tools.find((t) => t[0] === path);
+  const tool = path === auditPath || tools.some((t) => t[0] === path);
   const index = blogPage(path);
   const article = articleInfo(path);
   const image = absolute("/og/" + previewId(path) + ".png");

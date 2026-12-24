@@ -38,7 +38,7 @@ try {
   const tools = nav.locator("#tools-menu");
   const summary = tools.locator("summary");
   assert.deepEqual(await nav.locator(":scope > a").allTextContents(), [
-    "Доступность сайта", "Блог", "Как работает",
+    "Доступность сайта", "Аудит сайта", "Блог", "Как работает",
   ]);
   assert.deepEqual(await tools.locator("a").allTextContents(), [
     "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
@@ -154,7 +154,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 56);
+  assert.equal(urls.length, 57);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],

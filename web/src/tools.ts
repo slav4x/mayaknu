@@ -1,3 +1,5 @@
+export const auditPath = "/audit/";
+
 export const tools = [
   ["/", "Доступность", "availability", "home", "Доступность сайта"],
   ["/tools/http-status/", "Код ответа", "http-status", "http-status", "Проверка кода ответа"],

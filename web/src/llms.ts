@@ -1,5 +1,6 @@
 import { marked } from "marked";
 import { articles, content, info, pages, tools } from "./content";
+import { auditPath } from "./tools";
 
 const intro = `# Маякну
 
@@ -7,7 +8,7 @@ const intro = `# Маякну
 
 Маякну выполняет замеры из одной точки. В отчёте указаны время и точка проверки. Чекер скорости измеряет HTTP-ответ страницы. Загрузку ресурсов и отрисовку можно проверить в браузере.`;
 
-const toolPaths = tools.map(([path]) => path);
+const toolPaths = [auditPath, ...tools.map(([path]) => path)];
 const infoPaths = info.map(([path]) => path);
 
 function indexSection(site: URL, title: string, paths: readonly string[]) {
@@ -42,8 +43,8 @@ export function llmsIndex(site: URL) {
 
 function fullPage(site: URL, path: string) {
   const url = new URL(path, site);
-  const { tool, lead, markdown } = content(path);
-  const body = (tool ? `${lead}\n\n${markdown}` : markdown)
+  const { formKind, lead, markdown } = content(path);
+  const body = (formKind ? `${lead}\n\n${markdown}` : markdown)
     .replace(/<pre\b[^>]*><code\b[^>]*>([\s\S]*?)<\/code><\/pre>/g, "```text\n$1\n```")
     .replace(/<dl\b[^>]*>([\s\S]*?)<\/dl>/g, (_, list: string) =>
       Array.from(list.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g),

@@ -5,13 +5,14 @@ import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from 
 import '../style.css'
 import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
+import {auditPath} from '../tools'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
 const home=path==='/', index=blogPage(path)
 const prev=index && blogPages[index.number-2]
 const next=index && blogPages[index.number]
 const {title,description,h1}=pages[path]
-const {tool,lead,label,example,button,html,markdown}=content(path)
+const {tool,formKind,lead,label,example,button,html,markdown}=content(path)
 const canonical=new URL(path,Astro.site)
 const {crumbs,json}=structuredData(canonical,markdown)
 const article=articleInfo(path)
@@ -63,15 +64,16 @@ const blogTopics=[
       {tools.slice(1).map(([url, , , , menuLabel])=><li><a href={url} aria-current={path===url?'page':undefined}>{menuLabel}</a></li>)}
     </ul>
   </details>
+  <a href={auditPath} aria-current={path===auditPath?'page':undefined}>Аудит сайта</a>
   <a href="/blog/" data-current={path.startsWith('/blog/')?'true':undefined} aria-current={path==='/blog/'?'page':undefined}>Блог</a>
   <a href="/how-it-works/" aria-current={path==='/how-it-works/'?'page':undefined}>Как работает</a>
 </nav>
 </header>
 <main>
-{tool&&<section class:list={['hero',{home}]}>
+{formKind&&<section class:list={['hero',{home}]}>
 {home&&<div class="sky" aria-hidden="true"><canvas></canvas><canvas></canvas></div>}
 <div class="intro"><h1>{h1}</h1><p>{lead}</p>
-<form class="ym-hide-content" data-kind={tool[2]} autocomplete="off">
+<form class="ym-hide-content" data-kind={formKind} autocomplete="off">
 <div class="bar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
 <input class="ym-disable-keys" id="target" placeholder={example} inputmode="url" aria-label={label} aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span aria-hidden="true">→</span></button></div>
@@ -80,10 +82,10 @@ const blogTopics=[
 </form>
 </div>
 </section>}
-{tool&&<section class="ym-hide-content" id="result" aria-live="polite" tabindex="-1" hidden></section>}
+{formKind&&<section class="ym-hide-content" id="result" aria-live={path===auditPath?undefined:'polite'} tabindex="-1" hidden></section>}
 <article>
 {crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
-{!tool&&<h1>{h1}</h1>}
+{!formKind&&<h1>{h1}</h1>}
 {article&&<>
 <div class="byline">
 <a href="/about/">{article.author}</a>

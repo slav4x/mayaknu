@@ -20,7 +20,7 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 56);
+  assert.equal(paths.length, 57);
   const marker = "test-check-576";
   for (const path of paths) {
     await page.goto(path);
@@ -31,7 +31,7 @@ try {
       );
       assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     }
-    if (await page.locator("form").count()) {
+    if (await page.locator("form:not([data-kind=audit])").count()) {
       const hostOnly = ["/tools/ssl/", "/tools/dns/", "/tools/whois/"].includes(path);
       const target = "https://example.com/?test=" + marker;
       await page.fill("#target", target + "#private-fragment");

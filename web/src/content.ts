@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { tools } from "./tools";
+import { auditPath, tools } from "./tools";
 import { marked } from "marked";
 import seo from "../../docs/copy/seo.json";
 export const pages: Record<
@@ -42,11 +42,12 @@ export const blogPage = (path: string) =>
 
 export function content(path: string) {
   const tool = tools.find((t) => t[0] === path);
+  const formKind = tool?.[2] ?? (path === auditPath ? "audit" : undefined);
   const raw = blogPage(path) ? "" : read(tool?.[3] ?? path.slice(1, -1));
   const parts = raw.split(/^# /m)[1]?.split("\n\n") ?? [];
   const [heading, lead, field, ...rest] = parts;
   if (raw && heading !== pages[path].h1) throw Error(path);
-  const text = tool ? rest.join("\n\n") : parts.slice(1).join("\n\n");
+  const text = formKind ? rest.join("\n\n") : parts.slice(1).join("\n\n");
   for (const match of text.matchAll(/\]\((\/[^)]+)\)/g))
     if (!pages[match[1]]) throw Error(match[1]);
   const [label, example, button] =
@@ -58,6 +59,7 @@ export function content(path: string) {
       .split(" · ") ?? [];
   return {
     tool,
+    formKind,
     lead,
     label,
     example,

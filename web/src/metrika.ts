@@ -1,4 +1,4 @@
-import { tools } from "./tools";
+import { auditPath, tools } from "./tools";
 const noticeKey = "mayaknu.cookieNotice.v1";
 const id = 115193251;
 type Counter = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -82,9 +82,10 @@ export function goal(
   kind: string | undefined,
   outcome?: "complete" | "partial" | "error",
 ) {
-  if (optedOut || !kind || !tools.some((t) => t[2] === kind)) return;
-  const page_id =
-    tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
+  if (optedOut || !kind || (kind !== "audit" && !tools.some((t) => t[2] === kind))) return;
+  const page_id = location.pathname === auditPath
+    ? "audit"
+    : tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
   try {
     const params = { page_id, kind, ...(outcome ? { outcome } : {}) };
     window.ym?.(id, "reachGoal", name, params);
@@ -113,7 +114,7 @@ document.addEventListener("click", (event) => {
   const destination = tools.find((t) => t[0] === link.pathname);
   if (!destination) return;
   const source = tools.find((t) => t[0] === location.pathname);
-  if (source && source !== destination) {
+  if ((source && source !== destination) || location.pathname === auditPath) {
     goal("tool_switch", destination[2]);
   } else if (
     location.pathname.startsWith("/blog/") &&

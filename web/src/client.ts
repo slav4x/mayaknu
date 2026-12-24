@@ -1,11 +1,7 @@
 import { dnsSummary } from "./dns-report";
-import type {
-  CheckData,
-  CheckError,
-  CheckResponse,
-} from "./generated/api/types.gen";
 import { checkStarted, goal } from "./metrika";
-
+import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
+import { renderAudit } from "./audit";
 import { tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
@@ -112,7 +108,7 @@ function setup() {
   const input = form.querySelector("input")!,
     button = form.querySelector("button")!,
     out = document.querySelector<HTMLElement>("#result")!;
-  input.value = transfer;
+  if (transfer && !input.value) input.value = transfer;
   transfer = "";
   button.disabled = false;
   const add = (tag: string, text: string, cls = "") => {
@@ -131,69 +127,38 @@ function setup() {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (button.disabled) return;
-    const raw = input.value.trim().split("#", 1)[0];
-    let url: URL;
-    try {
-      url = new URL(raw.includes("://") ? raw : "https://" + raw);
-      if (
-        !url.hostname.includes(".") ||
-        url.username ||
-        url.password ||
-        url.port ||
-        /[\\\s]/.test(raw) ||
-        !["http:", "https:"].includes(url.protocol)
-      )
-        throw Error();
-    } catch {
+    const address = parseAddress(input.value);
+    if (!address) {
       input.setCustomValidity(errors.invalid_input);
       input.reportValidity();
       return;
     }
-    const target =
-      form.dataset.kind === "ssl" || form.dataset.kind === "dns" || form.dataset.kind === "whois"
-        ? url.hostname
-        : raw;
-    const body: CheckData["body"] = {
-      kind: form.dataset.kind as CheckData["body"]["kind"],
-      target,
-    };
-    checkStarted(form.dataset.kind, url);
+    const { raw, url } = address;
+    const kind = form.dataset.kind as Parameters<typeof runCheck>[0] | "audit";
+    checkStarted(kind, url);
     button.disabled = true;
     out.hidden = false;
     out.removeAttribute("data-tone");
     out.textContent = "Проверяем…";
     const controller = (request = new AbortController());
-    const signal = AbortSignal.any([
-      controller.signal,
-      AbortSignal.timeout(17000),
-    ]);
     try {
-      const path: CheckData["url"] = "/api/v1/check";
-      const res = await fetch(path, {
-        method: "POST",
-        credentials: "omit",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-      });
-      const payload: unknown = await res.json();
-      if (controller.signal.aborted) return;
-      out.replaceChildren();
-      if (!res.ok) {
-        const error = payload as CheckError;
-        goal("check_error", form.dataset.kind, "error");
-        out.dataset.tone = "bad";
-        out.textContent =
-          res.status === 429 &&
-          /^\d+$/.test(res.headers.get("Retry-After") ?? "")
-            ? "Лимит проверок Маякну. Повторите через " +
-              res.headers.get("Retry-After") +
-              " с."
-            : (errors[error.code] ??
-              "Сервис временно недоступен. Повторите позже.");
+      if (kind === "audit") {
+        await renderAudit(out, raw, url, controller.signal, (target) => {
+          transfer = target;
+        });
         return;
       }
-      const data = payload as CheckResponse;
+      const target = checkTarget(kind, raw, url);
+      const result = await runCheck(kind, target, controller.signal);
+      if (controller.signal.aborted) return;
+      out.replaceChildren();
+      if (!result.data) {
+        goal("check_error", form.dataset.kind, "error");
+        out.dataset.tone = "bad";
+        out.textContent = result.error;
+        return;
+      }
+      const data = result.data;
       const steps = "steps" in data ? data.steps : undefined;
       const last = steps?.at(-1);
       const finalStatus = data.stop === "complete" ? last?.status : undefined;
@@ -368,12 +333,11 @@ function setup() {
       if (!controller.signal.aborted)
         goal("check_error", form.dataset.kind, "error");
       if (!controller.signal.aborted)
-        out.textContent =
-          "Проверка прервана. Проверьте соединение и повторите попытку.";
+        out.textContent = interrupted;
     } finally {
       if (!controller.signal.aborted) {
         button.disabled = false;
-        out.focus();
+        if (kind !== "audit") out.focus();
       }
     }
   };
