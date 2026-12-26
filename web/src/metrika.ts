@@ -124,20 +124,24 @@ export function checkFinished(kind: string, outcome: Outcome) {
   goal(outcome === "error" ? "check_error" : "check_result", kind, outcome);
 }
 
+function toolKind(path: string) {
+  return path === auditPath ? "audit" : tools.find((t) => t[0] === path)?.[2];
+}
+
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>("a[href]");
   if (!link || link.origin !== location.origin) return;
-  const destination = tools.find((t) => t[0] === link.pathname);
+  const destination = toolKind(link.pathname);
   if (!destination) return;
-  const source = tools.find((t) => t[0] === location.pathname);
-  if ((source && source !== destination) || location.pathname === auditPath) {
-    goal("tool_switch", destination[2]);
+  const source = toolKind(location.pathname);
+  if (source && source !== destination) {
+    goal("tool_switch", destination);
   } else if (
     location.pathname.startsWith("/blog/") &&
     location.pathname !== "/blog/" &&
     link.closest("article")
   ) {
-    goal("article_tool_click", destination[2]);
+    goal("article_tool_click", destination);
   }
 });

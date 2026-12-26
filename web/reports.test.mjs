@@ -395,13 +395,14 @@ try {
   });
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto("/");
+  const address = "https://example.org/catalog/?view=grid";
+  await page.fill("#target", address + "#items");
   await page.getByRole("button", { name: "Меню" }).click();
   await page.locator("header").getByRole("link", { name: "Аудит сайта" }).click();
   await page.waitForURL("**/audit/");
   assert.equal(await page.locator("header a[aria-current=page]").textContent(), "Аудит сайта");
   const runAudit = page.getByRole("button", { name: "Запустить аудит" });
-  const address = "https://example.org/catalog/?view=grid";
-  await page.fill("#target", address + "#items");
+  await page.waitForFunction((value) => document.querySelector("#target").value === value, address);
   await runAudit.click();
   const audit = page.locator("#result");
   await audit.getByRole("status").filter({ hasText: "Полностью завершено" }).waitFor();

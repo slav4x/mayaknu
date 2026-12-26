@@ -2,7 +2,7 @@ import { dnsSummary } from "./dns-report";
 import { checkFinished, checkStarted, goal, reportOutcome } from "./metrika";
 import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
-import { tools } from "./tools";
+import { auditPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -111,6 +111,13 @@ function setup() {
   if (transfer && !input.value) input.value = transfer;
   transfer = "";
   button.disabled = false;
+  const auditLink = nav?.querySelector<HTMLAnchorElement>(`a[href="${auditPath}"]`);
+  if (auditLink && form.dataset.kind !== "audit") {
+    auditLink.onclick = (event) => {
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+        transfer = parseAddress(input.value)?.raw ?? "";
+    };
+  }
   const add = (tag: string, text: string, cls = "") => {
     const el = document.createElement(tag);
     el.textContent = text;
@@ -284,7 +291,7 @@ function setup() {
           manualCopy.select();
         }
       });
-      for (const [path, name, kind] of tools) {
+      for (const [path, name, kind] of [[auditPath, "Аудит сайта", "audit"], ...tools] as const) {
         if (kind === data.kind) continue;
         const a = document.createElement("a");
         a.textContent = name;
@@ -292,8 +299,8 @@ function setup() {
         a.onclick = (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
             return;
-          transfer =
-            kind === "ssl" || kind === "dns" || kind === "whois"
+          transfer = kind === "audit" ? raw
+            : kind === "ssl" || kind === "dns" || kind === "whois"
               ? data.stage === "tls" && "stoppedAt" in data && data.stoppedAt
                 ? new URL(data.stoppedAt).hostname
                 : url.hostname

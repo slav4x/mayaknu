@@ -228,14 +228,25 @@ try {
     for (const call of calls.slice(2)) assert.equal(call[3].outcome, outcome);
     assert.ok(!JSON.stringify(calls).includes("marker"));
   }
+  await page.goto("/");
+  await page.waitForFunction(() => window.calls?.length === 2);
+  const target = "https://marker.example.org/path?key=marker";
+  await page.fill("#target", target);
+  await page.click("form button");
+  await page.locator('.actions a[href="/audit/"]').click();
+  await page.waitForURL("**/audit/");
+  await page.waitForFunction((value) => document.querySelector("#target")?.value === value, target);
+  const switches = await page.evaluate(() => window.calls.filter((c) => c[2] === "tool_switch"));
+  assert.deepEqual(switches.map((c) => c[3]), [{ page_id: "home", kind: "audit" }]);
+  assert.ok(!JSON.stringify(await page.evaluate(() => window.calls)).includes("marker"));
   assert.equal(await page.isVisible("#analytics"), false);
-  assert.equal(external.length, 2 + cases.length);
+  assert.equal(external.length, 3 + cases.length);
   const old = await ctx.newPage();
   await old.addInitScript(() => localStorage.setItem("mayaknu.analytics.v1", "no"));
   await old.goto("/");
   await old.waitForLoadState("networkidle");
   assert.equal(await old.evaluate(() => typeof window.ym), "undefined");
-  assert.equal(external.length, 2 + cases.length);
+  assert.equal(external.length, 3 + cases.length);
   console.log("Automatic analytics, notice, SPA hits and previous opt-out passed");
 } finally {
   await browser.close();
