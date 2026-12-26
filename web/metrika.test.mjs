@@ -278,14 +278,25 @@ try {
     ]);
   }
   assert.ok(!JSON.stringify(await page.evaluate(() => window.calls)).includes("marker"));
+  await page.goto("/blog/tehnicheskiy-audit-sayta/");
+  await page.waitForFunction(() => window.calls?.length === 2);
+  await page.locator('article a[href="/audit/"]').first().click();
+  await page.waitForURL("**/audit/");
+  await page.waitForFunction(() => window.calls.at(-1)?.[1] === "hit" && window.calls.length > 2);
+  const articleGoals = await page.evaluate(() =>
+    window.calls.filter((c) => c[1] === "reachGoal").map((c) => c.slice(2)),
+  );
+  assert.deepEqual(articleGoals, [
+    ["article_tool_click", { page_id: "article", kind: "audit" }],
+  ]);
   assert.equal(await page.isVisible("#analytics"), false);
-  assert.equal(external.length, 3 + cases.length);
+  assert.equal(external.length, 4 + cases.length);
   const old = await ctx.newPage();
   await old.addInitScript(() => localStorage.setItem("mayaknu.analytics.v1", "no"));
   await old.goto("/");
   await old.waitForLoadState("networkidle");
   assert.equal(await old.evaluate(() => typeof window.ym), "undefined");
-  assert.equal(external.length, 3 + cases.length);
+  assert.equal(external.length, 4 + cases.length);
   console.log("Automatic analytics, notice, SPA hits and previous opt-out passed");
 } finally {
   await browser.close();

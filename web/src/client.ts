@@ -173,7 +173,7 @@ function setup() {
       const finalStatus = data.stop === "complete" ? last?.status : undefined;
       const errorGuide =
         (data.kind === "availability" || data.kind === "http-status") &&
-        (finalStatus === 500 || finalStatus === 502 || finalStatus === 503 || finalStatus === 504);
+        finalStatus !== undefined && [403, 404, 500, 502, 503, 504].includes(finalStatus);
       renderReport(out, data, url.hostname);
       for (const link of out.querySelectorAll<HTMLAnchorElement>("a[data-check-target]")) {
         link.onclick = (event) => {

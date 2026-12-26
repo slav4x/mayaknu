@@ -279,7 +279,7 @@ try {
   ]) {
     await page.goto(path);
     await page.fill("#target", "example.org/path");
-    for (const code of [500, 502, 503, 504]) {
+    for (const code of [403, 404, 500, 502, 503, 504]) {
       report = structuredClone(examples.missing.value);
       report.kind = kind;
       report.steps.at(-1).status = code;
@@ -349,12 +349,14 @@ try {
   }
   assert.equal(await page.locator(".lead-stages dt").count(), 4);
   for (const [path, published] of [
+    ...[403, 404].map((code) => [`/blog/oshibka-${code}/`, "2026-12-26"]),
+    ["/blog/oshibka-500/", "2026-12-21"],
     ...[502, 503, 504].map((code) => [`/blog/oshibka-${code}/`, "2026-12-20"]),
     ["/blog/site-ne-otkryvaetsya/", "2026-12-18"],
   ]) {
     await page.goto(path);
     assert.equal(
-      await page.locator("article time").getAttribute("datetime"),
+      await page.locator(".byline time").first().getAttribute("datetime"),
       published,
     );
     const support = page.getByRole("region", {

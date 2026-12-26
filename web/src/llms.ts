@@ -23,8 +23,11 @@ function indexSection(site: URL, title: string, paths: readonly string[]) {
 
 export function llmsIndex(site: URL) {
   const guides = [
+    "/blog/tehnicheskiy-audit-sayta/",
     "/blog/site-ne-otkryvaetsya/",
     "/blog/dns-probe-finished-nxdomain/",
+    "/blog/oshibka-403/",
+    "/blog/oshibka-404/",
     "/blog/oshibka-500/",
     "/blog/err-too-many-redirects/",
     "/blog/kak-proverit-skorost-sayta/",

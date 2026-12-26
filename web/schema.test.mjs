@@ -8,7 +8,10 @@ try {
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 57);
+  assert.equal(urls.length, 61);
+  const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
+  const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
+  const latestArticles = [auditArticle, ...httpArticles];
   const speedArticles = [
     "/blog/kak-proverit-skorost-sayta/",
     "/blog/kak-umenshit-ttfb/",
@@ -32,7 +35,7 @@ try {
     "/blog/poiskovik-ne-obhodit-stranitsu/",
     "/blog/sitemap-v-robots-txt/",
   ];
-  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/"];
+  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/", "/blog/page/5/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   const [indexResponse, fullResponse] = await Promise.all([
@@ -50,6 +53,7 @@ try {
   const indexLinks = [...indexText.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
   assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
   assert.ok(indexLinks.includes(origin + "/audit/"));
+  for (const path of latestArticles) assert.ok(indexLinks.includes(origin + path));
   for (const link of indexLinks) {
     assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
   }
@@ -119,6 +123,30 @@ try {
       if (href.startsWith("/"))
         assert(urls.includes(origin + new URL(href, origin).pathname), href);
     }
+    if (latestArticles.includes(pathname)) {
+      const figures = page.locator("article figure");
+      assert.ok(await figures.count(), pathname);
+      assert.equal(await figures.locator("a, button").count(), 0);
+      for (const figure of await figures.all()) {
+        const image = figure.locator("img");
+        const src = await image.getAttribute("src");
+        assert.match(src, /^\/reports\/[a-z0-9-]+\.png$/);
+        assert.ok(fullText.includes(`](${origin}${src} "`), src);
+        const mobile = figure.locator("picture source");
+        const small = src.replace("/reports/", "/reports/mobile/");
+        assert.equal(await mobile.getAttribute("srcset"), small);
+        const png = await (await page.request.get(small)).body();
+        assert.equal(png.readUInt32BE(16), Number(await mobile.getAttribute("width")));
+        assert.equal(png.readUInt32BE(20), Number(await mobile.getAttribute("height")));
+        assert.ok((await image.getAttribute("alt")).trim(), src);
+        assert.ok((await figure.locator("figcaption").textContent()).trim(), src);
+        assert.ok(await image.evaluate((img) =>
+          img.naturalWidth > 0 && img.naturalHeight > 0 &&
+          img.naturalWidth === Number(img.getAttribute("width")) &&
+          img.naturalHeight === Number(img.getAttribute("height")),
+        ), src);
+      }
+    }
     for (const suffix of ["index.html?keep=1", "/?keep=1"]) {
       const res = await page.request.get(
         "http://127.0.0.1:4321" + pathname + suffix,
@@ -168,7 +196,20 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 10);
+        assert.equal(await topics.getByRole("heading").count(), 11);
+        assert.deepEqual(
+          main.blogPost.slice(0, latestArticles.length).map((post) => post.url),
+          latestArticles.map((path) => origin + path),
+        );
+        const topic = (name) => topics.locator("div").filter({
+          has: page.getByRole("heading", { name, exact: true }),
+        });
+        assert.equal(
+          await topic("Аудит сайта").getByRole("link", { name: "Как провести аудит" }).getAttribute("href"),
+          auditArticle,
+        );
+        for (const href of httpArticles)
+          assert.equal(await topic("HTTP-ошибки").locator(`a[href="${href}"]`).count(), 1);
         for (const href of [
           "/blog/https/",
           "/blog/net-zayavok/",
@@ -227,8 +268,10 @@ try {
           ),
       );
     } else if (pathname.startsWith("/blog/")) {
-      if (pathname === "/blog/oshibka-500/")
+      if (pathname === "/blog/oshibka-500/" || httpArticles.includes(pathname))
         assert.equal(await page.locator('article a[href="/tools/http-status/"]').count(), 1);
+      if (pathname === auditArticle)
+        assert.ok(await page.locator('article a[href="/audit/"]').count());
       if (pathname === "/blog/err-too-many-redirects/")
         assert.equal(await page.locator('article a[href="/tools/redirects/"]').count(), 1);
       if (speedArticles.includes(pathname))
@@ -254,6 +297,7 @@ try {
           : null,
       );
       assert.match(main.timeRequired, /^PT[1-9]\d*M$/);
+      if (latestArticles.includes(pathname)) assert.equal(main.datePublished, "2026-12-26");
       if (
         [
           "/blog/https/",
@@ -274,9 +318,11 @@ try {
       assert.equal(main.offers.price, 0);
       assert.equal(await page.locator("form[data-kind=audit]").count(), 1);
       assert.equal(await page.locator("header a[aria-current=page]").getAttribute("href"), pathname);
+      assert.equal(await page.locator(`article a[href="${auditArticle}"]`).count(), 1);
     } else if (main) {
       if (pathname === "/tools/http-status/")
-        assert.equal(await page.locator('article a[href="/blog/oshibka-500/"]').count(), 1);
+        for (const href of [...httpArticles, "/blog/oshibka-500/"])
+          assert.equal(await page.locator(`article a[href="${href}"]`).count(), 1);
       if (pathname === "/tools/redirects/")
         assert.equal(await page.locator('article a[href="/blog/err-too-many-redirects/"]').count(), 1);
       if (pathname === "/tools/speed/")
@@ -316,6 +362,8 @@ try {
   }
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
+  assert.equal(posts.length, 42);
+  for (const path of latestArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 27);
   assert.equal(previews.size, urls.length);
@@ -324,7 +372,7 @@ try {
   assert.ok(await page.locator("#links").isVisible());
   await page.locator("#tools-menu summary").press("Enter");
   assert.ok(await page.locator('#tools-menu a[href="/tools/dns/"][aria-current="page"]').isVisible());
-  for (const path of ["/blog/page/1/", "/blog/page/5/", "/404.html", "/gone/"])
+  for (const path of ["/blog/page/1/", "/blog/page/6/", "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),
