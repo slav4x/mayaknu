@@ -12,6 +12,15 @@ try {
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const latestArticles = [auditArticle, ...httpArticles];
+  const reportArticles = [
+    ...latestArticles,
+    "/blog/smena-hostinga/",
+    "/blog/site-ne-otkryvaetsya/",
+    "/blog/www-bez-www/",
+    "/blog/poiskovik-ne-obhodit-stranitsu/",
+    "/blog/srok-deystviya-domena/",
+    "/blog/android/",
+  ];
   const speedArticles = [
     "/blog/kak-proverit-skorost-sayta/",
     "/blog/kak-umenshit-ttfb/",
@@ -123,7 +132,7 @@ try {
       if (href.startsWith("/"))
         assert(urls.includes(origin + new URL(href, origin).pathname), href);
     }
-    if (latestArticles.includes(pathname)) {
+    if (reportArticles.includes(pathname)) {
       const figures = page.locator("article figure");
       assert.ok(await figures.count(), pathname);
       assert.equal(await figures.locator("a, button").count(), 0);
@@ -363,7 +372,7 @@ try {
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
   assert.equal(posts.length, 42);
-  for (const path of latestArticles) assert.ok(posts.includes(origin + path), path);
+  for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 27);
   assert.equal(previews.size, urls.length);
