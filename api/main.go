@@ -13,49 +13,101 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"strconv"
 	"sync"
 	"time"
 )
 
+const pruneInterval = 10 * time.Second
+
+type limitHit struct {
+	at    time.Time
+	group string
+}
+
 type limiter struct {
 	sync.Mutex
-	hits   map[string][]time.Time
+	hits   map[string][]limitHit
 	active map[string]int
 }
 
-var limits = limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
+func newLimiter() *limiter {
+	return &limiter{hits: map[string][]limitHit{}, active: map[string]int{}}
+}
+
+var limits = newLimiter()
+
+func recentHits(hits []limitHit, now time.Time) []limitHit {
+	cutoff := now.Add(-time.Minute)
+	for len(hits) > 0 && !hits[0].at.After(cutoff) {
+		hits = hits[1:]
+	}
+	return hits
+}
 
 func (l *limiter) prune(now time.Time) {
 	l.Lock()
 	defer l.Unlock()
-	cutoff := now.Add(-time.Minute)
 	for k, t := range l.hits {
-		for len(t) > 0 && t[0].Before(cutoff) {
-			t = t[1:]
-		}
+		t = recentHits(t, now)
 		if len(t) == 0 {
 			delete(l.hits, k)
 		} else {
 			l.hits[k] = t
 		}
 	}
-
 }
+
 func (l *limiter) enter(key string, n, parallel int) bool {
+	return l.reserve(key, "", n, parallel) == 0
+}
+
+func (l *limiter) reserveClient(ip, kind string) int {
+	if kind == "http-status" || kind == "redirects" {
+		kind = "availability"
+	}
+	return l.reserve(ip, kind, 20, 10)
+}
+
+// reserve returns zero on admission or the number of seconds to wait.
+// One history per IP keeps the overall and per-group decisions atomic.
+func (l *limiter) reserve(key, group string, n, parallel int) int {
 	l.Lock()
 	defer l.Unlock()
 	now := time.Now()
-	hits := l.hits[key]
-	for len(hits) > 0 && !hits[0].After(now.Add(-time.Minute)) {
-		hits = hits[1:]
+	history, known := l.hits[key]
+	if !known && len(l.hits) >= 4096 {
+		return int(pruneInterval / time.Second)
 	}
-	if (len(l.hits) >= 4096 && len(hits) == 0) || len(hits) >= n || l.active[key] >= parallel {
-		return false
+	hits := recentHits(history, now)
+	var wait time.Duration
+	if len(hits) >= n {
+		wait = hits[len(hits)-n].at.Add(time.Minute).Sub(now)
 	}
-	l.hits[key] = append(hits, now)
+	if group != "" {
+		count := 0
+		for i := len(hits) - 1; i >= 0; i-- {
+			if hits[i].group != group {
+				continue
+			}
+			count++
+			if count == 10 {
+				wait = max(wait, hits[i].at.Add(time.Minute).Sub(now))
+				break
+			}
+		}
+	}
+	if l.active[key] >= parallel {
+		wait = max(wait, 2*time.Second)
+	}
+	if wait > 0 {
+		return int((wait + time.Second - 1) / time.Second)
+	}
+	l.hits[key] = append(hits, limitHit{at: now, group: group})
 	l.active[key]++
-	return true
+	return 0
 }
+
 func (l *limiter) leave(key string) {
 	l.Lock()
 	defer l.Unlock()
@@ -75,11 +127,12 @@ func check(w http.ResponseWriter, q *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex")
 	fail := func(n int, code string) {
 		log.Printf("id=%s api=%d reason=%s", id, n, code)
-		if n == 429 {
-			w.Header().Set("Retry-After", "60")
-		}
 		w.WriteHeader(n)
 		json.NewEncoder(w).Encode(M{"requestId": id, "code": code})
+	}
+	limited := func(seconds int) {
+		w.Header().Set("Retry-After", strconv.Itoa(seconds))
+		fail(429, "rate_limited")
 	}
 	if !settings.allowed(q) {
 		fail(403, "forbidden")
@@ -131,8 +184,8 @@ func check(w http.ResponseWriter, q *http.Request) {
 			return
 		}
 	}
-	if !limits.enter(ip, 10, 10) {
-		fail(429, "rate_limited")
+	if retry := limits.reserveClient(ip, input.Kind); retry != 0 {
+		limited(retry)
 		return
 	}
 	defer limits.leave(ip)
@@ -149,13 +202,15 @@ func check(w http.ResponseWriter, q *http.Request) {
 			limits.leave(k)
 		}
 	}()
+	var domainRetry int
 	reserve := func(h string) bool {
 		d, e := publicsuffix.EffectiveTLDPlusOne(h)
 		if e != nil {
 			d = h
 		}
 		if !domains[d] {
-			if !limits.enter(d, 30, 3) {
+			if retry := limits.reserve(d, "", 30, 3); retry != 0 {
+				domainRetry = retry
 				return false
 			}
 			domains[d] = true
@@ -169,7 +224,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return resolve(ctx, h)
 	}
 	if !reserve(u.Host) {
-		fail(429, "rate_limited")
+		limited(domainRetry)
 		return
 	}
 	start := time.Now()
@@ -235,7 +290,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 			return
 		}
 		if r["stop"] == "rate_limited" {
-			fail(429, "rate_limited")
+			limited(domainRetry)
 			return
 		}
 	}
@@ -261,7 +316,7 @@ func main() {
 	}
 	// Очистка даже при отсутствии новых запросов.
 	go func() {
-		ticker := time.NewTicker(10 * time.Second)
+		ticker := time.NewTicker(pruneInterval)
 		defer ticker.Stop()
 		for now := range ticker.C {
 			limits.prune(now)

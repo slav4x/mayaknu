@@ -29,7 +29,7 @@ func TestSustainedProbes(t *testing.T) {
 	var timings [10][]time.Duration
 	var wg sync.WaitGroup
 	until := time.Now().Add(d)
-	pool := limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
+	pool := newLimiter()
 	for n := range timings {
 		wg.Go(func() {
 			host := fmt.Sprintf("fixture-%d.example.org", n)

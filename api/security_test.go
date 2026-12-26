@@ -145,7 +145,7 @@ func TestCapacityAndLogs(t *testing.T) {
 	if len(limits.active) > 0 || strings.Contains(buf.String(), marker) {
 		t.Fatal("active slot or sensitive log")
 	}
-	pool := limiter{hits: map[string][]time.Time{}, active: map[string]int{}}
+	pool := newLimiter()
 	for range 10 {
 		for range 3 {
 			if !pool.enter("example.org", 30, 3) {
