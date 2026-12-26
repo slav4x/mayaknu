@@ -1,7 +1,7 @@
 import type { CheckData, CheckError, CheckResponse } from "./generated/api/types.gen";
 import { errors } from "./report";
 
-type CheckKind = CheckData["body"]["kind"];
+export type CheckKind = CheckData["body"]["kind"];
 
 export function parseAddress(value: string) {
   const raw = value.trim().split("#", 1)[0];
@@ -39,9 +39,11 @@ export async function runCheck(kind: CheckKind, target: string, signal: AbortSig
   if (response.ok) return { data: payload as CheckResponse };
 
   const retry = response.headers.get("Retry-After") ?? "";
+  const retryAfter = response.status === 429 && /^\d+$/.test(retry) ? Number(retry) : 0;
   const { code } = payload as CheckError;
   return {
-    error: response.status === 429 && /^\d+$/.test(retry)
+    retryAfter,
+    error: retryAfter
       ? "Лимит проверок Маякну. Повторите через " + retry + " с."
       : errors[code] ?? "Сервис временно недоступен. Повторите позже.",
   };

@@ -238,6 +238,45 @@ try {
   await page.waitForFunction((value) => document.querySelector("#target")?.value === value, target);
   const switches = await page.evaluate(() => window.calls.filter((c) => c[2] === "tool_switch"));
   assert.deepEqual(switches.map((c) => c[3]), [{ page_id: "home", kind: "audit" }]);
+  const audit = {
+    availability: direct,
+    ssl: examples.expired.value,
+    dns: examples.dns.value,
+    "robots-txt": examples.robots.value,
+    sitemap: examples.sitemap.value,
+    whois: examples.whois.value,
+    speed: examples.speed.value,
+  };
+  const audit404 = {
+    ...audit,
+    availability: { ...examples.missing.value, kind: "availability" },
+    speed: speed404,
+  };
+  for (const [reports, outcome] of [[audit404, "partial"], [audit, "complete"], [null, "error"]]) {
+    await page.unroute("**/api/v1/check");
+    const kinds = [];
+    await page.route("**/api/v1/check", (route) => {
+      const { kind } = route.request().postDataJSON();
+      kinds.push(kind);
+      return route.fulfill(reports
+        ? { json: reports[kind] }
+        : { status: 503, json: { code: "unavailable" } });
+    });
+    const offset = await page.evaluate(() => window.calls.length);
+    await page.click("form button");
+    await page.waitForSelector("form button:enabled");
+    assert.deepEqual(kinds.sort(), Object.keys(audit).sort());
+    const events = await page.evaluate((start) => window.calls.slice(start), offset);
+    const params = { page_id: "audit", kind: "audit" };
+    const result = { ...params, outcome };
+    assert.deepEqual(events.map((c) => c.slice(2)), [
+      ["check_start", params],
+      ["audit_start", params],
+      ...(outcome === "error"
+        ? [["check_error", result]]
+        : [["check_result", result], ["audit_result", result]]),
+    ]);
+  }
   assert.ok(!JSON.stringify(await page.evaluate(() => window.calls)).includes("marker"));
   assert.equal(await page.isVisible("#analytics"), false);
   assert.equal(external.length, 3 + cases.length);

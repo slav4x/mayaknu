@@ -1,3 +1,33 @@
+import { goal } from "./metrika";
+
+export function copyButton(out: HTMLElement, summary: string, kind: string, label = "Скопировать") {
+  const copy = element("button", "", label);
+  let manual: HTMLTextAreaElement | undefined;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      if (!copy.isConnected) return;
+      manual?.remove();
+      manual = undefined;
+      goal("result_copy", kind);
+      copy.textContent = "Скопировано";
+    } catch {
+      if (!copy.isConnected) return;
+      if (!manual) {
+        manual = element("textarea", "ym-disable-keys");
+        manual.readOnly = true;
+        manual.setAttribute("aria-label", "Текст отчёта для ручного копирования");
+        manual.value = summary;
+        out.append(manual);
+      }
+      copy.textContent = label;
+      manual.focus();
+      manual.select();
+    }
+  };
+  return copy;
+}
+
 export function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   cls: string,

@@ -31,24 +31,32 @@ try {
       );
       assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     }
-    if (await page.locator("form:not([data-kind=audit])").count()) {
+    if (await page.locator("form").count()) {
       const hostOnly = ["/tools/ssl/", "/tools/dns/", "/tools/whois/"].includes(path);
       const target = "https://example.com/?test=" + marker;
       await page.fill("#target", target + "#private-fragment");
-      const response = page.waitForResponse(
-        (r) => r.url() === baseURL + "/api/v1/check",
-      );
+      const reports = [];
+      const capture = (r) => {
+        if (r.url() === baseURL + "/api/v1/check") reports.push(r);
+      };
+      page.on("response", capture);
       await page.click("form button");
-      const res = await response;
-      assert.equal(res.status(), 200);
-      assert.equal(
-        res.request().postDataJSON().target,
-        hostOnly ? "example.com" : target,
-      );
-      assert.equal(await res.request().headerValue("cookie"), null);
-      assert.equal((await res.text()).includes(marker), false);
+      await page.waitForSelector("form button:enabled", { timeout: 75000 });
+      page.off("response", capture);
+      assert.equal(reports.length, path === "/audit/" ? 7 : 1);
+      for (const res of reports) {
+        assert.equal(res.status(), 200);
+        const body = res.request().postDataJSON();
+        const expected = path === "/audit/"
+          ? ["ssl", "dns", "whois"].includes(body.kind) ? "example.com"
+            : body.kind === "sitemap" ? "https://example.com" : target
+          : hostOnly ? "example.com" : target;
+        assert.equal(body.target, expected);
+        assert.equal(await res.request().headerValue("cookie"), null);
+        assert.equal((await res.text()).includes(marker), false);
+      }
       await page.waitForSelector("#result h2");
-      assert.equal((await page.innerText("#result")).includes(marker), false);
+      assert.equal((await page.innerHTML("#result")).includes(marker), false);
       if (path === "/") {
         await page.click('.actions a[href="/tools/ssl/"]');
         await page.waitForURL("**/tools/ssl/");

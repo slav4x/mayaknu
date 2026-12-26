@@ -1,3 +1,10 @@
+.audit-head,
+.audit-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .audit-title {
   margin-bottom: 4px;
 }
@@ -7,8 +14,54 @@
 .audit-address,
 .audit-progress {
   overflow-wrap: anywhere;
-  margin: 0 0 10px;
+  margin: 4px 0 0;
   color: #555b62;
+}
+.audit-progress {
+  font-size: 14px;
+}
+.audit-overview textarea {
+  margin-top: 12px;
+  min-height: 12em;
+}
+.audit-note,
+.audit-advice:has(ol) {
+  margin: 20px 0 0;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--tint, #f6f7f8);
+}
+.audit-note {
+  color: var(--accent);
+}
+.audit-advice h3 {
+  font-size: 19px;
+}
+.audit-priorities {
+  margin: 16px 0 0;
+  padding-left: 20px;
+}
+.audit-priorities li {
+  padding-left: 4px;
+  margin-bottom: 12px;
+}
+.audit-priorities li:last-child {
+  margin-bottom: 0;
+}
+.audit-priorities li::marker,
+.audit-priorities button {
+  color: var(--accent);
+  font-weight: 630;
+}
+.audit-priorities button {
+  vertical-align: top;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+.audit-priorities p {
+  margin: 4px 0 0;
 }
 .audit-list {
   margin-top: 20px;
@@ -20,23 +73,34 @@
 }
 .audit-check {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(110px, 22%) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 12px;
   padding: 14px 18px;
 }
 summary.audit-check {
   cursor: pointer;
-  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr) auto;
+  scroll-margin: 16px;
+}
+summary.audit-check:hover {
+  background: #f7f8f980;
+  border-radius: 16px;
 }
 summary.audit-check::-webkit-details-marker {
   display: none;
 }
 summary.audit-check::after {
-  content: "⌄";
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  align-self: center;
+  border: solid #60666e;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
 }
 .audit-details[open] > summary::after {
-  transform: rotate(180deg);
+  transform: rotate(225deg);
 }
 .audit-outcome {
   color: var(--accent, #555b62);
@@ -45,21 +109,47 @@ summary.audit-check::after {
 .audit-report {
   padding: 0 12px 12px;
 }
+.audit-actions {
+  margin: 14px 6px 6px;
+  font-size: 14px;
+}
 .audit-tool-link {
-  display: inline-block;
-  margin: 10px;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.audit-retry {
+  font-size: 13px;
+  font-weight: 550;
+  border: 1px solid #dedfe3;
+  border-radius: 10px;
+  padding: 9px 13px;
+}
+.audit-retry:disabled {
+  cursor: default;
 }
 @media (max-width: 500px) {
+  .audit-note,
+  .audit-advice:has(ol) {
+    padding: 16px 14px;
+  }
   .audit-check {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 8px;
     padding: 10px 12px;
   }
-  summary.audit-check {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .audit-outcome {
+    grid-column: 1;
   }
-  summary.audit-check::after {
-    grid-area: 1 / 2;
+  summary.audit-check::after,
+  .audit-check .audit-retry {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+  }
+  .audit-check .audit-retry {
+    max-width: 110px;
+    padding: 8px;
+  }
+  .audit-report {
+    padding: 0 4px 8px;
   }
 }

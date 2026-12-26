@@ -27,7 +27,7 @@ const date = (v: string) =>
     dateStyle: "medium",
     timeStyle: "long",
   });
-function left(ms: number) {
+export function left(ms: number) {
   if (ms <= 0) return "Срок истёк";
   const minutes = ms / 60000;
   const time =
@@ -40,7 +40,7 @@ function left(ms: number) {
           : "меньше минуты";
   return (minutes <= 14 * 1440 ? "Скоро истекает · " : "Осталось ") + time;
 }
-function status(code: number) {
+export function status(code: number) {
   const codes: Record<number, string> = {
     204: "Успешный ответ без содержимого",
     206: "Частичный ответ",

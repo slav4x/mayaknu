@@ -1,5 +1,6 @@
 import { dnsSummary } from "./dns-report";
 import { checkFinished, checkStarted, goal, reportOutcome } from "./metrika";
+import { copyButton } from "./report-ui";
 import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
 import { auditPath, tools } from "./tools";
@@ -142,6 +143,7 @@ function setup() {
     }
     const { raw, url } = address;
     const kind = form.dataset.kind as Parameters<typeof runCheck>[0] | "audit";
+    request?.abort();
     checkStarted(kind, url);
     button.disabled = true;
     out.hidden = false;
@@ -150,7 +152,7 @@ function setup() {
     const controller = (request = new AbortController());
     try {
       if (kind === "audit") {
-        await renderAudit(out, raw, url, controller.signal, (target) => {
+        await renderAudit(out, raw, url, button, controller.signal, (target) => {
           transfer = target;
         });
         return;
@@ -264,33 +266,7 @@ function setup() {
             form.requestSubmit();
           });
       }
-      let manualCopy: HTMLTextAreaElement | undefined;
-      const copy = action("Скопировать", async () => {
-        try {
-          await navigator.clipboard.writeText(summary);
-          if (!copy.isConnected) return;
-          manualCopy?.remove();
-          manualCopy = undefined;
-          goal("result_copy", form.dataset.kind);
-          copy.textContent = "Скопировано";
-        } catch {
-          if (!copy.isConnected) return;
-          if (!manualCopy) {
-            manualCopy = document.createElement("textarea");
-            manualCopy.className = "ym-disable-keys";
-            manualCopy.readOnly = true;
-            manualCopy.setAttribute(
-              "aria-label",
-              "Текст отчёта для ручного копирования",
-            );
-            manualCopy.value = summary;
-            out.append(manualCopy);
-          }
-          copy.textContent = "Скопировать";
-          manualCopy.focus();
-          manualCopy.select();
-        }
-      });
+      controls.append(copyButton(out, summary, kind));
       for (const [path, name, kind] of [[auditPath, "Аудит сайта", "audit"], ...tools] as const) {
         if (kind === data.kind) continue;
         const a = document.createElement("a");

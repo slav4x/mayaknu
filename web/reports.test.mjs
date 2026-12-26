@@ -368,10 +368,14 @@ try {
   }
   await page.unroute("**/api/v1/check");
   const auditReports = {
-    availability: examples.direct.value,
-    "http-status": examples.missing.value,
-    redirects: examples.cycle.value,
-    ssl: examples.expired.value,
+    availability: { ...examples.missing.value, kind: "availability" },
+    ssl: {
+      ...examples.expired.value, verdict: "valid",
+      certificate: {
+        ...examples.expired.value.certificate, chain: "trusted",
+        period: "current", notAfter: "2026-12-19T07:00:00Z",
+      },
+    },
     dns: examples.dns.value,
     "robots-txt": examples.robots.value,
     sitemap: examples.sitemap.value,
@@ -381,14 +385,16 @@ try {
   const requests = [];
   let active = 0;
   let peak = 0;
+  let throttle = true;
   await page.route("**/api/v1/check", async (route) => {
     const body = route.request().postDataJSON();
     requests.push(body);
     peak = Math.max(peak, ++active);
     await new Promise((resolve) => setTimeout(resolve, 50));
     active--;
-    if (body.kind === "whois") {
-      await route.fulfill({ status: 429, headers: { "Retry-After": "60" }, json: { code: "rate_limited" } });
+    if (body.kind === "whois" && throttle) {
+      throttle = false;
+      await route.fulfill({ status: 429, headers: { "Retry-After": "2" }, json: { code: "rate_limited" } });
     } else {
       await route.fulfill({ json: auditReports[body.kind] });
     }
@@ -405,13 +411,12 @@ try {
   await page.waitForFunction((value) => document.querySelector("#target").value === value, address);
   await runAudit.click();
   const audit = page.locator("#result");
-  await audit.getByRole("status").filter({ hasText: "Полностью завершено" }).waitFor();
-  assert.equal(requests.length, 9);
+  const progress = audit.getByRole("status");
+  await progress.filter({ hasText: "Получено 8 из 9" }).waitFor();
+  assert.equal(requests.length, 7);
   assert.equal(peak, 2);
   assert.deepEqual(Object.fromEntries(requests.map(({ kind, target }) => [kind, target])), {
     availability: address,
-    "http-status": address,
-    redirects: address,
     ssl: "example.org",
     dns: "example.org",
     "robots-txt": address,
@@ -422,7 +427,55 @@ try {
   assert.equal(await audit.locator(".audit-check").count(), 9);
   assert.equal(await audit.locator(".audit-details").count(), 8);
   assert.match(await audit.innerText(), /Лимит проверок Маякну/);
-  assert.doesNotMatch(await audit.innerText(), /view=grid|#items/);
+  assert.doesNotMatch(await audit.innerHTML(), /view=grid|#items/);
+  const outcomes = audit.locator(".audit-outcome");
+  assert.deepEqual((await outcomes.allTextContents()).slice(0, 4), [
+    "Страница не найдена", "301 → 404", "1 переход · постоянный", "Скоро истекает · 1 дн.",
+  ]);
+  const priorities = audit.locator(".audit-priorities button");
+  assert.deepEqual(await priorities.allTextContents(), [
+    "Доступность · Страница не найдена", "SSL · Скоро истекает · 1 дн.",
+    "robots.txt · Обход запрещён для YandexBot",
+  ]);
+  const whoisRetry = audit.getByRole("button", { name: /Повторить проверку «WHOIS»/ });
+  assert.ok(await whoisRetry.isDisabled());
+  assert.match(await whoisRetry.innerText(), /Повтор через/);
+  const copyAudit = audit.getByRole("button", { name: "Скопировать сводку" });
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    configurable: true, value: { writeText: async () => { throw Error("denied"); } },
+  }));
+  await copyAudit.click();
+  const fallback = audit.locator("textarea.ym-disable-keys");
+  const snapshot = await fallback.inputValue();
+  assert.match(snapshot, /example.org\/catalog\//);
+  assert.match(snapshot, /Начало проверки.*Тестовая точка/);
+  assert.match(snapshot, /Проверьте адрес назначения/);
+  assert.match(snapshot, /301 → 404/);
+  assert.doesNotMatch(snapshot, /view=grid|#items|Повторить|Открыть чекер/);
+  await page.evaluate(() => delete navigator.clipboard);
+  await copyAudit.click();
+  await audit.getByText("Скопировано", { exact: true }).waitFor();
+  assert.equal(await fallback.count(), 0);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snapshot);
+  await priorities.first().click();
+  assert.ok(await audit.locator(".audit-details").first().evaluate((el) => el.open));
+  await whoisRetry.click();
+  await progress.filter({ hasText: "Получено 9 из 9" }).waitFor();
+  assert.equal(requests.length, 8);
+  assert.deepEqual(requests.at(-1), { kind: "whois", target: "example.org" });
+  assert.equal(await outcomes.nth(7).innerText(), "Домен зарегистрирован");
+  assert.ok(await copyAudit.isVisible());
+  auditReports.availability = examples.direct.value;
+  await audit.getByRole("button", { name: "Повторить проверку «Доступность»" }).click();
+  await outcomes.first().filter({ hasText: "Страница доступна" }).waitFor();
+  assert.deepEqual(requests.slice(8), [{ kind: "availability", target: address }]);
+  assert.deepEqual((await outcomes.allTextContents()).slice(1, 3), ["HTTP 200", "Перенаправлений нет"]);
+  assert.match(await priorities.first().innerText(), /^SSL/);
+  const auditEvents = await page.evaluate(() => window.ym.a
+    .filter((c) => c[1] === "reachGoal" && c[3].page_id === "audit").map((c) => c[2]));
+  assert.deepEqual(auditEvents, [
+    "check_start", "audit_start", "check_result", "audit_result", "result_copy", "check_retry", "check_retry",
+  ]);
   const speed = audit.locator(".audit-details").filter({ hasText: "HTTP-ответ за" });
   await speed.locator("summary").click();
   assert.ok(await speed.getByText("Первый байт (TTFB)").isVisible());
