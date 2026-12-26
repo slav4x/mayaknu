@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { auditPath, tools } from "./tools";
-import { marked } from "marked";
+import { Marked } from "marked";
 import seo from "../../docs/copy/seo.json";
 export const pages: Record<
   string,
@@ -40,6 +40,55 @@ export const blogPages = Array.from(
 export const blogPage = (path: string) =>
   blogPages.find((page) => page.url === path);
 
+const escapeText = (text: string) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
+
+function pngSize(path: string) {
+  const png = readFileSync("public" + path);
+  if (
+    png.toString("ascii", 1, 4) !== "PNG" ||
+    png.toString("ascii", 12, 16) !== "IHDR"
+  )
+    throw Error("Ожидается PNG " + path);
+  return `width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`;
+}
+
+const markdown = new Marked({
+  walkTokens(token) {
+    if (
+      token.type === "link" &&
+      token.href.startsWith("/") &&
+      !pages[token.href]
+    )
+      throw Error(token.href);
+  },
+  renderer: {
+    paragraph({ tokens }) {
+      const [image] = tokens;
+      if (
+        tokens.length !== 1 ||
+        image.type !== "image" ||
+        !image.href.startsWith("/reports/")
+      )
+        return false;
+      const { href, text, title } = image;
+      if (!/^\/reports\/[a-z0-9-]+\.png$/.test(href) || !text || !title)
+        throw Error("Проверьте ссылку и подпись скриншота " + href);
+      const mobile = href.replace("/reports/", "/reports/mobile/");
+      return `<figure>
+<picture>
+<source media="(max-width: 560px)" srcset="${mobile}" ${pngSize(mobile)}>
+<img src="${href}" ${pngSize(href)} alt="${escapeText(text)}" loading="lazy" decoding="async">
+</picture>
+<figcaption>${escapeText(title)}</figcaption>
+</figure>\n`;
+    },
+  },
+});
+
 export function content(path: string) {
   const tool = tools.find((t) => t[0] === path);
   const formKind = tool?.[2] ?? (path === auditPath ? "audit" : undefined);
@@ -48,8 +97,6 @@ export function content(path: string) {
   const [heading, lead, field, ...rest] = parts;
   if (raw && heading !== pages[path].h1) throw Error(path);
   const text = formKind ? rest.join("\n\n") : parts.slice(1).join("\n\n");
-  for (const match of text.matchAll(/\]\((\/[^)]+)\)/g))
-    if (!pages[match[1]]) throw Error(match[1]);
   const [label, example, button] =
     field
       ?.split("\n")[0]
@@ -65,7 +112,7 @@ export function content(path: string) {
     example,
     button,
     markdown: text,
-    html: marked
+    html: markdown
       .parse(text, { async: false })
       .replace("<h2>Частые вопросы</h2>", '<h2 id="faq">Частые вопросы</h2>'),
   };

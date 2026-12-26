@@ -282,6 +282,20 @@ article a {
   text-decoration-color: #abadb1;
   text-underline-offset: 4px;
 }
+article figure {
+  margin: 28px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #56595f;
+}
+article figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px #f5f6f7;
+}
 article p,
 li {
   color: #414348;

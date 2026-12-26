@@ -53,8 +53,8 @@ function fullPage(site: URL, path: string) {
     );
   const text = marked.lexer(body).map((token) => {
     if (token.type === "code") return token.raw;
-    const raw = token.raw.replace(/\]\(((?:\/(?!\/)|#)[^\s)]*)\)/g,
-      (_, target: string) => `](${new URL(target, url)})`,
+    const raw = token.raw.replace(/\]\(((?:\/(?!\/)|#)[^\s)]*)(?=\s"|\))/g,
+      (_, target: string) => `](${new URL(target, url)}`,
     );
     return token.type === "heading" ? raw.replace(/^#{1,5}(?= )/, "$&#") : raw;
   }).join("").trim();
