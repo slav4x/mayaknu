@@ -134,9 +134,9 @@ Compose использует параметры из [.env.example](.env.example
 | https://mayaknu.ru/tools/redirects/ | redirects_start | redirects_result |
 | https://mayaknu.ru/audit/ | audit_start | audit_result |
 
-Для DNS полный ответ, включая NXDOMAIN, даёт dns_result. При stop=partial или dns_error отправляется check_error с outcome=partial или error. Имена доменов и значения записей в цели не передаются.
+Для DNS полный ответ, включая NXDOMAIN, даёт dns_result. При stop=partial отправляется dns_result с outcome=partial. При dns_error без результата отправляется check_error. Имена доменов и значения записей в цели не передаются.
 
-Запуск соответствует check_start, результат — check_result (stop=complete). Повторная проверка также считается запуском. Для суммарных показателей используйте только общие цели, чтобы избежать двойного счёта.
+Запуск соответствует `check_start`. Показ полного или полезного частичного отчёта даёт `check_result` и цель инструмента с `outcome=complete` или `partial`. В частичные входят цикл редиректов, замер скорости при HTTP 404 и прерванные проверки с полученными HTTP-ответами. При сбое без данных отправляется `check_error` с `outcome=error`. Для суммарных показателей используйте только общие цели, чтобы избежать двойного счёта.
 
 Аудит учитывается одним запуском с kind=audit. При полном результате всех проверок отправляется audit_result. При частичных результатах или общей ошибке отправляется check_error с outcome=partial или error.
 

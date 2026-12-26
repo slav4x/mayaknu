@@ -164,6 +164,20 @@ try {
   );
   assert.ok(!JSON.stringify(extra).includes("marker"));
   assert.deepEqual(extra[7][3], { page_id: "home", kind: "availability" });
+  const speed404 = {
+    ...examples.missing.value,
+    kind: "speed",
+    stop: "http_status",
+    transfer: null,
+  };
+  const robotsError = {
+    ...examples.robots.value,
+    httpStatus: 503,
+    stop: "robots_http_error",
+    decisions: examples.robots.value.decisions.map(({ agent }) => ({
+      agent, access: "unknown", reason: "unavailable", group: "", rule: null,
+    })),
+  };
   const cases = [
     ["/tools/dns/", "dns", examples.dns.value],
     ["/tools/robots-txt/", "robots_txt", examples.robots.value],
@@ -173,9 +187,25 @@ try {
     ["/tools/ssl/", "ssl", examples.expired.value],
     ["/tools/http-status/", "http_status", examples.missing.value],
     ["/tools/redirects/", "redirects", { ...direct, kind: "redirects" }],
-    ["/tools/http-status/", "http_status", examples.partial.value],
+    ["/tools/redirects/", "redirects", examples.cycle.value, "partial"],
+    ["/tools/http-status/", "http_status", examples.partial.value, "partial"],
+    ["/tools/http-status/", "http_status", { ...examples.partial.value, steps: [] }, "error"],
+    ["/tools/speed/", "speed", speed404, "partial"],
+    ["/tools/robots-txt/", "robots_txt", robotsError, "partial"],
+    ["/tools/robots-txt/", "robots_txt", { ...robotsError, httpStatus: null, stop: "timeout" }, "error"],
+    ["/tools/dns/", "dns", {
+      ...examples.dns.value,
+      stop: "partial",
+      answers: examples.dns.value.answers.map((a) =>
+        a.type === "MX" ? { ...a, status: "timeout", records: [] } : a),
+    }, "partial"],
+    ["/tools/sitemap/", "sitemap", {
+      ...examples.sitemap.value,
+      stop: "sitemap_unavailable",
+      maps: [{ ...examples.sitemap.value.maps[0], httpStatus: null, issue: "timeout", format: "", entries: 0 }],
+    }, "partial"],
   ];
-  for (const [path, prefix, report] of cases) {
+  for (const [path, prefix, report, outcome = "complete"] of cases) {
     await page.route(
       "**/api/v1/check",
       (route) => route.fulfill({ json: report }),
@@ -192,11 +222,10 @@ try {
       [
         "check_start",
         prefix + "_start",
-        ...(report.stop === "complete"
-          ? ["check_result", prefix + "_result"]
-          : ["check_error"]),
+        ...(outcome === "error" ? ["check_error"] : ["check_result", prefix + "_result"]),
       ],
     );
+    for (const call of calls.slice(2)) assert.equal(call[3].outcome, outcome);
     assert.ok(!JSON.stringify(calls).includes("marker"));
   }
   assert.equal(await page.isVisible("#analytics"), false);

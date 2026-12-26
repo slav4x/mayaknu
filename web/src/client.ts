@@ -1,5 +1,5 @@
 import { dnsSummary } from "./dns-report";
-import { checkStarted, goal } from "./metrika";
+import { checkFinished, checkStarted, goal, reportOutcome } from "./metrika";
 import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
 import { tools } from "./tools";
@@ -153,7 +153,7 @@ function setup() {
       if (controller.signal.aborted) return;
       out.replaceChildren();
       if (!result.data) {
-        goal("check_error", form.dataset.kind, "error");
+        checkFinished(kind, "error");
         out.dataset.tone = "bad";
         out.textContent = result.error;
         return;
@@ -172,14 +172,7 @@ function setup() {
             transfer = link.dataset.checkTarget ?? "";
         };
       }
-      if (data.stop === "complete")
-        goal("check_result", form.dataset.kind, "complete");
-      else
-        goal(
-          "check_error",
-          form.dataset.kind,
-          data.stop === "partial" || steps?.length ? "partial" : "error",
-        );
+      checkFinished(kind, reportOutcome(data));
       const closed = out.querySelectorAll("details:not([open])");
       closed.forEach((el) => el.setAttribute("open", ""));
       const summary =
@@ -330,10 +323,10 @@ function setup() {
         }
       }
     } catch {
-      if (!controller.signal.aborted)
-        goal("check_error", form.dataset.kind, "error");
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
+        checkFinished(kind, "error");
         out.textContent = interrupted;
+      }
     } finally {
       if (!controller.signal.aborted) {
         button.disabled = false;

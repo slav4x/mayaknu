@@ -1,3 +1,4 @@
+import type { CheckResponse } from "./generated/api/types.gen";
 import { auditPath, tools } from "./tools";
 const noticeKey = "mayaknu.cookieNotice.v1";
 const id = 115193251;
@@ -77,10 +78,11 @@ type Goal =
   | "tool_switch"
   | "result_copy"
   | "new_domain_check";
+type Outcome = "complete" | "partial" | "error";
 export function goal(
   name: Goal,
   kind: string | undefined,
-  outcome?: "complete" | "partial" | "error",
+  outcome?: Outcome,
 ) {
   if (optedOut || !kind || (kind !== "audit" && !tools.some((t) => t[2] === kind))) return;
   const page_id = location.pathname === auditPath
@@ -105,6 +107,21 @@ export function checkStarted(kind: string | undefined, url: URL) {
   const host = url.hostname.replace(/\.$/, "").replace(/^www\./, "");
   if (lastHost && lastHost !== host) goal("new_domain_check", kind);
   lastHost = host;
+}
+
+export function reportOutcome(data: CheckResponse): Outcome {
+  if (data.stop === "complete") return "complete";
+  if ("steps" in data && data.steps.length) return "partial";
+  if (data.kind === "dns" && data.stop === "partial") return "partial";
+  if (data.kind === "robots-txt" && data.httpStatus !== null) return "partial";
+  if (data.kind === "sitemap" &&
+      (data.robotsStatus !== null || data.maps.some((map) => map.httpStatus !== null)))
+    return "partial";
+  return "error";
+}
+
+export function checkFinished(kind: string, outcome: Outcome) {
+  goal(outcome === "error" ? "check_error" : "check_result", kind, outcome);
 }
 
 document.addEventListener("click", (event) => {
