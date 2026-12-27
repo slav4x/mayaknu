@@ -1,4 +1,5 @@
 ShortTitle Как проверить Sitemap
+Published 2026-12-21
 
 # Как найти и проверить sitemap.xml сайта
 

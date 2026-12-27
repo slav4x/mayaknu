@@ -7,7 +7,14 @@ try {
     javaScriptEnabled: false,
   });
   const xml = await (await page.request.get("/sitemap.xml")).text();
-  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  const entries = await page.evaluate((source) => {
+    const sitemap = new DOMParser().parseFromString(source, "application/xml");
+    return Array.from(sitemap.querySelectorAll("url"), (entry) => [
+      entry.querySelector("loc").textContent,
+      Array.from(entry.querySelectorAll("lastmod"), (date) => date.textContent),
+    ]);
+  }, xml);
+  const urls = entries.map(([url]) => url);
   assert.equal(urls.length, 61);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
@@ -82,7 +89,7 @@ try {
   const titles = new Set();
   const descriptions = new Set();
   let count = 0;
-  for (const url of urls) {
+  for (const [url, lastmod] of entries) {
     const { pathname } = new URL(url);
     assert.equal((await page.goto(pathname)).status(), 200);
     if (pathname === "/") {
@@ -103,6 +110,8 @@ try {
     const nodes = doc["@graph"];
     assert.equal(new Set(nodes.map((n) => n["@id"])).size, nodes.length);
     const byType = (type) => nodes.find((n) => n["@type"] === type);
+    const post = byType("BlogPosting");
+    assert.deepEqual(lastmod, post ? [post.dateModified ?? post.datePublished] : [], url);
     const h1 = await page.locator("h1").textContent();
     const current = nodes.find((n) => n["@id"] === url + "#page");
     assert.equal(current.name, h1);
@@ -299,12 +308,23 @@ try {
         main.author.name,
         await page.locator(".byline a").textContent(),
       );
-      assert.equal(
-        main.datePublished ?? null,
-        (await page.locator("time").first().count())
-          ? await page.locator("time").first().getAttribute("datetime")
-          : null,
+      assert.ok(main.datePublished, pathname);
+      assert.deepEqual(
+        await page.locator(".byline time").evaluateAll((times) => times.map((time) => time.dateTime)),
+        [main.datePublished, main.dateModified].filter(Boolean),
+        pathname,
       );
+      for (const [field, expected] of [["published", main.datePublished], ["modified", main.dateModified]]) {
+        assert.deepEqual(
+          await page.locator(`meta[property="article:${field}_time"]`).evaluateAll((tags) => tags.map((tag) => tag.content)),
+          expected ? [expected] : [],
+          pathname,
+        );
+      }
+      if ([...speedArticles, ...whoisArticles, ...sitemapArticles, ...robotsArticles].includes(pathname))
+        assert.equal(main.datePublished, "2026-12-21", pathname);
+      if (reportArticles.includes(pathname) && !latestArticles.includes(pathname))
+        assert.equal(main.dateModified, "2026-12-26", pathname);
       assert.match(main.timeRequired, /^PT[1-9]\d*M$/);
       if (latestArticles.includes(pathname)) assert.equal(main.datePublished, "2026-12-26");
       if (
@@ -315,12 +335,6 @@ try {
         ].includes(pathname)
       ) {
         assert.equal(main.datePublished, "2026-12-18");
-        assert.equal(
-          await page
-            .locator('meta[property="article:published_time"]')
-            .getAttribute("content"),
-          main.datePublished,
-        );
       }
     } else if (pathname === "/audit/") {
       assert.equal(main["@type"], "WebApplication");

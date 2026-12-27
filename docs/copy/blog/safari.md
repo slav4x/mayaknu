@@ -3,6 +3,7 @@ Title Safari не открывает сайты на Mac и iPhone — что д
 Description Сравните обычное и частное окно Safari. Проверьте сеанс входа, расширения и данные одного сайта отдельно на Mac и iPhone.
 ShortTitle Сайты в Safari
 Published 2026-12-19T04:10:11+07:00
+Modified 2026-12-20
 
 # Почему в Safari не открываются сайты
 

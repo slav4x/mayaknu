@@ -1,4 +1,5 @@
 ShortTitle Проверить robots.txt
+Published 2026-12-21
 
 # Как проверить robots.txt сайта
 

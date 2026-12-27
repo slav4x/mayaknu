@@ -3,7 +3,7 @@ Title DNS_PROBE_FINISHED_NXDOMAIN — как исправить ошибку | �
 Description Что означает NXDOMAIN в Chrome, как проверить имя домена и отличить ошибку в ссылке от проблемы DNS. Отдельные шаги для посетителя и владельца сайта.
 ShortTitle Ошибка NXDOMAIN
 Published 2026-12-19T04:10:11+07:00
-Modified 2026-12-21
+Modified 2026-12-22
 
 # DNS_PROBE_FINISHED_NXDOMAIN — что означает ошибка и как её исправить
 

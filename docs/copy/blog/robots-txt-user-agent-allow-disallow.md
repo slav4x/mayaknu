@@ -1,4 +1,5 @@
 ShortTitle Правила Allow и Disallow
+Published 2026-12-21
 
 # Как работают User-agent, Allow и Disallow в robots.txt
 

@@ -1,5 +1,6 @@
 ShortTitle Ошибка 500
 Published 2026-12-21
+Modified 2026-12-22
 
 # Ошибка 500 Internal Server Error. Что это значит и как исправить
 

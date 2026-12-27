@@ -1,4 +1,5 @@
 ShortTitle Отправить Sitemap поисковикам
+Published 2026-12-21
 
 # Как отправить Sitemap в Яндекс Вебмастер и Google Search Console
 

@@ -3,6 +3,7 @@ Title Как проверить SPF и DMARC домена по DNS и загол
 Description Где искать SPF и DMARC, как распознать конфликт двух SPF-записей и почему письмо может не пройти DMARC даже при успешной проверке SPF.
 ShortTitle SPF и DMARC
 Published 2026-12-19T15:06:36+07:00
+Modified 2026-12-20
 
 # Как проверить SPF и DMARC домена
 
