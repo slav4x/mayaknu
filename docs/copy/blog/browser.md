@@ -3,7 +3,7 @@ Title Сайт не открывается в одном браузере — ч
 Description Сравните обычное и приватное окно, проверьте расширения и данные сайта. Узнайте, что сделать, если в другом браузере ссылка работает.
 ShortTitle Сбой в браузере
 Published 2026-12-19T04:10:11+07:00
-Modified 2026-12-20
+Modified 2026-12-27
 
 # Почему не открываются сайты в одном браузере
 
@@ -37,8 +37,12 @@ Modified 2026-12-20
 
 ## Что означает текст ошибки
 
-- `ERR_NAME_NOT_RESOLVED` или `DNS_PROBE_FINISHED_NXDOMAIN` — [проверьте разрешение имени](/blog/dns-probe-finished-nxdomain/).
-- Предупреждение о сертификате — [сверьте адрес и срок действия](/tools/ssl/). Не обходите предупреждение.
+- [ERR_NAME_NOT_RESOLVED](/blog/err-name-not-resolved/) — сравните поиск имени в браузере и через внешний DNS. Для [DNS_PROBE_FINISHED_NXDOMAIN](/blog/dns-probe-finished-nxdomain/) проверьте, существует ли запрошенное имя.
+- [ERR_TIMED_OUT и ERR_CONNECTION_TIMED_OUT](/blog/err-connection-timed-out/) — посмотрите, на каком этапе истекло время ожидания.
+- [ERR_CONNECTION_REFUSED](/blog/err-connection-refused/) — браузер получил отказ при подключении. Проверьте адрес, включая `https://` и имя поддомена.
+- [ERR_CONNECTION_RESET](/blog/err-connection-reset/) — соединение сброшено. При [ERR_CONNECTION_CLOSED](/blog/err-connection-closed/) оно закрылось раньше, чем браузер смог загрузить страницу.
+- [ERR_SSL_PROTOCOL_ERROR](/blog/err-ssl-protocol-error/) — начните с проверки адреса HTTPS. При [ERR_CERT_AUTHORITY_INVALID](/blog/err-cert-authority-invalid/) проверьте цепочку доверия. Не обходите предупреждение браузера.
+- Если браузер указывает на неверное имя или истёкший срок, [сверьте адрес и даты в сертификате](/tools/ssl/).
 - Страница появилась, но кнопки не работают — попробуйте чистый профиль без расширений. Если проблема повторяется, передайте поддержке версию браузера, адрес публичной страницы и действие, после которого возникает сбой.
 
 Пошаговые инструкции для конкретной программы есть в [справке Chrome](https://support.google.com/chrome/answer/6098869?hl=ru) и [руководстве Firefox](https://support.mozilla.org/ru/kb/osnovnye-sposoby-resheniya-problem).

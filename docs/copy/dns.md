@@ -64,6 +64,8 @@ NXDOMAIN означает, что запрошенное имя или цель 
 
 ## Как разобрать результат
 
+- Если браузер не находит адрес — [как проверить ERR_NAME_NOT_RESOLVED](/blog/err-name-not-resolved/).
+- Если после переезда старый IP виден только на одном компьютере — [как проверить и очистить кеш DNS в Windows](/blog/ochistit-kesh-dns/).
 - Для сайта — [как узнать IP домена](/blog/ip-domena/), [когда нужна CNAME вместо A](/blog/a-i-cname/) и [почему работает только версия с www](/blog/www-bez-www/).
 - После переноса — [сколько обновляется DNS](/blog/obnovlenie-dns/) и [что проверить на новом хостинге](/blog/smena-hostinga/).
 - Для почты — [приоритеты MX](/blog/mx-zapisi/) и [проверка SPF и DMARC](/blog/spf-dmarc/).

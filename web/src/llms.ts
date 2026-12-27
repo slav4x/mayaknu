@@ -24,6 +24,15 @@ function indexSection(site: URL, title: string, paths: readonly string[]) {
 export function llmsIndex(site: URL) {
   const guides = [
     "/blog/tehnicheskiy-audit-sayta/",
+    "/blog/err-connection-timed-out/",
+    "/blog/err-connection-reset/",
+    "/blog/err-name-not-resolved/",
+    "/blog/err-ssl-version-or-cipher-mismatch/",
+    "/blog/err-connection-refused/",
+    "/blog/ochistit-kesh-dns/",
+    "/blog/err-cert-authority-invalid/",
+    "/blog/err-ssl-protocol-error/",
+    "/blog/err-connection-closed/",
     "/blog/site-ne-otkryvaetsya/",
     "/blog/dns-probe-finished-nxdomain/",
     "/blog/oshibka-403/",
