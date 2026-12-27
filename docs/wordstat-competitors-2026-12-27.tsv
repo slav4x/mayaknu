@@ -1,0 +1,183 @@
+host	queries_top10	queries_top3	queries_rank1	phrases
+remontka.pro	18	11	9	err connection reset | err connection timed out | dns probe finished nxdomain | err ssl version or cipher mismatch | err ssl protocol error | net err cert authority invalid | net err cert date invalid | подключение не защищено | подключение не защищено как исправить | не удается получить доступ к сайту | err timed out | err connection closed | этот сайт не может обеспечить безопасное соединение | код ошибки err ssl version or cipher mismatch | err cert authority invalid | как очистить кэш dns | ipconfig flushdns | err network changed
+timeweb.com	18	7	2	err connection timed out | err ssl version or cipher mismatch | err ssl protocol error | net err cert authority invalid | net err cert date invalid | подключение не защищено | проверка ssl сертификата | проверка whois домена | проверка домена | как узнать хостинг сайта | ошибка 500 на сайте что это означает | err timed out | не удается установить соединение с сайтом | этот сайт не может обеспечить безопасное соединение | код ошибки err ssl version or cipher mismatch | проверка битых ссылок на сайте | проверка доступности домена | почему сайт не индексируется
+enterno.io	15	8	1	err connection reset | err connection refused | err name not resolved | net err cert authority invalid | net err cert date invalid | проверка ssl сертификата | проверка whois домена | проверка dns записей домена | err connection closed | бесплатный аудит сайта онлайн | проверка битых ссылок на сайте | проверка доступности домена | как очистить кэш dns | валидатор микроразметки | проверка микроразметки
+support.google.com	15	6	2	err connection timed out | err connection refused | err name not resolved | net err cert authority invalid | net err cert date invalid | подключение не защищено как исправить | не удается получить доступ к сайту | err timed out | код ошибки err connection reset | err connection closed | не удается установить соединение с сайтом | этот сайт не может обеспечить безопасное соединение | err cert authority invalid | err network changed | почему сайт не индексируется
+nic.ru	11	8	2	err connection timed out | dns probe finished nxdomain | подключение не защищено | подключение не защищено как исправить | не удается получить доступ к сайту | проверка whois домена | проверка домена | err timed out | не удается установить соединение с сайтом | этот сайт не может обеспечить безопасное соединение | технический аудит сайта
+securitylab.ru	11	3	1	err connection timed out | err connection refused | err ssl version or cipher mismatch | err ssl protocol error | net err cert authority invalid | net err cert date invalid | подключение не защищено как исправить | err timed out | код ошибки err ssl version or cipher mismatch | err cert authority invalid | как очистить кэш dns
+hi-tech.mail.ru	8	2	0	net err cert authority invalid | подключение не защищено | подключение не защищено как исправить | почему не открывается сайт | не удается получить доступ к сайту | ошибка 500 на сайте что это означает | не удается установить соединение с сайтом | err cert authority invalid
+help.sweb.ru	7	3	1	err connection timed out | dns probe finished nxdomain | подключение не защищено | подключение не защищено как исправить | ошибка 500 на сайте что это означает | err timed out | этот сайт не может обеспечить безопасное соединение
+pr-cy.ru	7	3	1	проверка ssl сертификата | проверить доступность сайта | проверка сайта на ошибки | бесплатный аудит сайта онлайн | проверка индексации сайта в яндексе | как проверить индексацию сайта | проверка битых ссылок на сайте
+youtube.com	6	0	0	err connection reset | err name not resolved | err ssl version or cipher mismatch | код ошибки err ssl version or cipher mismatch | err cert authority invalid | err network changed
+reg.ru	5	5	2	проверка ssl сертификата | проверка whois домена | проверка домена | проверка dns записей домена | проверка доступности домена
+2whois.ru	5	3	2	проверка ssl сертификата | проверить доступность сайта | проверка whois домена | проверка домена | проверка dns записей домена
+101ip.ru	5	1	1	проверить доступность сайта | проверка whois домена | проверка dns записей домена | проверка доступности домена | проверка dkim
+help.reg.ru	4	2	1	err connection timed out | dns probe finished nxdomain | как узнать хостинг сайта | err timed out
+yandex.ru	4	2	1	код ошибки err connection reset | err cert authority invalid | валидатор микроразметки | проверка микроразметки
+winitpro.ru	4	2	0	err ssl version or cipher mismatch | err ssl protocol error | этот сайт не может обеспечить безопасное соединение | код ошибки err ssl version or cipher mismatch
+statuser.cloud	4	1	1	dns probe finished nxdomain | проверка ssl сертификата | почему не открывается сайт | err timed out
+habr.com	4	1	0	проверить доступность сайта | err cert authority invalid | технический аудит сайта | валидатор микроразметки
+help-wifi.com	4	1	0	err connection reset | dns probe finished nxdomain | подключение не защищено | err network changed
+pulsescan.ru	4	1	0	проверка сайта на ошибки | бесплатный аудит сайта онлайн | технический аудит сайта | проверка битых ссылок на сайте
+dzen.ru	4	0	0	err ssl version or cipher mismatch | код ошибки err connection reset | err connection closed | код ошибки err ssl version or cipher mismatch
+mywebpc.ru	4	0	0	err connection reset | err ssl version or cipher mismatch | err connection closed | err network changed
+browser.yandex.ru	3	3	1	почему не открывается сайт | не удается установить соединение с сайтом | этот сайт не может обеспечить безопасное соединение
+webmaster.yandex.ru	3	3	1	проверка индексации сайта в яндексе | валидатор микроразметки | проверка микроразметки
+lumpics.ru	3	1	1	err name not resolved | err timed out | err connection closed
+cloud4box.com	3	1	0	net err cert authority invalid | подключение не защищено | как узнать хостинг сайта
+webnames.ru	3	1	0	проверка whois домена | проверка домена | проверка доступности домена
+adlook.me	3	0	0	проверка индексации сайта в яндексе | как проверить индексацию сайта | проверка микроразметки
+hoster.ru	3	0	0	проверка домена | как узнать хостинг сайта | проверка dns записей домена
+roiseo.ru	3	0	0	не удается установить соединение с сайтом | бесплатный аудит сайта онлайн | проверка битых ссылок на сайте
+skillbox.ru	3	0	0	не удается получить доступ к сайту | ошибка 500 на сайте что это означает | ipconfig flushdns
+sweb.ru	3	0	0	проверка whois домена | проверка домена | проверка доступности домена
+validator.schema.org	2	2	2	валидатор микроразметки | проверка микроразметки
+b2b.yandex.ru	2	2	1	проверка индексации сайта в яндексе | как проверить индексацию сайта
+developers.google.com	2	2	0	валидатор микроразметки | проверка микроразметки
+ihc.ru	2	2	0	подключение не защищено | подключение не защищено как исправить
+ivankornev.com	2	2	0	не удается получить доступ к сайту | не удается установить соединение с сайтом
+vkvideo.ru	2	2	0	err connection reset | код ошибки err connection reset
+blog.skillfactory.ru	2	1	1	не удается получить доступ к сайту | ошибка 500 на сайте что это означает
+site-alarm.com	2	1	1	проверка сайта на ошибки | проверка микроразметки
+whois.ru	2	1	1	проверка whois домена | проверка домена
+2ip.io	2	1	0	как узнать хостинг сайта | проверка dns записей домена
+3v-host.com	2	1	0	err connection refused | err name not resolved
+alexhost.com	2	1	0	net err cert authority invalid | net err cert date invalid
+analito.ru	2	1	0	бесплатный аудит сайта онлайн | проверка битых ссылок на сайте
+bisv.ru	2	1	0	err ssl protocol error | net err cert date invalid
+dnschecker.org	2	1	0	проверка dns записей домена | проверка dkim
+ispmanager.ru	2	1	0	ошибка 500 на сайте что это означает | как очистить кэш dns
+rechecker.ru	2	1	0	проверка сайта на ошибки | проверка dkim
+ru.wikihow.com	2	1	0	не удается получить доступ к сайту | как очистить кэш dns
+vds.guru	2	1	0	err connection refused | на сайте возникла критическая ошибка wordpress
+ava.hosting	2	0	0	err connection refused | net err cert date invalid
+cinar.ru	2	0	0	проверка индексации сайта в яндексе | как проверить индексацию сайта
+connect.atlas-go.pro	2	0	0	err connection refused | код ошибки err connection reset
+cryptopro.ru	2	0	0	err ssl version or cipher mismatch | код ошибки err ssl version or cipher mismatch
+emaro-ssl.ru	2	0	0	err ssl protocol error | этот сайт не может обеспечить безопасное соединение
+help-wifi.ru	2	0	0	err connection reset | подключение не защищено
+insales.ru	2	0	0	подключение не защищено как исправить | ошибка 500 на сайте что это означает
+internet-technologies.ru	2	0	0	err ssl version or cipher mismatch | код ошибки err ssl version or cipher mismatch
+kinsta.com	2	0	0	err connection reset | err ssl protocol error
+labrika.ru	2	0	0	проверка сайта на ошибки | технический аудит сайта
+lifehacker.ru	2	0	0	подключение не защищено | подключение не защищено как исправить
+rbc.ru	2	0	0	как узнать хостинг сайта | ошибка 500 на сайте что это означает
+rutube.ru	2	0	0	код ошибки err connection reset | этот сайт не может обеспечить безопасное соединение
+seo-crawler.ru	2	0	0	проверка сайта на ошибки | проверка битых ссылок на сайте
+seoflagman.pro	2	0	0	проверка индексации сайта в яндексе | как проверить индексацию сайта
+seolik.ru	2	0	0	бесплатный аудит сайта онлайн | проверка битых ссылок на сайте
+sitevisor.cloud	2	0	0	валидатор микроразметки | проверка микроразметки
+support.mozilla.org	2	0	0	почему не открывается сайт | не удается установить соединение с сайтом
+tr-page.yandex.ru	2	0	0	код ошибки err connection reset | как очистить кэш dns
+unisender.com	2	0	0	проверка индексации сайта в яндексе | как проверить индексацию сайта
+up-im.ru	2	0	0	почему не открывается сайт | на сайте возникла критическая ошибка wordpress
+vzlet.media	2	0	0	как проверить индексацию сайта | валидатор микроразметки
+wiki.merionet.ru	2	0	0	как очистить кэш dns | ipconfig flushdns
+blog.froxy.com	1	1	1	не удается получить доступ к сайту
+geopinger.net	1	1	1	проверить доступность сайта
+hostinghub.ru	1	1	1	как узнать хостинг сайта
+learn.microsoft.com	1	1	1	ipconfig flushdns
+roswebconsult.ru	1	1	1	технический аудит сайта
+sergeev.studio	1	1	1	на сайте возникла критическая ошибка wordpress
+bolshoyvopros.ru	1	1	0	err name not resolved
+fastfox.pro	1	1	0	на сайте возникла критическая ошибка wordpress
+journal.topvisor.com	1	1	0	как проверить индексацию сайта
+lesta.ru	1	1	0	как очистить кэш dns
+mediaten.ru	1	1	0	бесплатный аудит сайта онлайн
+mxtoolbox.com	1	1	0	проверка dkim
+ping-admin.com	1	1	0	проверить доступность сайта
+racurs.agency	1	1	0	почему сайт не индексируется
+ru.wikipedia.org	1	1	0	ipconfig flushdns
+serverspace.ru	1	1	0	err ssl protocol error
+support.kaspersky.ru	1	1	0	ipconfig flushdns
+tzmonster.pro	1	1	0	почему сайт не индексируется
+1bx.host	1	0	0	ipconfig flushdns
+2domains.ru	1	0	0	dns probe finished nxdomain
+antibot24.ru	1	0	0	err connection closed
+ashmanov.com	1	0	0	технический аудит сайта
+atwinta.ru	1	0	0	почему не открывается сайт
+avanta-telecom.ru	1	0	0	почему не открывается сайт
+be1.ru	1	0	0	бесплатный аудит сайта онлайн
+blog.promopult.ru	1	0	0	ошибка 500 на сайте что это означает
+cloudways.com	1	0	0	err connection closed
+codeless.co	1	0	0	err name not resolved
+compmaster.site	1	0	0	net err cert date invalid
+cyber.sports.ru	1	0	0	подключение не защищено как исправить
+developer.donnoval.ru	1	0	0	ipconfig flushdns
+digitalimpuls.ru	1	0	0	почему не открывается сайт
+dkimvalidator.com	1	0	0	проверка dkim
+dmarcly.com	1	0	0	проверка dkim
+era.host	1	0	0	на сайте возникла критическая ошибка wordpress
+eurobyte.ru	1	0	0	технический аудит сайта
+firstvds.ru	1	0	0	как узнать хостинг сайта
+freecodecamp.org	1	0	0	ipconfig flushdns
+gb.ru	1	0	0	ошибка 500 на сайте что это означает
+go.lightnode.com	1	0	0	проверка доступности домена
+help.mgts.ru	1	0	0	почему не открывается сайт
+help.senler.ru	1	0	0	err connection refused
+high-cloud.ru	1	0	0	проверка ssl сертификата
+hosting.estate	1	0	0	код ошибки err connection reset
+hostpro.by	1	0	0	dns probe finished nxdomain
+hostwinds.ru	1	0	0	err ssl protocol error
+htmltool.ru	1	0	0	проверка микроразметки
+ic-tech.ru	1	0	0	технический аудит сайта
+ichip.ru	1	0	0	dns probe finished nxdomain
+itseo.pro	1	0	0	валидатор микроразметки
+journal.sweb.ru	1	0	0	как узнать хостинг сайта
+kalinkindev.ru	1	0	0	на сайте возникла критическая ошибка wordpress
+kokoc.com	1	0	0	почему сайт не индексируется
+leaderssl.ru	1	0	0	проверка ssl сертификата
+lite.host	1	0	0	dns probe finished nxdomain
+mail-tester.com	1	0	0	проверка dkim
+megagroup.ru	1	0	0	проверка индексации сайта в яндексе
+mikeandco.ru	1	0	0	на сайте возникла критическая ошибка wordpress
+molotilo.digital	1	0	0	валидатор микроразметки
+monitorus.ru	1	0	0	проверить доступность сайта
+monovm.com	1	0	0	err connection reset
+multilogin.com	1	0	0	err connection closed
+my.adminvps.ru	1	0	0	на сайте возникла критическая ошибка wordpress
+ocomp.info	1	0	0	err connection reset
+onoutbukax.ru	1	0	0	err connection closed
+operavps.com	1	0	0	err name not resolved
+otvet.mail.ru	1	0	0	код ошибки err connection reset
+partitionwizard.com	1	0	0	err network changed
+pikabu.ru	1	0	0	код ошибки err ssl version or cipher mismatch
+pixelplus.ru	1	0	0	технический аудит сайта
+powerdmarc.com	1	0	0	проверка dkim
+products.aspose.app	1	0	0	проверка битых ссылок на сайте
+prufen.ru	1	0	0	err network changed
+puzat.ru	1	0	0	почему сайт не индексируется
+r01.ru	1	0	0	проверить доступность сайта
+remontcompa.ru	1	0	0	err timed out
+rush-analytics.ru	1	0	0	технический аудит сайта
+ruweb.net	1	0	0	проверка доступности домена
+sape.ru	1	0	0	проверка микроразметки
+sdelaem.agency	1	0	0	проверка битых ссылок на сайте
+selectel.ru	1	0	0	проверка доступности домена
+seohead.pro	1	0	0	почему сайт не индексируется
+serpmax.ru	1	0	0	проверка индексации сайта в яндексе
+sitechecker.pro	1	0	0	проверка сайта на ошибки
+sprinthost.ru	1	0	0	проверка домена
+ssldragon.com	1	0	0	net err cert date invalid
+stackoverflow.com	1	0	0	err network changed
+support.kontur.ru	1	0	0	не удается получить доступ к сайту
+support.yclients.ru	1	0	0	как очистить кэш dns
+synay.net	1	0	0	на сайте возникла критическая ошибка wordpress
+systembooster.minitool.com	1	0	0	err network changed
+techtrendforge.ru	1	0	0	err connection refused
+the.hosting	1	0	0	err ssl protocol error
+timbrica.com	1	0	0	проверка ssl сертификата
+timeweb.cloud	1	0	0	проверка whois домена
+uptimebot.ru	1	0	0	проверить доступность сайта
+valimail.com	1	0	0	проверка dkim
+videomost.ru	1	0	0	err connection timed out
+web-c.ru	1	0	0	как проверить индексацию сайта
+webfull.ru	1	0	0	проверка сайта на ошибки
+weboptimize.ru	1	0	0	почему сайт не индексируется
+wesma.agency	1	0	0	почему сайт не индексируется
+wikihow.com	1	0	0	err network changed
+workspace.ru	1	0	0	почему сайт не индексируется
+wpcraft.ru	1	0	0	на сайте возникла критическая ошибка wordpress
+wpoven.com	1	0	0	err name not resolved
+xseo.in	1	0	0	проверка dns записей домена
+youstable.com	1	0	0	ipconfig flushdns
