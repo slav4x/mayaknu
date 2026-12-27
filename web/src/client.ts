@@ -3,6 +3,7 @@ import { checkFinished, checkStarted, goal, reportOutcome } from "./metrika";
 import { copyButton } from "./report-ui";
 import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
+import { showDestination } from "./destination";
 import { auditPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
@@ -126,12 +127,25 @@ function setup() {
     out.append(el);
     return el;
   };
-  input.oninput = () => {
+  const expected = form.querySelector<HTMLInputElement>("#expected");
+  const comparison = expected?.closest("details");
+  const reset = () => {
     request?.abort();
     button.disabled = false;
     out.hidden = true;
     input.setCustomValidity("");
+    expected?.setCustomValidity("");
   };
+  input.oninput = reset;
+  if (expected && comparison) {
+    expected.oninput = reset;
+    comparison.ontoggle = () => {
+      if (!comparison.open && expected.value) {
+        expected.value = "";
+        reset();
+      }
+    };
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (button.disabled) return;
@@ -139,6 +153,13 @@ function setup() {
     if (!address) {
       input.setCustomValidity(errors.invalid_input);
       input.reportValidity();
+      return;
+    }
+    const desired = comparison?.open ? expected?.value.trim() : "";
+    const destination = desired ? parseAddress(desired)?.url : null;
+    if (desired && !destination && expected) {
+      expected.setCustomValidity(errors.invalid_input);
+      expected.reportValidity();
       return;
     }
     const { raw, url } = address;
@@ -175,6 +196,10 @@ function setup() {
         (data.kind === "availability" || data.kind === "http-status") &&
         finalStatus !== undefined && [403, 404, 500, 502, 503, 504].includes(finalStatus);
       renderReport(out, data, url.hostname);
+      if (destination) {
+        showDestination(out, data, destination);
+        goal("destination_compare", kind, reportOutcome(data));
+      }
       for (const link of out.querySelectorAll<HTMLAnchorElement>("a[data-check-target]")) {
         link.onclick = (event) => {
           if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
@@ -262,6 +287,7 @@ function setup() {
         const root = new URL(last.url).origin + "/";
         if (root !== url.href)
           action("Проверить главную · " + new URL(root).hostname, () => {
+            if (expected) expected.value = "";
             input.value = root;
             form.requestSubmit();
           });

@@ -73,6 +73,7 @@ document.addEventListener("astro:page-load", () => {
 });
 
 type Goal =
+  | "destination_compare"
   | "article_tool_click"
   | "check_start"
   | "check_result"

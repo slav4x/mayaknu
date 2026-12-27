@@ -115,6 +115,33 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#target")?.value === "https://example.org/news.xml",
   );
+  await page.click(".expected summary");
+  const expectedAddress = page.locator("#expected");
+  await expectedAddress.fill("https://example.org/catalog/?private=hidden#section");
+  report = { ...examples.missing.value, kind: "redirects" };
+  const submitRedirect = async () => {
+    const sent = page.waitForRequest("**/api/v1/check");
+    await page.click("form button");
+    assert.deepEqual((await sent).postDataJSON(), {kind:"redirects", target:"https://example.org/news.xml"});
+    await page.waitForSelector("form button:enabled");
+  };
+  await submitRedirect();
+  const destination = page.locator(".destination");
+  assert.match(await destination.innerText(), /другой адрес · HTTP 404/);
+  assert.doesNotMatch(await destination.innerText(), /private|hidden|section/);
+  const missing = report;
+  report = { ...missing, steps: missing.steps.map((step, index) => index ? { ...step, status: 200 } : step) };
+  await submitRedirect();
+  assert.match(await destination.innerText(), /другой адрес · HTTP 200/);
+  assert.equal(await page.locator("#result").getAttribute("data-tone"), "bad");
+  report = missing;
+  await expectedAddress.fill("https://EXAMPLE.org/?private=hidden");
+  await submitRedirect();
+  assert.match(await destination.innerText(), /Адрес совпал · HTTP 404/);
+  assert.equal(await destination.getAttribute("data-tone"), "bad");
+  report = examples.cycle.value;
+  await submitRedirect();
+  assert.match(await destination.innerText(), /не подтверждён/);
   await page.goto("/tools/whois/");
   await page.fill("#target", "example.org");
   for (const [status, stop, heading] of [

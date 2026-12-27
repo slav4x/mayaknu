@@ -80,6 +80,12 @@ const blogTopics=[
 <div class="bar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
 <input class="ym-disable-keys" id="target" placeholder={example} inputmode="url" aria-label={label} aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span aria-hidden="true">→</span></button></div>
+{formKind==='redirects'&&<details class="expected">
+<summary>Сравнить с ожидаемым адресом</summary>
+<label for="expected">Куда должна вести ссылка</label>
+<input id="expected" class="ym-disable-keys" placeholder="https://example.com/catalog/" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2048"/>
+<small>Сравним протокол, домен и путь. Параметры и фрагмент не учитываются.</small>
+</details>}
 <small id="hint">Публичные ссылки без секретных параметров · <a href="/privacy/">Как используются данные</a></small>
 <noscript>Для проверки включите JavaScript.</noscript>
 </form>

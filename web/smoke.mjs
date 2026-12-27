@@ -127,7 +127,7 @@ try {
         )
       ), true);
     }
-    await page.fill("input", target);
+    await page.fill("#target", target);
     const response = page.waitForResponse("**/api/v1/check");
     await page.click("form button");
     const result = await response;
