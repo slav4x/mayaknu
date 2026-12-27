@@ -1,3 +1,15 @@
+#result:not([hidden]) + article .audit-example {
+  display: none;
+}
+article:has(.audit-example) {
+  max-width: 700px;
+}
+#result[hidden] + article:has(.audit-example) {
+  margin-top: 0;
+}
+.audit-example h2 {
+  margin-top: 24px;
+}
 .audit-head,
 .audit-actions {
   display: flex;

@@ -408,7 +408,11 @@ try {
   assert.equal(await page.locator("header a[aria-current=page]").textContent(), "Аудит сайта");
   const runAudit = page.getByRole("button", { name: "Запустить аудит" });
   await page.waitForFunction((value) => document.querySelector("#target").value === value, address);
+  const sample = page.locator("article .audit-example");
+  assert.ok(await sample.isVisible());
+  assert.equal(await sample.locator("figure img").getAttribute("src"), "/reports/audit-wp.png");
   await runAudit.click();
+  assert.ok(await sample.isHidden());
   const audit = page.locator("#result");
   const progress = audit.getByRole("status");
   await progress.filter({ hasText: "Получено 8 из 9" }).waitFor();
@@ -461,6 +465,7 @@ try {
   await whoisRetry.click();
   await progress.filter({ hasText: "Получено 9 из 9" }).waitFor();
   assert.equal(requests.length, 8);
+  assert.ok(await sample.isHidden());
   assert.deepEqual(requests.at(-1), { kind: "whois", target: "example.org" });
   assert.equal(await outcomes.nth(7).innerText(), "Домен зарегистрирован");
   assert.ok(await copyAudit.isVisible());

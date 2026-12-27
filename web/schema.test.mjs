@@ -78,7 +78,7 @@ try {
   assert.deepEqual(fullPages.sort(), publicContent.sort());
   assert.ok(fullText.includes(origin + "/blog/site-ne-otkryvaetsya/#support-template"));
   assert.ok(fullText.includes("```text\nResolve-DnsName example.com -Type A"));
-  assert.doesNotMatch(fullText, /data-copy-label|<pre\b|<dl\b/);
+  assert.doesNotMatch(fullText, /data-copy-label|<section|<pre\b|<dl\b/);
   assert.ok(
     (await (await page.request.get("/robots.txt")).text()).includes(
       "Sitemap: " + origin + "/sitemap.xml",
@@ -141,7 +141,7 @@ try {
       if (href.startsWith("/"))
         assert(urls.includes(origin + new URL(href, origin).pathname), href);
     }
-    if (reportArticles.includes(pathname)) {
+    if (reportArticles.includes(pathname) || pathname === "/audit/") {
       const figures = page.locator("article figure");
       assert.ok(await figures.count(), pathname);
       assert.equal(await figures.locator("a, button").count(), 0);

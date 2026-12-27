@@ -48,6 +48,7 @@ function fullPage(site: URL, path: string) {
   const url = new URL(path, site);
   const { formKind, lead, markdown } = content(path);
   const body = (formKind ? `${lead}\n\n${markdown}` : markdown)
+    .replace(/^<section class="audit-example">|^<\/section>$/gm, "")
     .replace(/<pre\b[^>]*><code\b[^>]*>([\s\S]*?)<\/code><\/pre>/g, "```text\n$1\n```")
     .replace(/<dl\b[^>]*>([\s\S]*?)<\/dl>/g, (_, list: string) =>
       Array.from(list.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g),

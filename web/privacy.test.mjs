@@ -14,7 +14,8 @@ try {
     const origin = new URL(req.url()).origin;
     if (origin !== baseURL && origin !== localhost) thirdParty.add(origin);
   });
-  page.on("response", (resp) => responses.push(resp.headerValue("set-cookie")));
+  const collectCookie = (resp) => responses.push(resp.headerValue("set-cookie"));
+  page.on("response", collectCookie);
   const xml = await (await page.request.get("/sitemap.xml")).text();
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
@@ -93,6 +94,8 @@ try {
   });
   await page.locator('header a[href="/audit/"]').click();
   await page.waitForURL(localhost + "/audit/");
+  await page.locator(".audit-example img").evaluate((image) => image.decode());
+  page.off("response", collectCookie);
   assert.deepEqual(await page.evaluate(() => window.calls), []);
   assert.equal((await ctx.cookies()).length, 0);
   assert((await Promise.all(responses)).every((h) => h === null));
