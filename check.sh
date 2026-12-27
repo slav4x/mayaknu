@@ -17,6 +17,7 @@ cd web
 node schema.test.mjs
 node metrika.test.mjs
 node reports.test.mjs
+node batch.test.mjs
 fresh_api
 node privacy.test.mjs
 fresh_api

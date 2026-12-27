@@ -706,6 +706,12 @@
                                   "sitemapindex"
                                 ]
                               },
+                              "sampleUrls": {
+                                "description": "До пяти адресов страниц без параметров для ручного выбора. Ссылки не запрашивались.",
+                                "type": "array",
+                                "maxItems": 5,
+                                "items": { "type": "string" }
+                              },
                               "entries": {
                                 "type": "integer",
                                 "minimum": 0
@@ -1429,6 +1435,7 @@
                           "httpStatus": 200,
                           "format": "urlset",
                           "entries": 35,
+                          "sampleUrls": ["https://example.org/item/1", "https://example.org/item/2"],
                           "issue": ""
                         },
                         {

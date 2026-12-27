@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 71);
+  assert.equal(urls.length, 72);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -32,6 +32,7 @@ try {
   ]);
   const latestArticles = [...guides.keys()];
   const updatedArticles = [
+    "/blog/smena-hostinga/", "/blog/www-bez-www/",
     "/blog/browser/", "/blog/https/", "/blog/obnovlenie-dns/",
     "/blog/site-ne-otkryvaetsya/", "/blog/dns-probe-finished-nxdomain/", "/blog/oshibka-500/",
   ];
@@ -87,6 +88,7 @@ try {
   const indexLinks = [...indexText.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
   assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
   assert.ok(indexLinks.includes(origin + "/audit/"));
+  assert.ok(indexLinks.includes(origin + "/tools/batch/"));
   for (const path of [...latestArticles, ...december26]) assert.ok(indexLinks.includes(origin + path));
   for (const link of indexLinks) {
     assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
@@ -417,7 +419,7 @@ try {
   assert.equal(posts.length, 51);
   for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
-  assert.equal(count, 27);
+  assert.equal(count, 30);
   assert.equal(previews.size, urls.length);
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/tools/dns/");

@@ -6,7 +6,8 @@ import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from 
 import '../style.css'
 import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
-import {auditPath} from '../tools'
+import {auditPath,batchPath} from '../tools'
+import Batch from '../Batch.astro'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
 const home=path==='/', index=blogPage(path)
@@ -73,10 +74,10 @@ const blogTopics=[
 </nav>
 </header>
 <main>
-{formKind&&<section class:list={['hero',{home}]}>
+{formKind&&<section class:list={['hero',{home,'batch-page':path===batchPath}]}>
 {home&&<div class="sky" aria-hidden="true"><canvas></canvas><canvas></canvas></div>}
 <div class="intro"><h1>{h1}</h1><p>{lead}</p>
-<form class="ym-hide-content" data-kind={formKind} autocomplete="off">
+{path===batchPath?<Batch/>:<form class="ym-hide-content" data-kind={formKind} autocomplete="off">
 <div class="bar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
 <input class="ym-disable-keys" id="target" placeholder={example} inputmode="url" aria-label={label} aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
 <button disabled>{button}<span aria-hidden="true">→</span></button></div>
@@ -88,10 +89,10 @@ const blogTopics=[
 </details>}
 <small id="hint">Публичные ссылки без секретных параметров · <a href="/privacy/">Как используются данные</a></small>
 <noscript>Для проверки включите JavaScript.</noscript>
-</form>
+</form>}
 </div>
 </section>}
-{formKind&&<section class="ym-hide-content" id="result" aria-live={path===auditPath?undefined:'polite'} tabindex="-1" hidden></section>}
+{formKind&&path!==batchPath&&<section class="ym-hide-content" id="result" aria-live={path===auditPath?undefined:'polite'} tabindex="-1" hidden></section>}
 <article>
 {crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
 {!formKind&&<h1><ArticleHeadline title={h1}/></h1>}

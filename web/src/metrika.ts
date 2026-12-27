@@ -1,5 +1,5 @@
 import type { CheckResponse } from "./generated/api/types.gen";
-import { auditPath, tools } from "./tools";
+import { auditPath, siteTools as tools } from "./tools";
 const noticeKey = "mayaknu.cookieNotice.v1";
 const id = 115193251;
 type Counter = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -73,6 +73,8 @@ document.addEventListener("astro:page-load", () => {
 });
 
 type Goal =
+  | "batch_export"
+  | "batch_cancel"
   | "destination_compare"
   | "article_tool_click"
   | "check_start"

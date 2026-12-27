@@ -11,3 +11,9 @@ export const tools = [
   ["/tools/whois/", "WHOIS", "whois", "whois", "Проверка WHOIS"],
   ["/tools/speed/", "Скорость", "speed", "speed", "Проверка скорости сайта"],
 ] as const;
+
+export const batchPath = "/tools/batch/";
+export const siteTools = [
+  ...tools,
+  [batchPath, "Список URL", "batch", "batch", "Массовая проверка"],
+] as const;

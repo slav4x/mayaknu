@@ -1,0 +1,119 @@
+.batch-bar.bar {
+  display: block;
+  padding: 10px;
+  text-align: left;
+}
+.batch-bar textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 95px;
+  border: none;
+  border-radius: 9px;
+  outline-offset: -2px;
+  font: inherit;
+  padding: 7px 10px;
+}
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.batch-bar .batch-actions {
+  border-top: 1px solid #e8e9eb;
+  margin-top: 7px;
+  padding: 10px 0 0 10px;
+}
+.batch-bar small {
+  flex: 1 1 220px;
+  max-width: 325px;
+}
+.batch-bar button {
+  margin-left: auto;
+}
+#result.batch-results {
+  width: 100%;
+  text-align: left;
+  margin: 34px auto 0;
+}
+.batch-results :is(button, select) {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #dadce0;
+  background: white;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.batch-results h2 {
+  margin-right: auto;
+}
+.batch-results .batch-actions {
+  margin-bottom: 20px;
+}
+.batch-results td:last-child {
+  color: var(--accent);
+}
+.batch-results th {
+  white-space: nowrap;
+  font-size: 13px;
+  color: #656971;
+  font-weight: 550;
+}
+.batch-results td {
+  font-size: 14px;
+  min-width: 3ch;
+}
+.batch-results td:is(:first-child, :nth-child(5), :nth-child(6)) {
+  white-space: nowrap;
+}
+.batch-results td:nth-child(2),
+.batch-results td:nth-child(3),
+.batch-results td:nth-child(4),
+.batch-results td:last-child {
+  width: 20%;
+}
+@media (max-width: 800px) {
+  .batch-results thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .batch-results :is(table, tbody, tr) {
+    display: block;
+  }
+  .batch-results tr {
+    padding: 12px 0;
+    border-top: 1px solid #ddd;
+  }
+  .batch-results tr td:nth-child(n) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 8px;
+    border: 0;
+    padding: 4px 0;
+  }
+  .batch-results td::before {
+    content: attr(data-label);
+    color: #656971;
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .batch-bar button {
+    width: 100%;
+  }
+  .batch-bar .batch-actions {
+    padding-left: 0;
+  }
+  .batch-bar small {
+    padding-left: 8px;
+  }
+}
+.batch-results [hidden] {
+  display: none;
+}

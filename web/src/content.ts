@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { auditPath, tools } from "./tools";
+import { auditPath, siteTools as tools } from "./tools";
 import { Marked } from "marked";
 import seo from "../../docs/copy/seo.json";
 export const pages: Record<

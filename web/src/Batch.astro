@@ -1,0 +1,42 @@
+---
+import "./batch.css";
+---
+<form class="ym-hide-content" data-kind="batch" autocomplete="off">
+  <div class="bar batch-bar">
+    <textarea id="target" rows="4" class="ym-disable-keys" aria-label="Список адресов"
+      placeholder={'https://example.com/\nhttps://example.com/catalog/'} required
+      aria-describedby="batch-guide hint" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="batch-actions">
+      <small id="batch-guide">До 5 разных адресов. Второй столбец из таблицы — ожидаемый адрес.</small>
+      <button disabled>Проверить список<span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  <small id="hint">Публичные ссылки без секретных параметров · <a href="/privacy/">Как используются данные</a></small>
+  <noscript>Для проверки включите JavaScript.</noscript>
+</form>
+<section class="ym-hide-content batch-results" id="result" aria-label="Результаты проверки" tabindex="-1" hidden>
+  <div class="batch-actions">
+    <h2 aria-live="polite"></h2>
+    <button id="batch-stop">Остановить</button>
+    <button id="batch-retry">Повторить проблемные</button>
+    <button id="batch-download">Скачать CSV</button>
+  </div>
+  <div class="batch-actions">
+    <select aria-label="Фильтр результатов">
+      <option value="all">Все строки</option>
+      <option value="mismatch">Неверная цель</option>
+      <option value="loop">Цикл</option>
+      <option value="http">Ошибки 4xx и 5xx</option>
+      <option value="incomplete">Незавершённые</option>
+    </select>
+    <small>Адреса показаны и сравнены без параметров и фрагментов.</small>
+  </div>
+  <table aria-label="Ответы сервера">
+    <thead><tr>
+      <th>№</th><th>Исходный адрес</th><th>Ожидали</th><th>Конечный адрес</th>
+      <th>Код</th><th>Переходы</th><th>Результат</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <small id="batch-empty" hidden>По этому фильтру строк нет.</small>
+</section>

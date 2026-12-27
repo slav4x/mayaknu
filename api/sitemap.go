@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -19,18 +20,20 @@ const (
 )
 
 type sitemapFile struct {
-	URL        string `json:"url"`
-	FinalURL   string `json:"finalUrl"`
-	Source     string `json:"source"`
-	Parent     string `json:"parent"`
-	HTTPStatus *int   `json:"httpStatus"`
-	Format     string `json:"format"`
-	Entries    int    `json:"entries"`
-	Issue      string `json:"issue"`
+	URL        string   `json:"url"`
+	FinalURL   string   `json:"finalUrl"`
+	Source     string   `json:"source"`
+	Parent     string   `json:"parent"`
+	HTTPStatus *int     `json:"httpStatus"`
+	Format     string   `json:"format"`
+	Entries    int      `json:"entries"`
+	Issue      string   `json:"issue"`
+	SampleURLs []string `json:"sampleUrls,omitempty"`
 	children   []*url.URL
 }
 
 type sitemapXML struct {
+	samples  []string
 	format   string
 	entries  int
 	issue    string
@@ -117,6 +120,10 @@ func parseSitemap(body string) sitemapXML {
 			u, ok := sitemapLocation(entry.Loc[0])
 			if !ok {
 				result.issue = "invalid_sitemap"
+			} else if entryName == "url" && len(result.samples) < 5 && u.RawQuery == "" {
+				if page, issue := parse(u.String()); issue == "" && !slices.Contains(result.samples, safe(page)) {
+					result.samples = append(result.samples, safe(page))
+				}
 			} else if entryName == "sitemap" && len(result.children) < sitemapListLimit {
 				result.children = append(result.children, u)
 			}
@@ -181,6 +188,9 @@ func examineSitemap(
 		return result
 	}
 	parsed := parseSitemap(file.body)
+	if parsed.issue == "" {
+		result.SampleURLs = parsed.samples
+	}
 	result.Format, result.Entries, result.Issue, result.children = parsed.format, parsed.entries, parsed.issue, parsed.children
 	return result
 }

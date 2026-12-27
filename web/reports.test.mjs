@@ -142,6 +142,26 @@ try {
   report = examples.cycle.value;
   await submitRedirect();
   assert.match(await destination.innerText(), /не подтверждён/);
+  await page.locator('.actions a[href="/tools/batch/"]').click();
+  await page.waitForURL("**/tools/batch/");
+  await page.waitForFunction(() => document.querySelector("textarea#target")?.value === "https://example.org/news.xml\thttps://example.org/");
+  assert.match(await page.innerText("#batch-guide"), /С ожидаемым адресом — 1/);
+  report = examples.sitemap.value;
+  await page.goto("/tools/sitemap/");
+  await page.fill("#target", "example.org");
+  await page.click("form button");
+  await page.click(".sitemap-sample summary");
+  await page.locator(".sitemap-sample input").last().check();
+  await page.click(".sitemap-sample a");
+  await page.waitForURL("**/tools/batch/");
+  await page.waitForFunction(() => document.querySelector("textarea#target")?.value === "https://example.org/item/2");
+  report = {...examples.direct.value,kind:"redirects"};
+  await page.click("form button");
+  await page.locator("#result tbody tr").waitFor();
+  await page.waitForSelector("form button:enabled");
+  const events = await page.evaluate(() => window.ym.a.filter((c) => c[1] === "reachGoal"));
+  assert.ok(events.some((e) => e[2] === "batch_result" && e[3].outcome === "complete"));
+  assert.ok(!JSON.stringify(events).includes("example.org"));
   await page.goto("/tools/whois/");
   await page.fill("#target", "example.org");
   for (const [status, stop, heading] of [

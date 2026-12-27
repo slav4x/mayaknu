@@ -3,8 +3,9 @@ import { checkFinished, checkStarted, goal, reportOutcome } from "./metrika";
 import { copyButton } from "./report-ui";
 import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
-import { showDestination } from "./destination";
-import { auditPath, tools } from "./tools";
+import { initBatch } from "./batch";
+import { publicAddress, showDestination } from "./destination";
+import { auditPath, batchPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -101,6 +102,16 @@ function setup() {
       };
       sample.parentElement?.after(copy);
     }
+  }
+  if (location.pathname === batchPath) {
+    stop = initBatch(transfer, (event) => {
+      if (event === "result" || event === "error" || event === "partial")
+        checkFinished("batch", event === "result" ? "complete" : event);
+      else if (event === "export" || event === "cancel") goal(event === "export" ? "batch_export" : "batch_cancel", "batch");
+      else goal(event === "start" ? "check_start" : "check_retry", "batch");
+    });
+    transfer = "";
+    return;
   }
   const form = document.querySelector("form");
   if (!form) {
@@ -265,6 +276,16 @@ function setup() {
       }
       add("h3", "Проверить дополнительно", "section-title");
       const actions = add("div", "", "actions");
+      if (kind === "redirects" || kind === "http-status" || kind === "availability") {
+        const batch = document.createElement("a");
+        batch.href = batchPath;
+        batch.textContent = "Проверить список →";
+        batch.onclick = (event) => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+            transfer = raw + (destination ? "\t" + publicAddress(destination) : "");
+        };
+        actions.append(batch);
+      }
       const controls = document.createElement("div");
       controls.className = "controls";
       out.querySelector(".report-head")!.append(controls);

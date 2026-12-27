@@ -1,6 +1,6 @@
 import { marked } from "marked";
 import { articleInfo, previewId, blogPage, pages } from "./content";
-import { auditPath, tools } from "./tools";
+import { auditPath, siteTools as tools } from "./tools";
 
 function faqFromMarkdown(markdown: string) {
   const section = markdown

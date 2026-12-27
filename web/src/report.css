@@ -490,3 +490,23 @@ summary {
 .destination small {
   margin-top: 8px;
 }
+
+.sitemap-sample summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.sitemap-sample label {
+  display: flex;
+  gap: 10px;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.sitemap-sample input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  outline: revert;
+}
+.sitemap-sample .actions[hidden] {
+  display: none;
+}

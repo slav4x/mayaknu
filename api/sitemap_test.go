@@ -157,3 +157,16 @@ func TestSitemapGzipSizeLimit(t *testing.T) {
 		t.Fatalf("read returned %d bytes and issue %q", len(body), issue)
 	}
 }
+
+func TestSitemapSamples(t *testing.T) {
+	var body strings.Builder
+	body.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
+	for _, path := range []string{"private?secret=1", "one", "one", "two", "three", "four", "five", "six"} {
+		fmt.Fprintf(&body, "<url><loc>https://example.org/%s</loc></url>", path)
+	}
+	body.WriteString("</urlset>")
+	got := parseSitemap(body.String())
+	if got.entries != 8 || got.issue != "" || !slices.Equal(got.samples, []string{"https://example.org/one", "https://example.org/two", "https://example.org/three", "https://example.org/four", "https://example.org/five"}) {
+		t.Fatalf("Unexpected sitemap sample: %+v", got)
+	}
+}

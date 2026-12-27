@@ -1,4 +1,5 @@
 import type { CheckResponse } from "./generated/api/types.gen";
+import { batchPath } from "./tools";
 import { element, line, metrics, panel } from "./report-ui";
 
 type SitemapReport = Extract<CheckResponse, { kind: "sitemap" }>;
@@ -77,6 +78,32 @@ export function renderSitemap(
       }
     } else {
       section.append(element("p", "", "Структура Sitemap корректна"));
+      if (map.sampleUrls?.length) {
+        const sample = element("details", "sitemap-sample");
+        sample.append(element("summary", "", "Выбрать страницы для массовой проверки"));
+        const selected = new Set<string>();
+        const actions = element("div", "actions");
+        const link = element("a", "", "Открыть список →");
+        link.href = batchPath;
+        actions.hidden = true;
+        actions.append(link);
+        for (const url of map.sampleUrls) {
+          const label = element("label", "");
+          const box = element("input", "ym-disable-keys");
+          box.type = "checkbox";
+          box.onchange = () => {
+            if (box.checked) selected.add(url);
+            else selected.delete(url);
+            link.dataset.checkTarget = [...selected].join("\n");
+            actions.hidden = !selected.size;
+          };
+          label.append(box, url);
+          sample.append(label);
+        }
+        link.dataset.checkTarget = "";
+        sample.append(actions);
+        section.append(sample);
+      }
     }
     card.append(section);
   }
