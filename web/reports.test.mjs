@@ -1,6 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createSiteContext } from "./test-site.mjs";
 const examples = JSON.parse(readFileSync("../contracts/openapi.json", "utf8"))
   .paths["/api/v1/check"].post.responses["200"].content["application/json"]
   .examples;
@@ -18,12 +19,8 @@ const expected = {
 };
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ baseURL: "http://127.0.0.1:4321" });
-  await page.route(
-    "https://mc.yandex.ru/metrika/tag.js?id=115193251",
-    (route) =>
-      route.fulfill({ contentType: "application/javascript", body: "" }),
-  );
+  const { ctx } = await createSiteContext(browser);
+  const page = await ctx.newPage();
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

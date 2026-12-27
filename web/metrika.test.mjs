@@ -1,22 +1,13 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const baseURL = "http://127.0.0.1:4321";
+import { createSiteContext, productionOrigin } from "./test-site.mjs";
 const browser = await chromium.launch();
 try {
-  const ctx = await browser.newContext({ baseURL, serviceWorkers: "block" });
-  const external = [];
-  await ctx.route("**/*", (route) => {
-    const url = route.request().url();
-    if (new URL(url).origin === baseURL) return route.continue();
-    external.push(url);
-    if (url === "https://mc.yandex.ru/metrika/tag.js?id=115193251")
-      return route.fulfill({
-        contentType: "application/javascript",
-        body: 'window.calls=window.ym.a; window.ym=(...args)=>window.calls.push(args); document.cookie="_ym_uid=demo; Path=/"',
-      });
-    return route.abort();
-  });
+  const { ctx, external } = await createSiteContext(
+    browser,
+    'window.calls=window.ym.a; window.ym=(...args)=>window.calls.push(args); document.cookie="_ym_uid=demo; Path=/"',
+  );
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);
   await page.goto("/?private=marker#marker");
@@ -48,7 +39,7 @@ try {
     "tool_switch",
     { page_id: "home", kind: "ssl" },
   ]);
-  assert.equal(calls[3][2], baseURL + "/tools/ssl/");
+  assert.equal(calls[3][2], productionOrigin + "/tools/ssl/");
   await page.route("**/api/v1/check", (route) =>
     route.fulfill({ status: 503, json: { code: "unavailable" } }),
   );

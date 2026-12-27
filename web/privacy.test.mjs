@@ -2,18 +2,17 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 
 const baseURL = "http://127.0.0.1:4321";
+const localhost = "http://localhost:4321";
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ baseURL });
   const page = await ctx.newPage();
-  await page.route("https://mc.yandex.ru/metrika/tag.js?id=115193251", (route) =>
-    route.fulfill({ contentType: "application/javascript", body: "" }),
-  );
+  await page.route("https://mc.yandex.ru/**", (route) => route.abort());
   const thirdParty = new Set(),
     responses = [];
   page.on("request", (req) => {
     const origin = new URL(req.url()).origin;
-    if (origin !== baseURL) thirdParty.add(origin);
+    if (origin !== baseURL && origin !== localhost) thirdParty.add(origin);
   });
   page.on("response", (resp) => responses.push(resp.headerValue("set-cookie")));
   const xml = await (await page.request.get("/sitemap.xml")).text();
@@ -65,6 +64,8 @@ try {
         );
       }
     }
+    assert.equal(await page.isVisible("#analytics"), false, path);
+    assert.equal(await page.evaluate(() => typeof window.ym), "undefined", path);
     const state = await page.evaluate(async () => ({
       storage: Object.keys(localStorage),
       session: Object.keys(sessionStorage),
@@ -83,9 +84,19 @@ try {
       0,
     );
   }
+  await page.goto(localhost + "/");
+  assert.equal(await page.evaluate(() => typeof window.ym), "undefined");
+  assert.equal(await page.isVisible("#analytics"), false);
+  await page.evaluate(() => {
+    window.calls = [];
+    window.ym = (...args) => window.calls.push(args);
+  });
+  await page.locator('header a[href="/audit/"]').click();
+  await page.waitForURL(localhost + "/audit/");
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
   assert.equal((await ctx.cookies()).length, 0);
   assert((await Promise.all(responses)).every((h) => h === null));
-  assert.deepEqual([...thirdParty], ["https://mc.yandex.ru"]);
+  assert.deepEqual([...thirdParty], []);
   console.log("Privacy checks passed on", paths.length, "pages");
 } finally {
   await browser.close();

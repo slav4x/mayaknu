@@ -15,12 +15,15 @@ function stored(key: string) {
     return null;
   }
 }
-const optedOut = stored("mayaknu.analytics.v1") === "no";
-let dismissed = stored(noticeKey) === "seen";
+const enabled =
+  import.meta.env.PROD &&
+  location.origin === "https://mayaknu.ru" &&
+  stored("mayaknu.analytics.v1") !== "no";
+let dismissed = enabled && stored(noticeKey) === "seen";
 let previous = "";
 let tracked: HTMLElement | undefined;
 function track() {
-  if (optedOut || tracked === document.body) return;
+  if (!enabled || tracked === document.body) return;
   tracked = document.body;
   const url = location.origin + location.pathname;
   const referer =
@@ -53,7 +56,7 @@ function setupNotice() {
   const bar = document.querySelector<HTMLElement>("#analytics");
   const button = bar?.querySelector("button");
   if (!bar || !button) return;
-  bar.hidden = dismissed || optedOut;
+  bar.hidden = dismissed || !enabled;
   button.onclick = () => {
     dismissed = true;
     bar.hidden = true;
@@ -84,7 +87,7 @@ export function goal(
   kind: string | undefined,
   outcome?: Outcome,
 ) {
-  if (optedOut || !kind || (kind !== "audit" && !tools.some((t) => t[2] === kind))) return;
+  if (!enabled || !kind || (kind !== "audit" && !tools.some((t) => t[2] === kind))) return;
   const page_id = location.pathname === auditPath
     ? "audit"
     : tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
@@ -102,7 +105,7 @@ export function goal(
 }
 let lastHost = "";
 export function checkStarted(kind: string | undefined, url: URL) {
-  if (optedOut) return;
+  if (!enabled) return;
   goal("check_start", kind);
   const host = url.hostname.replace(/\.$/, "").replace(/^www\./, "");
   if (lastHost && lastHost !== host) goal("new_domain_check", kind);
