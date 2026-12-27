@@ -1,4 +1,5 @@
 ---
+import ArticleHeadline from '../ArticleHeadline.astro'
 import ArticleGuide from '../ArticleGuide.astro'
 import {ClientRouter} from 'astro:transitions'
 import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from '../content'
@@ -86,7 +87,7 @@ const blogTopics=[
 {formKind&&<section class="ym-hide-content" id="result" aria-live={path===auditPath?undefined:'polite'} tabindex="-1" hidden></section>}
 <article>
 {crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
-{!formKind&&<h1>{h1}</h1>}
+{!formKind&&<h1><ArticleHeadline title={h1}/></h1>}
 {article&&<>
 <div class="byline">
 <a href="/about/">{article.author}</a>
@@ -103,7 +104,7 @@ const blogTopics=[
   </div>)}
 </nav>}
 {index&&index.number>1&&<p><a href="/blog/#blog-topics">К темам блога</a></p>}
-{index?index.items.map(({url,excerpt})=><a class="story" href={url}><h2>{pages[url].h1}</h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
+{index?index.items.map(({url,excerpt})=><a class="story" href={url}><h2><ArticleHeadline title={pages[url].h1}/></h2><p>{excerpt}</p><small>{articleInfo(url)?.minutes} мин чтения</small><b>Читать статью →</b></a>):<Fragment set:html={html}/>}
 {hasSupportTemplate&&<section aria-labelledby="support-template">
 <h2 id="support-template">Что отправить в поддержку</h2>
 <p>Заполните данные из отчёта и браузера. Перед отправкой удалите из ссылки параметры с личными данными и кодами доступа.</p>

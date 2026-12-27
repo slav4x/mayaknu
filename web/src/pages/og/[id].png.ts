@@ -56,7 +56,9 @@ export const GET: APIRoute = ({ props, site }) => {
     : path.startsWith("/blog/")
       ? "Блог"
       : "О сервисе";
-  const title = pages[path].h1.replace("DNS_PROBE_FINISHED_NXDOMAIN", "Ошибка NXDOMAIN");
+  const title = pages[path].h1
+    .replace("DNS_PROBE_FINISHED_NXDOMAIN", "Ошибка NXDOMAIN")
+    .replace(/^(?:ERR_\w+(?: и ERR_\w+)?)\. /, "");
   let size = 66,
     rows = lines(title, size);
   while (rows.length > 4 && size > 36) {

@@ -1,0 +1,16 @@
+---
+interface Props { title: string }
+const { title } = Astro.props
+const error = title.match(/^(ERR_\w+(?: и ERR_\w+)?)\. /)
+---
+{error ? <><span class="error-name">{error[1].split(/(?<=_)/).map((part, i) => <>{i > 0 && <wbr/>}{part}</>)}.</span>{' '}{title.slice(error[0].length)}</> : title}
+
+<style>
+.error-name {
+  display: block;
+  margin-bottom: 0.6em;
+  color: #56595f;
+  font: 550 clamp(15px, 2.3vw, 21px)/1.35 ui-monospace, monospace;
+  letter-spacing: -0.02em;
+}
+</style>
