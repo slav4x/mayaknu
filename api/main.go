@@ -150,6 +150,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	var input struct {
 		Kind   string
 		Target string
+		SEO    json.RawMessage
 	}
 	data, e := io.ReadAll(http.MaxBytesReader(w, q.Body, 8192))
 	if e != nil {
@@ -159,6 +160,10 @@ func check(w http.ResponseWriter, q *http.Request) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if dec.Decode(&input) != nil || !errors.Is(dec.Decode(new(any)), io.EOF) {
+		fail(400, "invalid_input")
+		return
+	}
+	if input.SEO != nil && (input.Kind != "speed" || (string(input.SEO) != "true" && string(input.SEO) != "false")) {
 		fail(400, "invalid_input")
 		return
 	}
@@ -251,6 +256,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		loc = "Локальный сервер"
 	}
 	r["location"] = loc
+	var page *seoPage
 	if input.Kind == "dns" {
 		if settings.dnsAddress == "" {
 			r["stop"] = "unavailable"
@@ -276,7 +282,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	} else if input.Kind == "whois" {
 		whoisReport(ctx, u.Host, r)
 	} else if input.Kind == "speed" {
-		speedReport(ctx, u, r, lookup, probeResponse)
+		page = speedReport(ctx, u, r, string(input.SEO) == "true", lookup, probeResponse)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}
@@ -295,6 +301,9 @@ func check(w http.ResponseWriter, q *http.Request) {
 		}
 	}
 	r["durationMs"] = time.Since(start).Milliseconds()
+	if page != nil {
+		r["seo"] = page.analyze(ctx)
+	}
 	class := 0
 	if steps, ok := r["steps"].([]M); ok && len(steps) > 0 {
 		class = steps[len(steps)-1]["status"].(int) / 100

@@ -125,7 +125,8 @@ summary.audit-check::after {
   margin: 14px 6px 6px;
   font-size: 14px;
 }
-.audit-tool-link {
+.audit-tool-link,
+.seo-validators a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -164,4 +165,23 @@ summary.audit-check::after {
   .audit-report {
     padding: 0 4px 8px;
   }
+}
+.seo-preview {
+  display: grid;
+  gap: 5px;
+  padding: 14px 16px;
+  border-left: 3px solid #53667c;
+  border-radius: 0 12px 12px 0;
+  background: #f5f7fa;
+}
+.seo-preview small {
+  color: #53667c;
+}
+.seo-preview strong {
+  font-size: 17px;
+}
+.seo-validators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
 }

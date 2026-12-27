@@ -1050,6 +1050,111 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "seo": {
+                          "description": "При seo=true и полном теле успешного ответа. До 2 МиБ после распаковки. При status, отличном от ok, доступны только X-Robots-Tag и статус разбора. Адреса без параметров и фрагмента.",
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "version": {
+                              "const": 1
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ok",
+                                "not_html",
+                                "too_large",
+                                "unreadable"
+                              ]
+                            },
+                            "xRobotsTag": {
+                              "type": "array",
+                              "maxItems": 32,
+                              "items": {
+                                "type": "string",
+                                "maxLength": 512
+                              }
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "h1": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "h1Count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "canonical": {
+                              "type": "string",
+                              "maxLength": 2048
+                            },
+                            "canonicalCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "robots": {
+                              "type": "array",
+                              "maxItems": 32,
+                              "items": {
+                                "type": "string",
+                                "maxLength": 512
+                              }
+                            },
+                            "ogTitle": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogDescription": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogImage": {
+                              "type": "string",
+                              "maxLength": 2048
+                            },
+                            "jsonLdCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "jsonLdErrors": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "jsonLdTypes": {
+                              "type": "array",
+                              "maxItems": 32,
+                              "items": {
+                                "type": "string",
+                                "maxLength": 512
+                              }
+                            }
+                          },
+                          "required": [
+                            "version",
+                            "status",
+                            "xRobotsTag",
+                            "title",
+                            "description",
+                            "h1",
+                            "h1Count",
+                            "canonical",
+                            "canonicalCount",
+                            "robots",
+                            "ogTitle",
+                            "ogDescription",
+                            "ogImage",
+                            "jsonLdCount",
+                            "jsonLdErrors",
+                            "jsonLdTypes"
+                          ]
                         }
                       },
                       "required": [
@@ -1510,6 +1615,28 @@
                       "transfer": {
                         "bytes": 24576,
                         "durationMs": 100
+                      },
+                      "seo": {
+                        "version": 1,
+                        "status": "ok",
+                        "xRobotsTag": [],
+                        "title": "Пример страницы",
+                        "description": "Описание страницы для поиска.",
+                        "h1": "Заголовок страницы",
+                        "h1Count": 1,
+                        "canonical": "https://example.org/",
+                        "canonicalCount": 1,
+                        "robots": [
+                          "index, follow"
+                        ],
+                        "ogTitle": "Пример страницы",
+                        "ogDescription": "Описание для карточки ссылки.",
+                        "ogImage": "https://example.org/cover.png",
+                        "jsonLdCount": 1,
+                        "jsonLdErrors": 0,
+                        "jsonLdTypes": [
+                          "WebPage"
+                        ]
                       }
                     }
                   }
@@ -1841,12 +1968,25 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2048
+                  },
+                  "seo": {
+                    "type": "boolean",
+                    "description": "Только для speed. Включает разбор HTML последней страницы без дополнительного запроса."
                   }
                 },
                 "required": [
                   "kind",
                   "target"
-                ]
+                ],
+                "dependentSchemas": {
+                  "seo": {
+                    "properties": {
+                      "kind": {
+                        "const": "speed"
+                      }
+                    }
+                  }
+                }
               },
               "examples": {
                 "direct": {
@@ -1906,7 +2046,8 @@
                 "speed": {
                   "value": {
                     "kind": "speed",
-                    "target": "https://example.org/"
+                    "target": "https://example.org/",
+                    "seo": true
                   }
                 }
               }

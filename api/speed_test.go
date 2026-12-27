@@ -32,7 +32,7 @@ func TestSpeedReport(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			start, _ := parse("https://example.org/?private=1")
 			report := M{}
-			speedReport(context.Background(), start, report, lookup, func(_ context.Context, target *url.URL, _ []netip.Addr, _ time.Time, encoding string) (*http.Response, any, string, string) {
+			page := speedReport(context.Background(), start, report, false, lookup, func(_ context.Context, target *url.URL, _ []netip.Addr, _ time.Time, encoding string) (*http.Response, any, string, string) {
 				if encoding != "gzip" {
 					t.Fatalf("unexpected Accept-Encoding %q", encoding)
 				}
@@ -41,6 +41,9 @@ func TestSpeedReport(t *testing.T) {
 				}
 				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(tc.body)}, 45, "done", "complete"
 			})
+			if page != nil {
+				t.Fatal("ordinary speed check retained the response")
+			}
 			steps := report["steps"].([]M)
 			if report["stop"] != tc.stop || report["stage"] != tc.stage || report["transitions"] != 1 || len(steps) != 2 {
 				t.Fatal(report)

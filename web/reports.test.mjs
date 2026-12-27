@@ -462,9 +462,10 @@ try {
   assert.ok(await sample.isHidden());
   const audit = page.locator("#result");
   const progress = audit.getByRole("status");
-  await progress.filter({ hasText: "Получено 8 из 9" }).waitFor();
+  await progress.filter({ hasText: "Получено 9 из 10" }).waitFor();
   assert.equal(requests.length, 7);
   assert.equal(peak, 2);
+  assert.deepEqual(requests.filter((r) => r.seo), [{kind:"speed", target:address, seo:true}]);
   assert.deepEqual(Object.fromEntries(requests.map(({ kind, target }) => [kind, target])), {
     availability: address,
     ssl: "example.org",
@@ -474,8 +475,8 @@ try {
     whois: "example.org",
     speed: address,
   });
-  assert.equal(await audit.locator(".audit-check").count(), 9);
-  assert.equal(await audit.locator(".audit-details").count(), 8);
+  assert.equal(await audit.locator(".audit-check").count(), 10);
+  assert.equal(await audit.locator(".audit-details").count(), 9);
   assert.match(await audit.innerText(), /Лимит проверок Маякну/);
   assert.doesNotMatch(await audit.innerHTML(), /view=grid|#items/);
   const outcomes = audit.locator(".audit-outcome");
@@ -510,7 +511,7 @@ try {
   await priorities.first().click();
   assert.ok(await audit.locator(".audit-details").first().evaluate((el) => el.open));
   await whoisRetry.click();
-  await progress.filter({ hasText: "Получено 9 из 9" }).waitFor();
+  await progress.filter({ hasText: "Получено 10 из 10" }).waitFor();
   assert.equal(requests.length, 8);
   assert.ok(await sample.isHidden());
   assert.deepEqual(requests.at(-1), { kind: "whois", target: "example.org" });
@@ -527,6 +528,18 @@ try {
   assert.deepEqual(auditEvents, [
     "check_start", "audit_start", "check_result", "audit_result", "result_copy", "check_retry", "check_retry",
   ]);
+  const seo = audit.locator(".audit-details").filter({hasText: "SEO и HTML"}).last();
+  await seo.locator("summary").click();
+  assert.match(await seo.innerText(), /JSON-LD[\s\S]*WebPage/);
+  assert.ok(await seo.locator(".seo-preview").isVisible());
+  assert.equal(await seo.locator("img").count(), 0);
+  auditReports.speed = { ...examples.speed.value, seo: {
+    ...examples.speed.value.seo, xRobotsTag: ["noindex"], ogTitle: "<img src=x>",
+  }};
+  await seo.getByRole("button", {name: /Повторить проверку/}).click();
+  await outcomes.last().filter({hasText:"Запрет индексации в X-Robots-Tag"}).waitFor();
+  assert.deepEqual(requests.slice(9), [{kind:"speed",target:address,seo:true}]);
+  assert.equal(await seo.locator("img").count(), 0);
   const speed = audit.locator(".audit-details").filter({ hasText: "HTTP-ответ за" });
   await speed.locator("summary").click();
   assert.ok(await speed.getByText("Первый байт (TTFB)").isVisible());

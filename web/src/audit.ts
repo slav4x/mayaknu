@@ -3,18 +3,19 @@ import { checkTarget, interrupted, runCheck, type CheckKind } from "./check";
 import { checkFinished, goal, reportOutcome } from "./metrika";
 import { renderReport } from "./report";
 import { copyButton, element } from "./report-ui";
+import { renderSeo, seoFinding } from "./seo-report";
 import { tools } from "./tools";
 import "./audit.css";
 
-// These three views describe the same request and redirect chain.
-function probe(kind: CheckKind) {
+function probe(kind: Row["kind"]) {
+  if (kind === "seo") return "speed";
   return kind === "http-status" || kind === "redirects" ? "availability" : kind;
 }
 
 type Row = {
-  kind: CheckKind;
+  kind: CheckKind | "seo";
   name: string;
-  path: string;
+  path?: string;
   box: HTMLElement;
   result?: Finding;
   outcome?: ReturnType<typeof reportOutcome>;
@@ -79,7 +80,8 @@ export async function renderAudit(
   progress.setAttribute("role", "status");
   const overview = element("div", "audit-overview");
   const list = element("div", "audit-list");
-  const rows: Row[] = tools.map(([path, name, kind]) => {
+  const checks = [...tools, [undefined, "SEO и HTML", "seo"]] as const;
+  const rows: Row[] = checks.map(([path, name, kind]) => {
     const box = element("div", "audit-item");
     const row = element("div", "audit-check");
     row.append(element("strong", "", name), element("span", "audit-outcome", "Ожидает запуска"));
@@ -136,12 +138,18 @@ export async function renderAudit(
     let data = result.data;
     if (data?.kind === "availability" && (kind === "http-status" || kind === "redirects"))
       data = { ...data, kind };
-    if (data && data.kind !== kind) throw Error("Unexpected report kind");
-    row.outcome = data ? reportOutcome(data) : "error";
+    if (data && data.kind !== (kind === "seo" ? "speed" : kind)) throw Error("Unexpected report kind");
     row.retryAt = result.retryAfter ? Date.now() + result.retryAfter * 1000 : undefined;
-    row.result = data ? finding(data) : {
-      tone: "warn", text: result.retryAfter ? "Лимит проверок Маякну" : result.error!,
-    };
+    const page = kind === "seo" && data?.kind === "speed" ? data : undefined;
+    if (page) {
+      row.result = seoFinding(page);
+      row.outcome = !page.seo ? "error" : page.seo.status === "ok" ? "complete" : "partial";
+    } else {
+      row.outcome = data ? reportOutcome(data) : "error";
+      row.result = data ? finding(data) : {
+        tone: "warn", text: result.retryAfter ? "Лимит проверок Маякну" : result.error!,
+      };
+    }
     const summary = element(data ? "summary" : "div", "audit-check");
     summary.dataset.tone = row.result.tone;
     summary.append(element("strong", "", name), element("span", "audit-outcome", row.result.text));
@@ -154,13 +162,19 @@ export async function renderAudit(
       return;
     }
     const report = element("div", "audit-report");
-    renderReport(report, data, url.hostname);
+    if (page) renderSeo(report, page, row.result);
+    else renderReport(report, data, url.hostname);
     const actions = element("div", "audit-actions");
-    const link = element("a", "audit-tool-link", "Открыть чекер «" + name + "»");
-    link.href = path;
-    actions.append(retry, link);
+    actions.append(retry);
+    if (path) {
+      const link = element("a", "audit-tool-link", "Открыть чекер «" + name + "»");
+      link.href = path;
+      actions.append(link);
+    }
     if (probe(kind) === "availability")
       actions.append(element("small", "", "Повтор обновит доступность, код ответа и редиректы."));
+    if (probe(kind) === "speed")
+      actions.append(element("small", "", "Повтор обновит скорость и отчёт «SEO и HTML»."));
     report.append(actions);
     for (const a of report.querySelectorAll<HTMLAnchorElement>("a[data-check-target], .audit-tool-link")) {
       a.onclick = (event) => {
@@ -182,7 +196,7 @@ export async function renderAudit(
       box.setAttribute("aria-busy", "true");
     }
     try {
-      const result = await runCheck(kind, target, signal);
+      const result = await runCheck(kind, target, signal, kind === "speed");
       if (signal.aborted) return;
       if (!stamp && result.data) {
         const when = new Date(result.data.startedAt).toLocaleString("ru-RU", {
@@ -209,6 +223,7 @@ export async function renderAudit(
     const kind = probe(row.kind);
     progress.textContent = kind === "availability"
       ? "Обновляем доступность, код ответа и редиректы…"
+      : kind === "speed" ? "Обновляем скорость и отчёт «SEO и HTML»…"
       : "Повторяем проверку «" + row.name + "»…";
     await run(kind);
     if (signal.aborted) return;

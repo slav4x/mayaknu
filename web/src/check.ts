@@ -25,9 +25,9 @@ export function checkTarget(kind: CheckKind, raw: string, url: URL) {
   return kind === "ssl" || kind === "dns" || kind === "whois" ? url.hostname : raw;
 }
 
-export async function runCheck(kind: CheckKind, target: string, signal: AbortSignal) {
+export async function runCheck(kind: CheckKind, target: string, signal: AbortSignal, seo = false) {
   const path: CheckData["url"] = "/api/v1/check";
-  const body: CheckData["body"] = { kind, target };
+  const body: CheckData["body"] = seo && kind === "speed" ? { kind, target, seo: true } : { kind, target };
   const response = await fetch(path, {
     method: "POST",
     credentials: "omit",
