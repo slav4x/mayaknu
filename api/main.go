@@ -152,6 +152,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		Selector json.RawMessage
 		Target   string
 		Links    json.RawMessage
+		Preview  json.RawMessage
 		SEO      json.RawMessage
 	}
 	data, e := io.ReadAll(http.MaxBytesReader(w, q.Body, 8192))
@@ -165,7 +166,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 		fail(400, "invalid_input")
 		return
 	}
-	if !validAnalysisFlag(input.Kind, input.SEO) || !validAnalysisFlag(input.Kind, input.Links) {
+	if !validAnalysisFlag(input.Kind, input.Preview) || !validAnalysisFlag(input.Kind, input.SEO) || !validAnalysisFlag(input.Kind, input.Links) {
 		fail(400, "invalid_input")
 		return
 	}
@@ -300,7 +301,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	} else if input.Kind == "whois" {
 		whoisReport(ctx, u.Host, r)
 	} else if input.Kind == "speed" {
-		page = speedReport(ctx, u, r, string(input.SEO) == "true" || string(input.Links) == "true", lookup, probeResponse)
+		page = speedReport(ctx, u, r, string(input.SEO) == "true" || string(input.Links) == "true" || string(input.Preview) == "true", lookup, probeResponse)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}
@@ -320,6 +321,11 @@ func check(w http.ResponseWriter, q *http.Request) {
 	}
 	r["durationMs"] = time.Since(start).Milliseconds()
 	if page != nil {
+		if string(input.Preview) == "true" {
+			if thumbnail := page.thumbnail(); thumbnail != "" {
+				r["preview"] = thumbnail
+			}
+		}
 		if string(input.SEO) == "true" {
 			r["seo"] = page.analyze(ctx)
 		}

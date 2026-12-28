@@ -32,6 +32,7 @@ func speedReport(
 		if isRedirect(status) {
 			return status, response.Header.Values("Location"), ttfb, stage, stop
 		}
+		r["headers"] = publicHeaders(response.Header)
 		if status < 200 || status >= 300 || status == http.StatusPartialContent {
 			return status, nil, ttfb, stage, "http_status"
 		}

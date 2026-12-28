@@ -1053,6 +1053,11 @@
                             }
                           ]
                         },
+                        "preview": {
+                          "type": "string",
+                          "pattern": "^data:image/jpeg;base64,",
+                          "description": "Уменьшенная копия JPEG/PNG при preview=true и успешном декодировании."
+                        },
                         "seo": {
                           "description": "При seo=true и полном теле успешного ответа. До 2 МиБ после распаковки. При status, отличном от ok, доступны только X-Robots-Tag и статус разбора. Адреса без параметров и фрагмента.",
                           "type": "object",
@@ -2334,6 +2339,10 @@
                     "type": "boolean",
                     "description": "Только для speed. Включает разбор HTML последней страницы без дополнительного запроса."
                   },
+                  "preview": {
+                    "type": "boolean",
+                    "description": "Только для speed. Создать JPEG-миниатюру из ответа с изображением."
+                  },
                   "links": {
                     "type": "boolean",
                     "description": "Только для speed. Найти до 100 разных ссылок в конечном HTML без перехода по ним."
@@ -2352,6 +2361,13 @@
                 ],
                 "dependentSchemas": {
                   "seo": {
+                    "properties": {
+                      "kind": {
+                        "const": "speed"
+                      }
+                    }
+                  },
+                  "preview": {
                     "properties": {
                       "kind": {
                         "const": "speed"
