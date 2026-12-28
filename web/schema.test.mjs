@@ -35,6 +35,11 @@ try {
     "proverka-sayta-posle-obnovleniya", "title-description-h1", "proverka-canonical",
     "pisma-popadayut-v-spam", "massovaya-proverka-http-kodov",
   ].map(slug => `/blog/${slug}/`);
+  const revised = [
+    "mx-zapisi", "spf-dmarc", "txt-zapis", "oshibka-404", "err-too-many-redirects",
+    "smena-hostinga", "www-bez-www", "tehnicheskiy-audit-sayta", "kak-proverit-sitemap-xml",
+    "poiskovik-ne-obhodit-stranitsu",
+  ].map(slug => `/blog/${slug}/`);
   const updatedArticles = [
     "/blog/smena-hostinga/", "/blog/www-bez-www/",
     "/blog/browser/", "/blog/https/", "/blog/obnovlenie-dns/",
@@ -42,11 +47,9 @@ try {
   ];
   const reportArticles = [
     ...latestArticles,
+    ...revised,
     ...guides.keys(),
     ...december26,
-    "/blog/smena-hostinga/",
-    "/blog/www-bez-www/",
-    "/blog/poiskovik-ne-obhodit-stranitsu/",
     "/blog/oshibka-500/",
     "/blog/site-ne-otkryvaetsya/",
     "/blog/srok-deystviya-domena/",
@@ -365,7 +368,8 @@ try {
         assert.ok(await page.locator(`article a[href="${guides.get(pathname)}"]:not(.crumb a)`).count(), pathname);
       }
       if (latestArticles.includes(pathname)) assert.equal(main.datePublished, "2026-12-28", pathname);
-      if (updatedArticles.includes(pathname))
+      if (revised.includes(pathname)) assert.equal(main.dateModified, "2026-12-28", pathname);
+      else if (updatedArticles.includes(pathname))
         assert.equal(main.dateModified, "2026-12-27", pathname);
       else if (reportArticles.includes(pathname) && !guides.has(pathname) && !latestArticles.includes(pathname) && !december26.includes(pathname))
         assert.equal(main.dateModified, "2026-12-26", pathname);
