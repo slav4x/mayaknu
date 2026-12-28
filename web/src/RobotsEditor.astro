@@ -1,0 +1,37 @@
+---
+import "./robots-editor.css";
+---
+<form class="robots-editor ym-hide-content" data-kind="robots-editor" autocomplete="off">
+  <div class="robots-mode" role="group" aria-label="Режим работы">
+    <button type="button" aria-pressed="true" aria-controls="robots-source" disabled>Проверить текст</button>
+    <button type="button" aria-pressed="false" aria-controls="robots-builder" disabled>Создать файл</button>
+  </div>
+  <div class="bar robots-fields">
+    <div id="robots-source">
+      <label for="target">Содержимое robots.txt</label>
+      <textarea class="ym-disable-keys" id="target" rows="6" spellcheck="false" autocapitalize="off"
+        placeholder={'User-agent: *\nDisallow: /search/\nAllow: /search/help/\n\nSitemap: https://example.org/sitemap.xml'} required></textarea>
+    </div>
+    <div id="robots-builder" hidden>
+      <label for="robots-agent">К каким роботам применить правила</label>
+      <select id="robots-agent" class="ym-disable-keys">
+        <option value="*">Все роботы (*)</option>
+        <option>YandexBot</option>
+        <option>Googlebot</option>
+      </select>
+      <label for="robots-deny">Закрыть от обхода</label>
+      <textarea class="ym-disable-keys" id="robots-deny" rows="2" placeholder={'/search/\n/cart/'} spellcheck="false" autocapitalize="off"></textarea>
+      <label for="robots-allow">Разрешить исключения</label>
+      <textarea class="ym-disable-keys" id="robots-allow" rows="2" placeholder="/search/help/" spellcheck="false" autocapitalize="off"></textarea>
+      <label for="robots-map">Ссылка на Sitemap</label>
+      <input class="ym-disable-keys" id="robots-map" type="text" inputmode="url" placeholder="https://example.org/sitemap.xml" spellcheck="false" autocapitalize="off" />
+    </div>
+    <div class="robots-run">
+      <small id="robots-note">Можно вставить несколько групп правил.</small>
+      <button type="submit" disabled>Проверить текст</button>
+    </div>
+  </div>
+  <small id="hint">Текст остаётся в браузере · <a href="/tools/robots-txt/">Проверить файл на сайте</a></small>
+  <noscript>Для проверки включите JavaScript.</noscript>
+</form>
+<section id="result" class="robots-output ym-hide-content" hidden aria-live="polite" tabindex="-1"></section>

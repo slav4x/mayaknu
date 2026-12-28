@@ -1,0 +1,94 @@
+.robots-mode {
+  display: inline-flex;
+  border-radius: 14px;
+  padding: 4px;
+  background: #f3f4f6;
+  margin-bottom: 20px;
+}
+.robots-mode button {
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 11px;
+}
+.robots-mode button[aria-pressed=true] {
+  background: white;
+  box-shadow: 0 1px 5px #0001;
+}
+.robots-fields.bar {
+  text-align: left;
+  display: block;
+  padding: 17px;
+}
+.robots-fields label {
+  display: block;
+  margin: 14px 0 6px;
+  color: #56595f;
+  font-size: 14px;
+  font-weight: 550;
+}
+.robots-fields label:first-child {
+  margin-top: 0;
+}
+.robots-fields :is(textarea, select, input) {
+  display: block;
+  width: 100%;
+  border: 1px solid #e6e7ea;
+  border-radius: 10px;
+  background: #fafafa;
+  padding: 10px;
+  color: inherit;
+  font: 16px/1.5 ui-monospace, monospace;
+  resize: vertical;
+}
+.robots-fields :is(textarea, select, input):focus {
+  outline: 1px solid #555;
+}
+.robots-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.robots-run small {
+  flex: 1 1 220px;
+}
+#result.robots-output {
+  text-align: left;
+  width: min(650px,100%);
+  margin: 24px auto 0;
+  color: inherit;
+}
+.robots-output h2 {
+  color: var(--accent);
+}
+.robots-output pre {
+  padding: 16px;
+  background: #f6f7f8;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.robots-output small {
+  margin-top: 10px;
+}
+.robots-output ul {
+  padding-left: 20px;
+}
+.robots-output li strong {
+  color: var(--accent);
+}
+.robots-output .controls {
+  margin-top: 12px;
+}
+.robots-output a {
+  display: inline-block;
+  margin-top: 14px;
+  text-decoration: underline;
+}
+@media (max-width: 470px) {
+  .robots-fields.bar { padding: 12px; }
+  .robots-run button { width: 100%; }
+  .robots-mode button { padding: 10px 8px; font-size: 13px; }
+}
