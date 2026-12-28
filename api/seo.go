@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"encoding/json"
 	"io"
 	"mime"
 	"net/http"
@@ -25,27 +24,49 @@ type seoPage struct {
 	body   []byte
 }
 
+type seoHeading struct {
+	Level int    `json:"level"`
+	Text  string `json:"text"`
+}
+
 type seoReport struct {
-	Version        int      `json:"version"`
-	Status         string   `json:"status"`
-	XRobotsTag     []string `json:"xRobotsTag"`
-	Title          string   `json:"title"`
-	Description    string   `json:"description"`
-	H1             string   `json:"h1"`
-	H1Count        int      `json:"h1Count"`
-	Canonical      string   `json:"canonical"`
-	CanonicalCount int      `json:"canonicalCount"`
-	Robots         []string `json:"robots"`
-	OGTitle        string   `json:"ogTitle"`
-	OGDescription  string   `json:"ogDescription"`
-	OGImage        string   `json:"ogImage"`
-	JSONLDCount    int      `json:"jsonLdCount"`
-	JSONLDErrors   int      `json:"jsonLdErrors"`
-	JSONLDTypes    []string `json:"jsonLdTypes"`
+	TitleCount       int          `json:"titleCount"`
+	DescriptionCount int          `json:"descriptionCount"`
+	HeadingCount     int          `json:"headingCount"`
+	Headings         []seoHeading `json:"headings"`
+	OGType           string       `json:"ogType"`
+	OGURL            string       `json:"ogUrl"`
+	OGSiteName       string       `json:"ogSiteName"`
+	OGImageAlt       string       `json:"ogImageAlt"`
+	OGImageWidth     string       `json:"ogImageWidth"`
+	OGImageHeight    string       `json:"ogImageHeight"`
+	MicrodataCount   int          `json:"microdataCount"`
+	MicrodataTypes   []string     `json:"microdataTypes"`
+	MicrodataUntyped int          `json:"microdataUntyped"`
+	JSONLDBlocks     []seoBlock   `json:"jsonLdBlocks"`
+	Version          int          `json:"version"`
+	Status           string       `json:"status"`
+	XRobotsTag       []string     `json:"xRobotsTag"`
+	Title            string       `json:"title"`
+	Description      string       `json:"description"`
+	H1               string       `json:"h1"`
+	H1Count          int          `json:"h1Count"`
+	Canonical        string       `json:"canonical"`
+	CanonicalCount   int          `json:"canonicalCount"`
+	Robots           []string     `json:"robots"`
+	OGTitle          string       `json:"ogTitle"`
+	OGDescription    string       `json:"ogDescription"`
+	OGImage          string       `json:"ogImage"`
+	JSONLDCount      int          `json:"jsonLdCount"`
+	JSONLDErrors     int          `json:"jsonLdErrors"`
+	JSONLDTypes      []string     `json:"jsonLdTypes"`
 }
 
 func (p seoPage) analyze(ctx context.Context) seoReport {
-	r := seoReport{Version: 1, Status: "unreadable", XRobotsTag: []string{}, Robots: []string{}, JSONLDTypes: []string{}}
+	r := seoReport{
+		Version: 1, Status: "unreadable", XRobotsTag: []string{}, Robots: []string{},
+		Headings: []seoHeading{}, MicrodataTypes: []string{}, JSONLDTypes: []string{}, JSONLDBlocks: []seoBlock{},
+	}
 	for _, v := range p.header.Values("X-Robots-Tag") {
 		if len(r.XRobotsTag) >= 32 || utf8.RuneCountInString(v) > 512 {
 			return r
@@ -72,7 +93,8 @@ func seoText(s string) string {
 			text.WriteByte(' ')
 			count++
 		}
-		if strings.Contains(word, "://") || strings.HasPrefix(word, "/") {
+		if strings.Contains(word, "://") || strings.HasPrefix(word, "/") ||
+			(strings.Contains(word, "?") && strings.ContainsAny(word, "=/")) {
 			word, _, _ = strings.Cut(word, "?")
 			word, _, _ = strings.Cut(word, "#")
 		}
@@ -124,11 +146,12 @@ func seoAttr(t html.Token, key string) string {
 	return ""
 }
 
-func (r *seoReport) readMeta(t html.Token) bool {
+func (r *seoReport) readMeta(t html.Token, imageCount *int) bool {
 	content := seoAttr(t, "content")
 	name := strings.ToLower(seoAttr(t, "name"))
 	switch name {
 	case "description":
+		r.DescriptionCount++
 		if r.Description == "" {
 			r.Description = seoText(content)
 		}
@@ -154,10 +177,38 @@ func (r *seoReport) readMeta(t html.Token) bool {
 		if r.OGDescription == "" {
 			r.OGDescription = seoText(content)
 		}
-	case "og:image":
-		if r.OGImage == "" {
-			r.OGImage = content
+	case "og:site_name":
+		if r.OGSiteName == "" {
+			r.OGSiteName = seoText(content)
 		}
+	case "og:type":
+		if r.OGType == "" {
+			r.OGType = seoText(content)
+		}
+	case "og:url":
+		if r.OGURL == "" {
+			r.OGURL = content
+		}
+	case "og:image", "og:image:url":
+		if content != "" {
+			(*imageCount)++
+			if *imageCount == 1 {
+				r.OGImage = content
+			}
+		}
+	case "og:image:alt":
+		if *imageCount == 1 && r.OGImageAlt == "" {
+			r.OGImageAlt = seoText(content)
+		}
+	case "og:image:width":
+		if *imageCount == 1 && r.OGImageWidth == "" {
+			r.OGImageWidth = seoText(content)
+		}
+	case "og:image:height":
+		if *imageCount == 1 && r.OGImageHeight == "" {
+			r.OGImageHeight = seoText(content)
+		}
+
 	}
 	return true
 }
@@ -165,7 +216,22 @@ func (r *seoReport) readMeta(t html.Token) bool {
 func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 	z := html.NewTokenizer(bytes.NewReader(p.body))
 	var heading strings.Builder
-	var inH1, inTitle, inLD bool
+	var inTitle, inLD bool
+	var level, imageCount int
+	finishHeading := func() {
+		if level == 0 {
+			return
+		}
+		text := seoText(heading.String())
+		if level == 1 && r.H1Count == 1 {
+			r.H1 = text
+		}
+		if len(r.Headings) < 100 {
+			r.Headings = append(r.Headings, seoHeading{level, text})
+		}
+		level = 0
+		heading.Reset()
+	}
 	var base string
 	var ld []byte
 	skip := 0
@@ -178,13 +244,15 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 			if inLD {
 				r.jsonLD(ld)
 			}
-			r.H1 = seoText(heading.String())
+			finishHeading()
 			root := p.target
 			if address := seoAddress(root, base); address != "" {
 				root, _ = url.Parse(address)
 			}
 			r.Canonical = seoAddress(root, r.Canonical)
 			r.OGImage = seoAddress(root, r.OGImage)
+			r.OGURL = seoAddress(root, r.OGURL)
+			slices.Sort(r.MicrodataTypes)
 			slices.Sort(r.JSONLDTypes)
 			return true
 		case html.StartTagToken, html.SelfClosingTagToken:
@@ -198,6 +266,7 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 			if skip > 0 {
 				continue
 			}
+			r.microdata(t)
 			switch t.Data {
 			case "base":
 				if base == "" {
@@ -205,11 +274,16 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 				}
 			case "title":
 				inTitle = true
-			case "h1":
-				r.H1Count++
-				inH1 = r.H1Count == 1
+				r.TitleCount++
+			case "h1", "h2", "h3", "h4", "h5", "h6":
+				finishHeading()
+				level = int(t.Data[1] - '0')
+				r.HeadingCount++
+				if level == 1 {
+					r.H1Count++
+				}
 			case "br":
-				if inH1 {
+				if level != 0 {
 					heading.WriteByte(' ')
 				}
 			case "link":
@@ -220,7 +294,7 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 					}
 				}
 			case "meta":
-				if !r.readMeta(t) {
+				if !r.readMeta(t, &imageCount) {
 					return false
 				}
 			case "script":
@@ -242,7 +316,7 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 				if r.Title == "" {
 					r.Title = seoText(string(z.Text()))
 				}
-			case inH1:
+			case level != 0:
 				heading.Write(z.Text())
 			}
 		case html.EndTagToken:
@@ -263,50 +337,14 @@ func (r *seoReport) extract(ctx context.Context, p seoPage) bool {
 				if skip == 0 {
 					inTitle = false
 				}
-			case "h1":
+			case "h1", "h2", "h3", "h4", "h5", "h6":
 				if skip == 0 {
-					inH1 = false
+					finishHeading()
 				}
 			}
 		}
 	}
 	return false
-}
-
-func (r *seoReport) jsonLD(raw []byte) {
-	r.JSONLDCount++
-	if !json.Valid(raw) {
-		r.JSONLDErrors++
-		return
-	}
-	// Walk the token stream so a large graph never needs a second object tree.
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var visit func(bool)
-	visit = func(isType bool) {
-		tok, _ := d.Token()
-		switch tok {
-		case json.Delim('{'):
-			for d.More() {
-				key, _ := d.Token()
-				visit(key == "@type")
-			}
-			d.Token()
-		case json.Delim('['):
-			for d.More() {
-				visit(isType)
-			}
-			d.Token()
-		default:
-			if s, ok := tok.(string); isType && ok && len(r.JSONLDTypes) < 32 {
-				s = seoText(s)
-				if s != "" && !slices.Contains(r.JSONLDTypes, s) {
-					r.JSONLDTypes = append(r.JSONLDTypes, s)
-				}
-			}
-		}
-	}
-	visit(false)
 }
 
 func (p *seoPage) decodeHTML() string {

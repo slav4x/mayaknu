@@ -1137,6 +1137,117 @@
                                 "type": "string",
                                 "maxLength": 512
                               }
+                            },
+                            "titleCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "descriptionCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "headingCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "headings": {
+                              "type": "array",
+                              "maxItems": 100,
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "level": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 6
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 512
+                                  }
+                                },
+                                "required": [
+                                  "level",
+                                  "text"
+                                ]
+                              }
+                            },
+                            "ogType": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogUrl": {
+                              "type": "string",
+                              "maxLength": 2048
+                            },
+                            "ogSiteName": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogImageAlt": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogImageWidth": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "ogImageHeight": {
+                              "type": "string",
+                              "maxLength": 512
+                            },
+                            "microdataCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "microdataTypes": {
+                              "type": "array",
+                              "maxItems": 32,
+                              "items": {
+                                "type": "string",
+                                "maxLength": 512
+                              }
+                            },
+                            "microdataUntyped": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "jsonLdBlocks": {
+                              "type": "array",
+                              "maxItems": 32,
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "types": {
+                                    "type": "array",
+                                    "maxItems": 32,
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 512
+                                    }
+                                  },
+                                  "issues": {
+                                    "type": "array",
+                                    "maxItems": 16,
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 512
+                                    }
+                                  },
+                                  "errorOffset": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "description": "Позиция синтаксической ошибки в байтах с 1, при корректном JSON — 0."
+                                  }
+                                },
+                                "required": [
+                                  "types",
+                                  "issues",
+                                  "errorOffset"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -1216,6 +1327,29 @@
                             "truncated",
                             "skippedQueries"
                           ]
+                        },
+                        "headers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 512
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "value"
+                            ]
+                          },
+                          "description": "Выбранные заголовки ответа без Set-Cookie.",
+                          "maxItems": 24
                         }
                       },
                       "required": [
@@ -1835,6 +1969,33 @@
                         "jsonLdErrors": 0,
                         "jsonLdTypes": [
                           "WebPage"
+                        ],
+                        "titleCount": 1,
+                        "descriptionCount": 1,
+                        "headingCount": 1,
+                        "headings": [
+                          {
+                            "level": 1,
+                            "text": "Заголовок страницы"
+                          }
+                        ],
+                        "ogType": "website",
+                        "ogUrl": "https://example.org/",
+                        "ogSiteName": "Пример",
+                        "ogImageAlt": "Иллюстрация к странице",
+                        "ogImageWidth": "1200",
+                        "ogImageHeight": "630",
+                        "microdataCount": 0,
+                        "microdataTypes": [],
+                        "microdataUntyped": 0,
+                        "jsonLdBlocks": [
+                          {
+                            "types": [
+                              "WebPage"
+                            ],
+                            "issues": [],
+                            "errorOffset": 0
+                          }
                         ]
                       }
                     }
