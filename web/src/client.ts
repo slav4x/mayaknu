@@ -111,6 +111,11 @@ function setup() {
     return initCatalog();
   }
   if (location.pathname === emailPath || location.pathname === brokenLinksPath) {
+    document.getElementById("result")!.onclick = (event) => {
+      if (!(event.target instanceof Element) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[data-check-target]");
+      if (link) transfer = link.dataset.checkTarget ?? "";
+    };
     stop = location.pathname === emailPath ? initEmail(transfer) : initBrokenLinks(transfer);
     transfer = "";
     return;
@@ -261,7 +266,10 @@ function setup() {
       const redirectsHelp = data.kind === "redirects" && (data.stop === "loop" || data.stop === "limit")
         ? ["/blog/err-too-many-redirects/", "Что делать, если переадресаций слишком много"]
         : null;
-      const reading = redirectsHelp ?? speedHelp ?? whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
+      const migrationHelp = data.kind === "redirects" && destination && !errorGuide
+        ? ["/blog/proverka-redirektov-posle-pereezda/", "Как сверить адреса после переезда"]
+        : null;
+      const reading = redirectsHelp ?? migrationHelp ?? speedHelp ?? whoisHelp ?? sitemapHelp ?? robotsHelp ?? (errorGuide
         ? [
             `/blog/oshibka-${finalStatus}/`,
             `Что делать при ошибке ${finalStatus}`,

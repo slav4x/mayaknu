@@ -108,6 +108,9 @@ try {
   const goals = await recordedGoals(page);
   assert.ok(goals.includes("email_start"), "email_start");
   assert.ok(goals.includes("email_result"), "email_result");
+  await page.locator('#result a[href="/tools/dns/"]').click();
+  await page.waitForURL("**/tools/dns/");
+  assert.equal(await page.inputValue("#target"), host);
   assert.deepEqual(errors, []);
   console.log("Email validation, DNS conflicts, DKIM, partial response and copy passed");
 } finally {

@@ -45,6 +45,8 @@ try {
   assert.equal(await rows.count(),7);
   assert.equal(await page.locator("#result img").count(),0);
   assert.doesNotMatch(await page.innerText("#result"),/secret|fragment/);
+  const batchLink = page.locator('#result a[href="/tools/batch/"]');
+  assert.ok(await batchLink.isHidden());
   const run = page.locator("#links-run");
   await page.click("#links-first");
   assert.ok(await rows.nth(5).locator("input").isDisabled());
@@ -72,6 +74,8 @@ try {
     await page.setViewportSize({width,height:720});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),width);
   }
+  assert.ok(await batchLink.isVisible());
+  assert.equal(await batchLink.getAttribute("data-check-target"), items[0].url);
   await page.fill("#target","another.example.org");
   assert.ok(await page.locator("#result").isHidden());
   const goals = await recordedGoals(page);

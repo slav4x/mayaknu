@@ -213,7 +213,7 @@ summary {
 .actions {
   gap: 12px;
 }
-.actions a {
+.actions a:not([hidden]) {
   display: flex;
   justify-content: space-between;
   align-items: center;

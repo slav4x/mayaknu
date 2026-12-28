@@ -226,6 +226,20 @@ function render(out: HTMLElement, data: Report) {
   };
   controls.append(retry, copyButton(out, summary.join("\n"), "email", "Скопировать сводку"));
   card.querySelector(".report-head")!.append(controls);
+  const links = element("div", "actions");
+  const dns = element("a", "", "Все DNS-записи домена →");
+  dns.href = "/tools/dns/";
+  dns.dataset.checkTarget = data.host;
+  const guide = element("a", "", "");
+  const [href, label] = checks[0][1].finding[0] === "bad"
+    ? ["/blog/mx-zapisi/", "Как проверить приём почты"]
+    : !key || checks[3][1].finding[0] !== "good"
+      ? ["/blog/proverka-dkim/", "Как сверить селектор и ключ DKIM"]
+      : ["/blog/pisma-popadayut-v-spam/", "Почему письма попадают в спам"];
+  guide.href = href;
+  guide.textContent = label;
+  links.append(dns, guide);
+  out.append(links);
 }
 
 export function initEmail(initial: string) {

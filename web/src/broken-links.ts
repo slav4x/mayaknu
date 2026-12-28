@@ -63,6 +63,7 @@ export function initBrokenLinks(initial: string) {
   const first = picker.querySelector<HTMLButtonElement>("#links-first")!;
   const run = picker.querySelector<HTMLButtonElement>("#links-run")!;
   const save = picker.querySelector<HTMLButtonElement>("#links-csv")!;
+  const batch = picker.querySelector<HTMLAnchorElement>("a[data-check-target]")!;
   let rows: Row[] = [];
   let pageUrl = "";
   let controller: AbortController | undefined;
@@ -84,7 +85,10 @@ export function initBrokenLinks(initial: string) {
   function render() {
     const count = rows.filter((row) => row.checkbox.checked).length;
     const checked = rows.filter((row) => row.result).length;
-    const missing = rows.filter((row) => row.result?.missing).length;
+    const missing = rows.filter((row) => row.result?.missing);
+    batch.hidden = checking || !missing.length;
+    batch.dataset.checkTarget = missing.slice(0, 5).map(row => row.item.url).join("\n");
+    batch.textContent = missing.length > 5 ? "Перепроверить первые 5 битых ссылок →" : "Перепроверить битые ссылки списком →";
     const shown = rows.filter(visible);
     const remaining = Math.ceil((retryAt - Date.now()) / 1000);
     const waiting = remaining > 0;
@@ -96,7 +100,7 @@ export function initBrokenLinks(initial: string) {
     run.textContent = checking ? "Остановить" : "Проверить выбранные";
     message.textContent = (waiting ? "Лимит Маякну. Повтор через " + remaining + " с. " : "") +
       (shown.length ? "Выбрано " + count + " из 5" : "По этому фильтру ссылок нет") +
-      " · Обработано " + checked + " из " + rows.length + " · Битых " + missing;
+      " · Обработано " + checked + " из " + rows.length + " · Битых " + missing.length;
     for (const row of rows) {
       if (!checking) row.label.hidden = !visible(row);
       row.checkbox.disabled = checking || (!row.checkbox.checked && count >= 5);
