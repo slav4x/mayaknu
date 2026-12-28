@@ -5,7 +5,7 @@ import { renderSitemap } from "./sitemap-report";
 import { renderWhois } from "./whois-report";
 
 type SpeedReport = Extract<CheckResponse, { kind: "speed" }>;
-type Report = Exclude<CheckResponse, { kind: "dns" | "robots-txt" | "sitemap" | "whois" | "speed" }>;
+type Report = Exclude<CheckResponse, { kind: "email" | "dns" | "robots-txt" | "sitemap" | "whois" | "speed" }>;
 export const errors: Record<string, string> = {
   blocked: "Переход на закрытый адрес заблокирован",
   forbidden: "Разрешены только общедоступные сайты на стандартных портах",
@@ -369,7 +369,7 @@ function speed(root: HTMLElement, r: SpeedReport, host: string) {
 
 export function renderReport(
   root: HTMLElement,
-  r: CheckResponse,
+  r: Exclude<CheckResponse, {kind: "email"}>,
   host: string,
 ) {
   if (r.kind === "dns") return renderDNS(root, r);

@@ -148,9 +148,11 @@ func check(w http.ResponseWriter, q *http.Request) {
 		return
 	}
 	var input struct {
-		Kind   string
-		Target string
-		SEO    json.RawMessage
+		Kind     string
+		Selector json.RawMessage
+		Target   string
+		Links    json.RawMessage
+		SEO      json.RawMessage
 	}
 	data, e := io.ReadAll(http.MaxBytesReader(w, q.Body, 8192))
 	if e != nil {
@@ -163,12 +165,12 @@ func check(w http.ResponseWriter, q *http.Request) {
 		fail(400, "invalid_input")
 		return
 	}
-	if input.SEO != nil && (input.Kind != "speed" || (string(input.SEO) != "true" && string(input.SEO) != "false")) {
+	if !validAnalysisFlag(input.Kind, input.SEO) || !validAnalysisFlag(input.Kind, input.Links) {
 		fail(400, "invalid_input")
 		return
 	}
 	switch input.Kind {
-	case "availability", "redirects", "http-status", "ssl", "dns", "robots-txt", "sitemap", "whois", "speed":
+	case "availability", "redirects", "http-status", "ssl", "dns", "email", "robots-txt", "sitemap", "whois", "speed":
 	default:
 		fail(400, "invalid_input")
 		return
@@ -180,6 +182,18 @@ func check(w http.ResponseWriter, q *http.Request) {
 		} else {
 			fail(400, issue)
 		}
+		return
+	}
+	var selector string
+	if input.Kind == "email" {
+		var ok bool
+		selector, ok = emailSelector(input.Selector, u.Host)
+		if !ok {
+			fail(400, "invalid_input")
+			return
+		}
+	} else if input.Selector != nil {
+		fail(400, "invalid_input")
 		return
 	}
 	if input.Kind == "whois" {
@@ -236,7 +250,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	r := M{"kind": input.Kind, "requestId": id, "startedAt": start.UTC()}
 	if journal != nil {
 		target := u.Host
-		if input.Kind != "dns" && input.Kind != "ssl" && input.Kind != "whois" {
+		if input.Kind != "email" && input.Kind != "dns" && input.Kind != "ssl" && input.Kind != "whois" {
 			target = safe(u)
 		}
 		if err := journal.start(id, target, input.Kind, start); err != nil {
@@ -257,13 +271,17 @@ func check(w http.ResponseWriter, q *http.Request) {
 	}
 	r["location"] = loc
 	var page *seoPage
-	if input.Kind == "dns" {
+	if input.Kind == "dns" || input.Kind == "email" {
 		if settings.dnsAddress == "" {
 			r["stop"] = "unavailable"
 			fail(503, "unavailable")
 			return
 		}
-		dnsReport(ctx, u.Host, r, queryDNS)
+		if input.Kind == "email" {
+			emailReport(ctx, u.Host, selector, r, queryDNS)
+		} else {
+			dnsReport(ctx, u.Host, r, queryDNS)
+		}
 	} else if input.Kind == "ssl" {
 		r["host"] = u.Host
 		r["checkedAt"] = start.UTC()
@@ -282,7 +300,7 @@ func check(w http.ResponseWriter, q *http.Request) {
 	} else if input.Kind == "whois" {
 		whoisReport(ctx, u.Host, r)
 	} else if input.Kind == "speed" {
-		page = speedReport(ctx, u, r, string(input.SEO) == "true", lookup, probeResponse)
+		page = speedReport(ctx, u, r, string(input.SEO) == "true" || string(input.Links) == "true", lookup, probeResponse)
 	} else {
 		inspect(ctx, u, r, lookup, measure)
 	}
@@ -302,7 +320,12 @@ func check(w http.ResponseWriter, q *http.Request) {
 	}
 	r["durationMs"] = time.Since(start).Milliseconds()
 	if page != nil {
-		r["seo"] = page.analyze(ctx)
+		if string(input.SEO) == "true" {
+			r["seo"] = page.analyze(ctx)
+		}
+		if string(input.Links) == "true" {
+			r["links"] = page.links(ctx)
+		}
 	}
 	class := 0
 	if steps, ok := r["steps"].([]M); ok && len(steps) > 0 {

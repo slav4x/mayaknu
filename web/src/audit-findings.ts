@@ -67,7 +67,7 @@ function http(data: HttpReport): Finding {
   return code < 300 ? good(text) : warn(text);
 }
 
-export function finding(data: CheckResponse): Finding {
+export function finding(data: Exclude<CheckResponse, {kind: "email"}>): Finding {
   switch (data.kind) {
     case "ssl": {
       const cert = data.certificate;

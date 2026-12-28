@@ -174,7 +174,7 @@ function setup() {
       return;
     }
     const { raw, url } = address;
-    const kind = form.dataset.kind as Parameters<typeof runCheck>[0] | "audit";
+    const kind = form.dataset.kind as (typeof tools)[number][2] | "audit";
     request?.abort();
     checkStarted(kind, url);
     button.disabled = true;
@@ -200,6 +200,7 @@ function setup() {
         return;
       }
       const data = result.data;
+      if (data.kind !== kind) throw Error("Unexpected report kind");
       const steps = "steps" in data ? data.steps : undefined;
       const last = steps?.at(-1);
       const finalStatus = data.stop === "complete" ? last?.status : undefined;

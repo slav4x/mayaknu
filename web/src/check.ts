@@ -1,7 +1,8 @@
 import type { CheckData, CheckError, CheckResponse } from "./generated/api/types.gen";
 import { errors } from "./report";
 
-export type CheckKind = CheckData["body"]["kind"];
+type ApiKind = CheckData["body"]["kind"];
+export type CheckKind = Exclude<ApiKind, "email">;
 
 export function parseAddress(value: string) {
   const raw = value.trim().split("#", 1)[0];
@@ -25,9 +26,14 @@ export function checkTarget(kind: CheckKind, raw: string, url: URL) {
   return kind === "ssl" || kind === "dns" || kind === "whois" ? url.hostname : raw;
 }
 
-export async function runCheck(kind: CheckKind, target: string, signal: AbortSignal, seo = false) {
+export async function runCheck(
+  kind: ApiKind,
+  target: string,
+  signal: AbortSignal,
+  options: { seo?: boolean; links?: boolean; selector?: string } = {},
+) {
   const path: CheckData["url"] = "/api/v1/check";
-  const body: CheckData["body"] = seo && kind === "speed" ? { kind, target, seo: true } : { kind, target };
+  const body: CheckData["body"] = { kind, target, ...options };
   const response = await fetch(path, {
     method: "POST",
     credentials: "omit",

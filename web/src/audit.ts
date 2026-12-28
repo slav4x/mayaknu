@@ -196,7 +196,7 @@ export async function renderAudit(
       box.setAttribute("aria-busy", "true");
     }
     try {
-      const result = await runCheck(kind, target, signal, kind === "speed");
+      const result = await runCheck(kind, target, signal, kind === "speed" ? { seo: true } : {});
       if (signal.aborted) return;
       if (!stamp && result.data) {
         const when = new Date(result.data.startedAt).toLocaleString("ru-RU", {

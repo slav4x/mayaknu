@@ -16,7 +16,7 @@ func speedReport(
 	ctx context.Context,
 	u *url.URL,
 	r M,
-	seo bool,
+	retainPage bool,
 	lookup func(context.Context, string) ([]netip.Addr, string),
 	get func(context.Context, *url.URL, []netip.Addr, time.Time, string) (*http.Response, any, string, string),
 ) *seoPage {
@@ -37,7 +37,7 @@ func speedReport(
 		}
 		var body bytes.Buffer
 		var output io.Writer = io.Discard
-		if seo {
+		if retainPage {
 			output = &body
 		}
 		started := time.Now()
@@ -49,10 +49,14 @@ func speedReport(
 		if size > speedBodyLimit {
 			return status, nil, ttfb, "body", "body_limit"
 		}
-		if seo {
+		if retainPage {
 			page = &seoPage{target, response.Header, body.Bytes()}
 		}
 		return status, nil, ttfb, stage, stop
 	})
 	return page
+}
+
+func validAnalysisFlag(kind string, flag []byte) bool {
+	return flag == nil || kind == "speed" && (string(flag) == "true" || string(flag) == "false")
 }

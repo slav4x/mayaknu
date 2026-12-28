@@ -52,46 +52,9 @@ func (p seoPage) analyze(ctx context.Context) seoReport {
 		}
 		r.XRobotsTag = append(r.XRobotsTag, seoText(v))
 	}
-	ct := p.header.Get("Content-Type")
-	typ, _, _ := mime.ParseMediaType(ct)
-	if ct != "" && typ != "text/html" && typ != "application/xhtml+xml" {
-		r.Status = "not_html"
+	if status := p.decodeHTML(); status != "ok" {
+		r.Status = status
 		return r
-	}
-	switch strings.ToLower(strings.TrimSpace(p.header.Get("Content-Encoding"))) {
-	case "", "identity":
-	case "gzip":
-		z, err := gzip.NewReader(bytes.NewReader(p.body))
-		if err != nil {
-			return r
-		}
-		defer z.Close()
-		p.body, err = io.ReadAll(io.LimitReader(z, speedBodyLimit+1))
-		if err != nil {
-			return r
-		}
-		if len(p.body) > speedBodyLimit {
-			r.Status = "too_large"
-			return r
-		}
-	default:
-		return r
-	}
-	if ct == "" && !strings.HasPrefix(http.DetectContentType(p.body), "text/html") {
-		r.Status = "not_html"
-		return r
-	}
-	enc, name, certain := charset.DetermineEncoding(p.body, ct)
-	if name != "utf-8" && (certain || name != "windows-1252" || !utf8.Valid(p.body)) {
-		decoded, err := io.ReadAll(io.LimitReader(enc.NewDecoder().Reader(bytes.NewReader(p.body)), speedBodyLimit+1))
-		if err != nil {
-			return r
-		}
-		if len(decoded) > speedBodyLimit {
-			r.Status = "too_large"
-			return r
-		}
-		p.body = decoded
 	}
 	result := r
 	if !result.extract(ctx, p) {
@@ -344,4 +307,45 @@ func (r *seoReport) jsonLD(raw []byte) {
 		}
 	}
 	visit(false)
+}
+
+func (p *seoPage) decodeHTML() string {
+	ct := p.header.Get("Content-Type")
+	typ, _, _ := mime.ParseMediaType(ct)
+	if ct != "" && typ != "text/html" && typ != "application/xhtml+xml" {
+		return "not_html"
+	}
+	switch strings.ToLower(strings.TrimSpace(p.header.Get("Content-Encoding"))) {
+	case "", "identity":
+	case "gzip":
+		z, err := gzip.NewReader(bytes.NewReader(p.body))
+		if err != nil {
+			return "unreadable"
+		}
+		defer z.Close()
+		p.body, err = io.ReadAll(io.LimitReader(z, speedBodyLimit+1))
+		if err != nil {
+			return "unreadable"
+		}
+		if len(p.body) > speedBodyLimit {
+			return "too_large"
+		}
+	default:
+		return "unreadable"
+	}
+	if ct == "" && !strings.HasPrefix(http.DetectContentType(p.body), "text/html") {
+		return "not_html"
+	}
+	enc, name, certain := charset.DetermineEncoding(p.body, ct)
+	if name != "utf-8" && (certain || name != "windows-1252" || !utf8.Valid(p.body)) {
+		decoded, err := io.ReadAll(io.LimitReader(enc.NewDecoder().Reader(bytes.NewReader(p.body)), speedBodyLimit+1))
+		if err != nil {
+			return "unreadable"
+		}
+		if len(decoded) > speedBodyLimit {
+			return "too_large"
+		}
+		p.body = decoded
+	}
+	return "ok"
 }

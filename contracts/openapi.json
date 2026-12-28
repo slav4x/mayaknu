@@ -710,7 +710,9 @@
                                 "description": "До пяти адресов страниц без параметров для ручного выбора. Ссылки не запрашивались.",
                                 "type": "array",
                                 "maxItems": 5,
-                                "items": { "type": "string" }
+                                "items": {
+                                  "type": "string"
+                                }
                               },
                               "entries": {
                                 "type": "integer",
@@ -1155,6 +1157,65 @@
                             "jsonLdErrors",
                             "jsonLdTypes"
                           ]
+                        },
+                        "links": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ok",
+                                "not_html",
+                                "unreadable",
+                                "too_large"
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "maxItems": 100,
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "maxLength": 2048
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 512
+                                  },
+                                  "line": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "external": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "text",
+                                  "line",
+                                  "external"
+                                ]
+                              }
+                            },
+                            "truncated": {
+                              "type": "boolean"
+                            },
+                            "skippedQueries": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "items",
+                            "truncated",
+                            "skippedQueries"
+                          ]
                         }
                       },
                       "required": [
@@ -1170,6 +1231,141 @@
                         "stoppedAt",
                         "loopTo",
                         "transfer"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "startedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "durationMs": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "const": "email"
+                        },
+                        "stage": {
+                          "const": "dns"
+                        },
+                        "host": {
+                          "type": "string",
+                          "maxLength": 253,
+                          "minLength": 1
+                        },
+                        "stop": {
+                          "type": "string",
+                          "enum": [
+                            "complete",
+                            "partial",
+                            "dns_error"
+                          ]
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 253,
+                                "minLength": 1
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "MX",
+                                  "TXT"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "ok",
+                                  "nodata",
+                                  "nxdomain",
+                                  "servfail",
+                                  "refused",
+                                  "timeout",
+                                  "limited",
+                                  "error"
+                                ]
+                              },
+                              "records": {
+                                "type": "array",
+                                "maxItems": 32,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "maxLength": 253,
+                                      "minLength": 1
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "MX",
+                                        "TXT"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    },
+                                    "ttl": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "type",
+                                    "value",
+                                    "ttl"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "type",
+                              "status",
+                              "records"
+                            ]
+                          },
+                          "maxItems": 4,
+                          "minItems": 3
+                        },
+                        "selector": {
+                          "type": "string",
+                          "maxLength": 253
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "startedAt",
+                        "location",
+                        "durationMs",
+                        "kind",
+                        "stage",
+                        "host",
+                        "stop",
+                        "answers",
+                        "selector"
                       ]
                     }
                   ]
@@ -1540,7 +1736,10 @@
                           "httpStatus": 200,
                           "format": "urlset",
                           "entries": 35,
-                          "sampleUrls": ["https://example.org/item/1", "https://example.org/item/2"],
+                          "sampleUrls": [
+                            "https://example.org/item/1",
+                            "https://example.org/item/2"
+                          ],
                           "issue": ""
                         },
                         {
@@ -1961,7 +2160,8 @@
                       "robots-txt",
                       "sitemap",
                       "whois",
-                      "speed"
+                      "speed",
+                      "email"
                     ]
                   },
                   "target": {
@@ -1972,6 +2172,17 @@
                   "seo": {
                     "type": "boolean",
                     "description": "Только для speed. Включает разбор HTML последней страницы без дополнительного запроса."
+                  },
+                  "links": {
+                    "type": "boolean",
+                    "description": "Только для speed. Найти до 100 разных ссылок в конечном HTML без перехода по ним."
+                  },
+                  "selector": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?([.][A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$",
+                    "description": "Только для email. Селектор DKIM без суффикса ._domainkey и домена. Полное DNS-имя до 253 символов."
                   }
                 },
                 "required": [
@@ -1983,6 +2194,20 @@
                     "properties": {
                       "kind": {
                         "const": "speed"
+                      }
+                    }
+                  },
+                  "links": {
+                    "properties": {
+                      "kind": {
+                        "const": "speed"
+                      }
+                    }
+                  },
+                  "selector": {
+                    "properties": {
+                      "kind": {
+                        "const": "email"
                       }
                     }
                   }
