@@ -6,9 +6,10 @@ import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from 
 import '../style.css'
 import inter from '../fonts/inter.woff2?url'
 import {structuredData} from '../schema'
-import {auditPath,batchPath,emailPath,brokenLinksPath} from '../tools'
+import {auditPath,batchPath,catalogPath,emailPath,brokenLinksPath} from '../tools'
 import Email from '../Email.astro'
 import BrokenLinks from '../BrokenLinks.astro'
+import Catalog from '../Catalog.astro'
 import Batch from '../Batch.astro'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
 const {path}=Astro.props
@@ -64,9 +65,10 @@ const blogTopics=[
 <button id="menu" aria-expanded="false" aria-controls="links">Меню</button>
 <nav id="links" aria-label="Основная навигация">
   <a href="/" aria-current={home?'page':undefined}>{tools[0][4]}</a>
-  <details id="tools-menu" data-current={tool&&!home?'true':undefined}>
+  <details id="tools-menu" data-current={(tool&&!home)||path===catalogPath?'true':undefined}>
     <summary>Инструменты</summary>
     <ul class="tools-dropdown">
+      <li><a href={catalogPath} aria-current={path===catalogPath?'page':undefined}>Все инструменты</a></li>
       {tools.slice(1).map(([url, , , , menuLabel])=><li><a href={url} aria-current={path===url?'page':undefined}>{menuLabel}</a></li>)}
     </ul>
   </details>
@@ -95,9 +97,10 @@ const blogTopics=[
 </div>
 </section>}
 {formKind&&![batchPath,emailPath,brokenLinksPath].includes(path)&&<section class="ym-hide-content" id="result" aria-live={path===auditPath?undefined:'polite'} tabindex="-1" hidden></section>}
-<article>
+<article class:list={[{catalog:path===catalogPath}]}>
 {crumbs.length>0&&<div class="crumb" role="navigation" aria-label="Хлебные крошки">{crumbs.map(c=><><a href={c.path}>{c.name}</a> / </>)}<span aria-current="page">{article?.shortTitle??h1}</span></div>}
 {!formKind&&<h1><ArticleHeadline title={h1}/></h1>}
+{path===catalogPath&&<Catalog/>}
 {article&&<>
 <div class="byline">
 <a href="/about/">{article.author}</a>
@@ -137,6 +140,7 @@ ID запроса (если есть):`}</code></pre>
 </main>
 <footer>
   <nav aria-label="Информация о проекте">
+    <a href={catalogPath}>Все инструменты</a>
     {info.map(([url,name])=><a href={url}>{name}</a>)}
   </nav>
 </footer>

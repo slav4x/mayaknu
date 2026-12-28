@@ -92,7 +92,7 @@ const markdown = new Marked({
 export function content(path: string) {
   const tool = tools.find((t) => t[0] === path);
   const formKind = tool?.[2] ?? (path === auditPath ? "audit" : undefined);
-  const raw = blogPage(path) ? "" : read(tool?.[3] ?? path.slice(1, -1));
+  const raw = blogPage(path) || path === "/tools/" ? "" : read(tool?.[3] ?? path.slice(1, -1));
   const parts = raw.split(/^# /m)[1]?.split("\n\n") ?? [];
   const [heading, lead, field, ...rest] = parts;
   if (raw && heading !== pages[path].h1) throw Error(path);

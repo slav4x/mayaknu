@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 74);
+  assert.equal(urls.length, 75);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -116,9 +116,9 @@ try {
       const footer = page.locator("footer");
       const links = footer.getByRole("navigation", { name: "Информация о проекте" }).getByRole("link");
       assert.deepEqual(await links.evaluateAll((items) => items.map((item) => item.pathname)), [
-        "/about/", "/how-it-works/", "/contacts/", "/privacy/",
+        "/tools/", "/about/", "/how-it-works/", "/contacts/", "/privacy/",
       ]);
-      const labels = ["О проекте", "Как работает", "Контакты", "Конфиденциальность"];
+      const labels = ["Все инструменты", "О проекте", "Как работает", "Контакты", "Конфиденциальность"];
       assert.deepEqual(await links.allTextContents(), labels);
       assert.equal((await footer.textContent()).replace(/\s+/g, ""), labels.join("").replace(/\s+/g, ""));
     }
@@ -223,7 +223,15 @@ try {
     descriptions.add(
       await page.locator("meta[name=description]").getAttribute("content"),
     );
-    if (main?.["@type"] === "Blog") {
+    if (pathname === "/tools/") {
+      assert.equal(current["@type"], "CollectionPage");
+      assert.equal(main["@type"], "ItemList");
+      const links = await page.locator(".directory .cards a").evaluateAll((items) =>
+        items.map((item) => item.pathname + item.hash));
+      assert.deepEqual(main.itemListElement.map((item) => item.url), links.map((path) => origin + path));
+      assert.equal(new Set(links).size, 14);
+      for (const link of links) assert.ok(urls.includes(origin + link.split("#")[0]), link);
+    } else if (main?.["@type"] === "Blog") {
       assert.equal(current["@type"], "CollectionPage");
       assert.equal(h1, "Блог Маякну");
       assert.deepEqual(await page.locator(".crumb a,.crumb span").allTextContents(), [

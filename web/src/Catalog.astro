@@ -1,0 +1,51 @@
+---
+import { catalog } from "./catalog";
+const filters = [...new Set(catalog.map(({group}) => group))];
+---
+<div class="directory">
+  <div class="picker ym-hide-content" hidden>
+    <label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Поиск по инструментам" autocomplete="off" class="ym-disable-keys" placeholder="DKIM, переезд или 404"/>
+    </label>
+    <div class="filters" role="group" aria-label="Группа инструментов">
+      {["Все", ...filters].map((name, i) => <button aria-pressed={i===0} data-group={i ? name : ''}>{name}</button>)}
+    </div>
+    <small role="status"></small>
+  </div>
+  <div class="cards">
+    {catalog.map(({title,text,path,keywords,group,icon}) => (
+      <a href={path} data-group={group} data-keywords={keywords}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
+        <span aria-hidden="true">→</span>
+        <strong>{title}</strong>
+        <div>{text}</div>
+      </a>
+    ))}
+  </div>
+  <button class="reset" hidden>Сбросить поиск и фильтр</button>
+</div>
+<style>
+  :global(article.catalog) { max-width: 1080px; margin-top: 40px; }
+  .directory { font-size: 15px; line-height: 1.5; }
+  label, .cards a { border: 1px solid #dedfe2; border-radius: 16px; }
+  label { display: flex; gap: 12px; align-items: center; padding: 14px 18px; max-width: 680px; }
+  label:focus-within { border-color: #222; }
+  label input { font-size: 16px; height: auto; }
+  svg { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 20px 0; }
+  .filters button { font-size: 14px; padding: 8px 14px; background: #f3f4f5; border-radius: 24px; }
+  .filters button[aria-pressed=true] { color: white; background: #17181b; }
+  .cards { margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); gap: 14px; }
+  .cards a { padding: 22px; text-decoration: none; }
+  .cards a:is(:hover,:focus-visible) { opacity: 1; background: #fafafa; border-color: #989da5; }
+  strong { display: block; font-size: 20px; letter-spacing: -0.035em; margin: 16px 0 5px; }
+  .cards a div { color: #56595f; }
+  span { float: right; margin-top: -28px; color: #656971; font-size: 21px; }
+  .reset { text-decoration: underline; }
+  @media(max-width:640px) {
+    .filters button { padding: 7px 10px; font-size: 13px; }
+    .cards a { padding: 16px; }
+    strong { margin-top: 8px; }
+  }
+</style>

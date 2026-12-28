@@ -1,6 +1,7 @@
 import { marked } from "marked";
 import { articles, content, info, pages, tools } from "./content";
-import { auditPath } from "./tools";
+import { catalog } from "./catalog";
+import { auditPath, catalogPath } from "./tools";
 
 const intro = `# Маякну
 
@@ -8,7 +9,7 @@ const intro = `# Маякну
 
 Маякну выполняет замеры из одной точки. В отчёте указаны время и точка проверки. Чекер скорости измеряет HTTP-ответ страницы. Загрузку ресурсов и отрисовку можно проверить в браузере.`;
 
-const toolPaths = [auditPath, ...tools.map(([path]) => path)];
+const toolPaths = [catalogPath, auditPath, ...tools.map(([path]) => path)];
 const infoPaths = info.map(([path]) => path);
 
 function indexSection(site: URL, title: string, paths: readonly string[]) {
@@ -56,7 +57,8 @@ export function llmsIndex(site: URL) {
 function fullPage(site: URL, path: string) {
   const url = new URL(path, site);
   const { formKind, lead, markdown } = content(path);
-  const body = (formKind ? `${lead}\n\n${markdown}` : markdown)
+  const directory = catalog.map(({title, path, text}) => `- [${title}](${path}) — ${text}`).join("\n");
+  const body = (path === catalogPath ? directory : formKind ? `${lead}\n\n${markdown}` : markdown)
     .replace(/^<h2 id="compare">(.+)<\/h2>$/gm, "## $1")
     .replace(/^<section class="audit-example">|^<\/section>$/gm, "")
     .replace(/<pre\b[^>]*><code\b[^>]*>([\s\S]*?)<\/code><\/pre>/g, "```text\n$1\n```")

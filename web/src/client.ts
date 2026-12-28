@@ -5,9 +5,10 @@ import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
 import { initBatch } from "./batch";
 import { publicAddress, showDestination } from "./destination";
+import { initCatalog } from "./catalog-search";
 import { initEmail } from "./email";
 import { initBrokenLinks } from "./broken-links";
-import { auditPath, batchPath, emailPath, brokenLinksPath, tools } from "./tools";
+import { auditPath, catalogPath, batchPath, emailPath, brokenLinksPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -104,6 +105,10 @@ function setup() {
       };
       sample.parentElement?.after(copy);
     }
+  }
+  if (location.pathname === catalogPath) {
+    transfer = "";
+    return initCatalog();
   }
   if (location.pathname === emailPath || location.pathname === brokenLinksPath) {
     stop = location.pathname === emailPath ? initEmail(transfer) : initBrokenLinks(transfer);

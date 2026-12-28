@@ -1,5 +1,5 @@
 import type { CheckResponse } from "./generated/api/types.gen";
-import { auditPath, siteTools as tools } from "./tools";
+import { auditPath, catalogPath, siteTools as tools } from "./tools";
 const noticeKey = "mayaknu.cookieNotice.v1";
 const id = 115193251;
 type Counter = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -95,7 +95,7 @@ export function goal(
   outcome?: Outcome,
 ) {
   if (!enabled || !kind || (kind !== "audit" && !tools.some((t) => t[2] === kind))) return;
-  const page_id = location.pathname === auditPath
+  const page_id = location.pathname === catalogPath ? "catalog" : location.pathname === auditPath
     ? "audit"
     : tools.find((t) => t[0] === location.pathname)?.[3] ?? "article";
   try {
@@ -145,7 +145,7 @@ document.addEventListener("click", (event) => {
   const destination = toolKind(link.pathname);
   if (!destination) return;
   const source = toolKind(location.pathname);
-  if (source && source !== destination) {
+  if (location.pathname === catalogPath || (source && source !== destination)) {
     goal("tool_switch", destination);
   } else if (
     location.pathname.startsWith("/blog/") &&

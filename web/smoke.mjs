@@ -41,7 +41,7 @@ try {
     "Доступность сайта", "Аудит сайта", "Блог", "Как работает",
   ]);
   assert.deepEqual(await tools.locator("a").allTextContents(), [
-    "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
+    "Все инструменты", "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
     "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
     "Проверка скорости сайта", "Проверка почты домена", "Проверка битых ссылок", "Массовая проверка",
   ]);
@@ -154,7 +154,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 74);
+  assert.equal(urls.length, 75);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],

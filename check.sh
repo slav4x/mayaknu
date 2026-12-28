@@ -18,6 +18,7 @@ node schema.test.mjs
 node metrika.test.mjs
 node reports.test.mjs
 node batch.test.mjs
+node catalog.test.mjs
 node email.test.mjs
 node broken-links.test.mjs
 node compare.test.mjs

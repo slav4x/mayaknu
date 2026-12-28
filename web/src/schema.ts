@@ -1,6 +1,7 @@
 import { marked } from "marked";
 import { articleInfo, previewId, blogPage, pages } from "./content";
-import { auditPath, siteTools as tools } from "./tools";
+import { catalog } from "./catalog";
+import { auditPath, catalogPath, siteTools as tools } from "./tools";
 
 function faqFromMarkdown(markdown: string) {
   const section = markdown
@@ -33,6 +34,7 @@ export function structuredData(canonical: URL, markdown: string) {
   const ref = (id: string) => ({ "@id": absolute(id) });
   const tool = path === auditPath || tools.some((t) => t[0] === path);
   const index = blogPage(path);
+  const directory = path === catalogPath;
   const article = articleInfo(path);
   const image = absolute("/og/" + previewId(path) + ".png");
   const author = {
@@ -48,6 +50,7 @@ export function structuredData(canonical: URL, markdown: string) {
   });
   const crumbs = [
     { name: "Маякну", path: "/" },
+    ...(tool && path !== "/" ? [{ name: "Инструменты", path: catalogPath }] : []),
     ...(article ? [{ name: "Блог", path: "/blog/" }] : []),
     { name: article?.shortTitle ?? h1, path },
   ];
@@ -60,7 +63,7 @@ export function structuredData(canonical: URL, markdown: string) {
   };
   const page = {
     ...ref("#page"),
-    "@type": index
+    "@type": index || directory
       ? "CollectionPage"
       : path === "/about/"
         ? "AboutPage"
@@ -72,7 +75,7 @@ export function structuredData(canonical: URL, markdown: string) {
     description,
     inLanguage: "ru",
     isPartOf: ref("/#website"),
-    ...(tool || index || article ? { mainEntity: ref("#main") } : {}),
+    ...(tool || index || article || directory ? { mainEntity: ref("#main") } : {}),
     image,
     ...(path !== "/" && { breadcrumb: ref("#breadcrumbs") }),
   };
@@ -119,6 +122,14 @@ export function structuredData(canonical: URL, markdown: string) {
         mainEntity: questions,
       });
     }
+  } else if (directory) {
+    graph.push({
+      ...main,
+      "@type": "ItemList",
+      itemListElement: catalog.map(({ title, path }, i) => ({
+        "@type": "ListItem", position: i + 1, name: title, url: absolute(path),
+      })),
+    });
   } else if (index) {
     graph.push({
       ...main,

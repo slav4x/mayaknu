@@ -12,6 +12,7 @@ export const tools = [
   ["/tools/speed/", "Скорость", "speed", "speed", "Проверка скорости сайта"],
 ] as const;
 
+export const catalogPath = "/tools/";
 export const emailPath = "/tools/email/";
 export const brokenLinksPath = "/tools/broken-links/";
 export const batchPath = "/tools/batch/";
