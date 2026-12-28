@@ -1,0 +1,72 @@
+#result.link-results {
+  text-align: left;
+  margin: 36px auto 0;
+  overflow-wrap: anywhere;
+}
+.link-source {
+  margin: 10px 0;
+}
+.link-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 10px;
+}
+.link-tools button,
+.link-tools select {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  padding: 10px 14px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #dadce0;
+}
+#links-run {
+  background: #17181b;
+  color: white;
+}
+.link-rows {
+  margin-top: 16px;
+}
+.link-row {
+  border-top: 1px solid #e6e7ea;
+  display: grid;
+  align-items: start;
+  grid-template-columns: 19px minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 15px 0;
+  cursor: pointer;
+}
+.link-row input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0;
+  outline: revert;
+  accent-color: #17181b;
+}
+.link-row strong {
+  display: block;
+  font-weight: 570;
+  color: var(--accent);
+}
+.link-row small {
+  margin-top: 4px;
+}
+.link-row[hidden] {
+  display: none;
+}
+@media (max-width: 640px) {
+  .link-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .link-row > :last-child {
+    grid-column: 2;
+  }
+  .link-tools button,
+  .link-tools select {
+    flex: 1 1 auto;
+  }
+}

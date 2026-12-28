@@ -1,0 +1,33 @@
+---
+import "./broken-links.css";
+---
+<form class="ym-hide-content" data-kind="broken-links" autocomplete="off">
+  <div class="bar">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+    <input class="ym-disable-keys" id="target" placeholder="example.com/catalog/" inputmode="url" aria-label="Адрес страницы" aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048"/>
+    <button disabled>Найти ссылки<span aria-hidden="true">→</span></button>
+  </div>
+  <small id="hint">Публичные ссылки без секретных параметров · <a href="/privacy/">Как используются данные</a></small>
+  <noscript>Для проверки включите JavaScript.</noscript>
+</form>
+<section class="ym-hide-content link-results" id="result" aria-label="Ссылки на странице" tabindex="-1" hidden>
+  <h2 aria-live="polite"></h2>
+  <small class="link-source"></small>
+  <div class="link-picker" hidden>
+    <div class="link-tools">
+      <select aria-label="Тип ссылок">
+        <option value="all">Все ссылки</option>
+        <option value="internal">Внутренние</option>
+        <option value="external">Внешние</option>
+        <option value="missing">Битые (404, 410)</option>
+        <option value="redirects">С переходами</option>
+        <option value="unchecked">Без проверки</option>
+      </select>
+      <button id="links-first">Выбрать первые 5</button>
+      <button id="links-run">Проверить выбранные</button>
+      <button id="links-csv">Скачать CSV</button>
+    </div>
+    <small role="status"></small>
+    <div class="link-rows"></div>
+  </div>
+</section>

@@ -13,9 +13,11 @@ export const tools = [
 ] as const;
 
 export const emailPath = "/tools/email/";
+export const brokenLinksPath = "/tools/broken-links/";
 export const batchPath = "/tools/batch/";
 export const siteTools = [
   ...tools,
   [emailPath, "Почта", "email", "email", "Проверка почты домена"],
+  [brokenLinksPath, "Битые ссылки", "broken-links", "broken-links", "Проверка битых ссылок"],
   [batchPath, "Список URL", "batch", "batch", "Массовая проверка"],
 ] as const;

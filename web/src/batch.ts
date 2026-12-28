@@ -1,3 +1,4 @@
+import { downloadCSV } from "./csv";
 import { interrupted, parseAddress, runCheck } from "./check";
 import { compareDestination, publicAddress } from "./destination";
 import type { CheckResponse } from "./generated/api/types.gen";
@@ -53,20 +54,6 @@ function result(row: Row) {
     data ? String(data.transitions) : "", reason,
   ];
   return { values, failed, mismatch, http, loop, incomplete: !last };
-}
-
-function downloadCSV(records: string[][]) {
-  const quote = (value: string) => {
-    const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
-    return '"' + safe.replaceAll('"', '""') + '"';
-  };
-  const csv = records.map((line) => line.map(quote).join(";")).join("\r\n");
-  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "mayaknu.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 export function initBatch(initial: string, onEvent: (name: BatchEvent) => void) {

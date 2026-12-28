@@ -43,7 +43,7 @@ try {
   assert.deepEqual(await tools.locator("a").allTextContents(), [
     "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
     "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
-    "Проверка скорости сайта", "Проверка почты домена", "Массовая проверка",
+    "Проверка скорости сайта", "Проверка почты домена", "Проверка битых ссылок", "Массовая проверка",
   ]);
   const lastTool = tools.getByRole("link", { name: "Массовая проверка", exact: true });
   const sslTool = tools.getByRole("link", { name: "Проверка SSL-сертификата", exact: true });
@@ -154,7 +154,7 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(urls.length, 73);
+  assert.equal(urls.length, 74);
   const storiesPerPage = new Map([
     ["/blog/", 10],
     ["/blog/page/2/", 10],

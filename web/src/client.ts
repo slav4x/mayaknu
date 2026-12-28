@@ -6,7 +6,8 @@ import { renderAudit } from "./audit";
 import { initBatch } from "./batch";
 import { publicAddress, showDestination } from "./destination";
 import { initEmail } from "./email";
-import { auditPath, batchPath, emailPath, tools } from "./tools";
+import { initBrokenLinks } from "./broken-links";
+import { auditPath, batchPath, emailPath, brokenLinksPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -104,8 +105,8 @@ function setup() {
       sample.parentElement?.after(copy);
     }
   }
-  if (location.pathname === emailPath) {
-    stop = initEmail(transfer);
+  if (location.pathname === emailPath || location.pathname === brokenLinksPath) {
+    stop = location.pathname === emailPath ? initEmail(transfer) : initBrokenLinks(transfer);
     transfer = "";
     return;
   }
@@ -283,7 +284,7 @@ function setup() {
       }
       add("h3", "Проверить дополнительно", "section-title");
       const actions = add("div", "", "actions");
-      if (kind === "redirects") {
+      if (kind === "redirects" || kind === "http-status" || kind === "availability") {
         const batch = document.createElement("a");
         batch.href = batchPath;
         batch.textContent = "Проверить список →";
@@ -293,13 +294,14 @@ function setup() {
         };
         actions.append(batch);
       }
-      if (kind === "dns" || kind === "whois") {
+      if (kind === "dns" || kind === "whois" || kind === "http-status" || kind === "availability") {
         const link = document.createElement("a");
-        link.href = emailPath;
-        link.textContent = "Почта домена →";
+        const mail = kind === "dns" || kind === "whois";
+        link.href = mail ? emailPath : brokenLinksPath;
+        link.textContent = mail ? "Почта домена →" : "Битые ссылки →";
         link.onclick = (event) => {
           if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
-            transfer = url.hostname;
+            transfer = mail ? url.hostname : raw;
         };
         actions.append(link);
       }

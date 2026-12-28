@@ -21,7 +21,7 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 73);
+  assert.equal(paths.length, 74);
   const marker = "test-check-576";
   for (const path of paths) {
     await page.goto(path);
@@ -53,6 +53,7 @@ try {
             : body.kind === "sitemap" ? "https://example.com" : target
           : hostOnly ? "example.com" : target;
         assert.equal(body.target, expected);
+        if (path === "/tools/broken-links/") assert.equal(body.links, true);
         if (path === "/tools/email/") assert.equal(body.kind, "email");
         assertContract(res.status(), await res.json());
         assert.equal(await res.request().headerValue("cookie"), null);

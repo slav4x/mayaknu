@@ -19,6 +19,7 @@ node metrika.test.mjs
 node reports.test.mjs
 node batch.test.mjs
 node email.test.mjs
+node broken-links.test.mjs
 fresh_api
 node privacy.test.mjs
 fresh_api
