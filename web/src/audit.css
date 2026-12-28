@@ -185,3 +185,32 @@ summary.audit-check::after {
   flex-wrap: wrap;
   gap: 6px 12px;
 }
+
+.snapshot {
+  margin-top: 20px;
+}
+.snapshot .controls {
+  margin-bottom: 8px;
+}
+.snapshot .snapshot-error {
+  color: #ac3431;
+}
+.comparison {
+  padding: 18px;
+  margin-top: 14px;
+  border-radius: 16px;
+  background: #f6f7f8;
+  overflow-wrap: anywhere;
+}
+.comparison h3 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.comparison h4 {
+  margin: 14px 0 4px;
+  color: var(--accent);
+}
+.comparison ul {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}

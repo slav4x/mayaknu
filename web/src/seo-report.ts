@@ -11,7 +11,7 @@ const restrictions = {
   unreadable: "Не удалось прочитать HTML",
 };
 
-function indexRule(seo: Seo) {
+export function indexRule(seo: Seo) {
   const sources = [];
   const restricted = (value: string) => value.split(",").some((part) => {
     // «none» в max-image-preview ограничивает картинку, а не индексацию страницы.

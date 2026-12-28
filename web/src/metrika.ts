@@ -75,6 +75,8 @@ document.addEventListener("astro:page-load", () => {
 type Goal =
   | "links_export"
   | "links_check"
+  | "audit_snapshot_save"
+  | "audit_snapshot_compare"
   | "batch_export"
   | "batch_cancel"
   | "destination_compare"

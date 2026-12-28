@@ -1,3 +1,4 @@
+import { comparisonPanel } from "./compare";
 import { finding, type Finding } from "./audit-findings";
 import { checkTarget, interrupted, runCheck, type CheckKind } from "./check";
 import { checkFinished, goal, reportOutcome } from "./metrika";
@@ -89,7 +90,8 @@ export async function renderAudit(
     list.append(box);
     return { path, kind, name, box };
   });
-  out.replaceChildren(head, progress, overview, list);
+  const comparison = comparisonPanel(out, url, signal);
+  out.replaceChildren(head, progress, overview, comparison.root, list);
   title.focus();
 
   let busy = true;
@@ -130,6 +132,7 @@ export async function renderAudit(
       controls.append(copyButton(overview, summary, "audit", "Скопировать сводку"));
     }
     updateButtons();
+    void comparison.update();
     return complete === rows.length ? "complete" : usable ? "partial" : "error";
   }
 
@@ -195,6 +198,7 @@ export async function renderAudit(
   }
 
   async function run(kind: CheckKind) {
+    comparison.reports.delete(kind);
     const group = rows.filter((row) => probe(row.kind) === kind);
     const target = kind === "sitemap" ? url.origin : checkTarget(kind, raw, url);
     for (const { box } of group) {
@@ -211,6 +215,7 @@ export async function renderAudit(
         stamp = "Начало проверки · " + when + " · " + result.data.location;
       }
       for (const row of group) show(row, target, result);
+      if (result.data) comparison.reports.set(kind, result.data);
     } catch {
       if (signal.aborted) return;
       for (const row of group) show(row, target, { error: interrupted, retryAfter: 0 });
@@ -222,6 +227,7 @@ export async function renderAudit(
   async function repeat(row: Row) {
     if (busy || signal.aborted) return;
     busy = submit.disabled = true;
+    comparison.pause();
     goal("check_retry", "audit");
     controls.replaceChildren();
     overview.querySelector("textarea")?.remove();
