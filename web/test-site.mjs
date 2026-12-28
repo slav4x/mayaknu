@@ -21,3 +21,15 @@ export async function createSiteContext(browser, tagScript = "") {
   });
   return { ctx, external };
 }
+
+export async function createGoalPage(browser) {
+  const { ctx } = await createSiteContext(browser);
+  await ctx.addInitScript(() => localStorage.setItem("mayaknu.cookieNotice.v1", "seen"));
+  return ctx.newPage();
+}
+
+export async function recordedGoals(page) {
+  return page.evaluate(() => (window.ym?.a ?? [])
+    .filter(([, method]) => method === "reachGoal")
+    .map(([, , name]) => name));
+}

@@ -4,7 +4,7 @@ import { checkFinished, goal, reportOutcome } from "./metrika";
 import { renderReport } from "./report";
 import { copyButton, element } from "./report-ui";
 import { renderSeo, seoFinding } from "./seo-report";
-import { tools } from "./tools";
+import { emailPath, tools } from "./tools";
 import "./audit.css";
 
 function probe(kind: Row["kind"]) {
@@ -169,6 +169,11 @@ export async function renderAudit(
     if (path) {
       const link = element("a", "audit-tool-link", "Открыть чекер «" + name + "»");
       link.href = path;
+      actions.append(link);
+    }
+    if (kind === "dns") {
+      const link = element("a", "audit-tool-link", "Проверить почту домена");
+      link.href = emailPath;
       actions.append(link);
     }
     if (probe(kind) === "availability")

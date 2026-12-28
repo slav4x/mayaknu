@@ -1,0 +1,64 @@
+.email-bar label {
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  color: #56595f;
+  font-size: 13px;
+}
+.email-bar label:first-child {
+  flex: 1.4;
+}
+.email-bar label + label {
+  border-left: 1px solid #e0e2e6;
+  padding-left: 16px;
+}
+.email-bar input {
+  display: block;
+  width: 100%;
+  color: #17181b;
+  padding: 3px 0;
+  font-size: 16px;
+}
+.email-bar label:focus-within {
+  color: #17181b;
+  text-decoration: underline;
+}
+.email-results .email-item {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e2e6;
+  overflow-wrap: anywhere;
+}
+.email-item h3 {
+  color: var(--accent);
+  font-size: 18px;
+}
+.email-item .advice {
+  margin-top: 10px;
+}
+.email-item summary {
+  margin-top: 10px;
+  width: fit-content;
+  cursor: pointer;
+}
+.email-item code {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .email-bar label {
+    grid-column: span 2;
+    padding: 5px 10px 0;
+  }
+  .email-bar input {
+    height: 32px;
+  }
+  .email-bar label + label {
+    border-left: 0;
+    border-top: 1px solid #e0e2e6;
+    padding: 10px 10px 0;
+  }
+}

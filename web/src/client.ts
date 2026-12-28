@@ -5,7 +5,8 @@ import { checkTarget, interrupted, parseAddress, runCheck } from "./check";
 import { renderAudit } from "./audit";
 import { initBatch } from "./batch";
 import { publicAddress, showDestination } from "./destination";
-import { auditPath, batchPath, tools } from "./tools";
+import { initEmail } from "./email";
+import { auditPath, batchPath, emailPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -102,6 +103,11 @@ function setup() {
       };
       sample.parentElement?.after(copy);
     }
+  }
+  if (location.pathname === emailPath) {
+    stop = initEmail(transfer);
+    transfer = "";
+    return;
   }
   if (location.pathname === batchPath) {
     stop = initBatch(transfer, (event) => {
@@ -277,7 +283,7 @@ function setup() {
       }
       add("h3", "Проверить дополнительно", "section-title");
       const actions = add("div", "", "actions");
-      if (kind === "redirects" || kind === "http-status" || kind === "availability") {
+      if (kind === "redirects") {
         const batch = document.createElement("a");
         batch.href = batchPath;
         batch.textContent = "Проверить список →";
@@ -286,6 +292,16 @@ function setup() {
             transfer = raw + (destination ? "\t" + publicAddress(destination) : "");
         };
         actions.append(batch);
+      }
+      if (kind === "dns" || kind === "whois") {
+        const link = document.createElement("a");
+        link.href = emailPath;
+        link.textContent = "Почта домена →";
+        link.onclick = (event) => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+            transfer = url.hostname;
+        };
+        actions.append(link);
       }
       const controls = document.createElement("div");
       controls.className = "controls";

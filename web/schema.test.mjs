@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 72);
+  assert.equal(urls.length, 73);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -419,7 +419,7 @@ try {
   assert.equal(posts.length, 51);
   for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
-  assert.equal(count, 30);
+  assert.equal(count, 33);
   assert.equal(previews.size, urls.length);
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/tools/dns/");

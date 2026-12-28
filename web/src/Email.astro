@@ -1,0 +1,20 @@
+---
+import "./email.css";
+---
+<form class="ym-hide-content" data-kind="email" autocomplete="off">
+  <div class="bar email-bar">
+    <label>Домен
+      <input id="target" class="ym-disable-keys" placeholder="example.org" inputmode="url"
+        aria-describedby="hint" autocapitalize="off" spellcheck="false" required maxlength="2048" />
+    </label>
+    <label>Селектор DKIM
+      <input id="selector" class="ym-disable-keys" placeholder="Необязательно"
+        aria-describedby="hint" autocapitalize="off" spellcheck="false" maxlength="253" />
+    </label>
+    <button disabled>Проверить<span aria-hidden="true">→</span></button>
+  </div>
+  <small id="hint">Для DKIM укажите значение s= из подписи письма. <a href="#faq">Где его найти?</a></small>
+  <small>Проверяем только DNS. <a href="/privacy/">Как используются данные</a></small>
+  <noscript>Для проверки включите JavaScript.</noscript>
+</form>
+<section class="ym-hide-content email-results" id="result" aria-live="polite" tabindex="-1" hidden></section>
