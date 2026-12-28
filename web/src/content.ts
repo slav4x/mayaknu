@@ -61,7 +61,7 @@ const markdown = new Marked({
     if (
       token.type === "link" &&
       token.href.startsWith("/") &&
-      !pages[token.href]
+      !pages[token.href.split("#")[0]]
     )
       throw Error(token.href);
   },

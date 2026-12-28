@@ -1,5 +1,6 @@
 ---
 import ArticleHeadline from '../ArticleHeadline.astro'
+import {blogTopics, relatedArticles} from '../topics'
 import ArticleGuide from '../ArticleGuide.astro'
 import {ClientRouter} from 'astro:transitions'
 import {pages,tools,blogPage,blogPages,content,articleInfo,info,previewId} from '../content'
@@ -24,20 +25,6 @@ const article=articleInfo(path)
 const image='/og/'+previewId(path)+'.png'
 const hasSupportTemplate=path==='/blog/site-ne-otkryvaetsya/' || /^\/blog\/oshibka-(?:40[34]|50[0234])\/$/.test(path)
 const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dateStyle:'long',timeZone:'Asia/Novosibirsk'})
-const blogTopics=[
-  ['Аудит сайта', [['/blog/tehnicheskiy-audit-sayta/','Как провести аудит'], ['/blog/smena-hostinga/','Переезд сайта'], ['/audit/','Запустить аудит']]],
-  ['Скорость сайта', [['/blog/kak-proverit-skorost-sayta/','Проверка скорости'], ['/blog/kak-umenshit-ttfb/','Высокий TTFB'], ['/blog/sayt-dolgo-zagruzhaetsya/','Медленная загрузка в браузере']]],
-  ['Соединение', [['/blog/err-connection-timed-out/','Время ожидания истекло'], ['/blog/err-connection-reset/','Соединение сброшено'], ['/blog/err-connection-refused/','Отказ в подключении'], ['/blog/err-connection-closed/','Соединение закрыто']]],
-  ['HTTP-ошибки', [['/blog/site-ne-otkryvaetsya/','Сайт не открывается'], ['/blog/oshibka-403/','Ошибка 403'], ['/blog/oshibka-404/','Ошибка 404'], ['/blog/oshibka-500/','Ошибка 500'], ['/blog/oshibka-502/','Ошибка 502'], ['/blog/oshibka-503/','Ошибка 503'], ['/blog/oshibka-504/','Ошибка 504']]],
-  ['Редиректы', [['/blog/err-too-many-redirects/','Слишком много переадресаций'], ['/blog/www-bez-www/','Сайт с www и без www']]],
-  ['DNS', [['/blog/dns-probe-finished-nxdomain/','Ошибка NXDOMAIN'], ['/blog/err-name-not-resolved/','Браузер не находит имя сайта'], ['/blog/ochistit-kesh-dns/','Очистка кеша в Windows'], ['/tools/dns/','Проверить DNS']]],
-  ['WHOIS', [['/blog/kak-proverit-whois/','Как проверить домен'], ['/blog/srok-deystviya-domena/','Срок действия домена'], ['/blog/kak-uznat-registratora-domena/','Узнать регистратора'], ['/blog/whois-domen-ne-nayden/','Домен не найден']]],
-  ['Обход и индексация', [['/blog/kak-proverit-robots-txt/','Как проверить robots.txt'], ['/blog/poiskovik-ne-obhodit-stranitsu/','Почему робот не обходит страницу'], ['/blog/sitemap-v-robots-txt/','Sitemap в robots.txt']]],
-  ['Sitemap', [['/blog/kak-proverit-sitemap-xml/','Как проверить карту'], ['/blog/sitemap-ne-chitaetsya/','Почему карта не читается'], ['/blog/indeks-sitemap/','Индекс и дочерние карты'], ['/blog/kak-otpravit-sitemap/','Отправить карту поисковикам']]],
-  ['Сайт на телефоне', [['/blog/mobile/','Телефон и компьютер'], ['/blog/android/','Сайты на Android'], ['/blog/mobile-internet/','Wi-Fi и мобильная сеть']]],
-  ['HTTPS', [['/blog/https/','Ошибки HTTPS'], ['/blog/err-ssl-version-or-cipher-mismatch/','Неподдерживаемый протокол'], ['/blog/err-cert-authority-invalid/','Доверие к сертификату'], ['/blog/err-ssl-protocol-error/','Ошибка протокола SSL'], ['/tools/ssl/','Проверить SSL']]],
-  ['Заявки и CRM', [['/blog/net-zayavok/','Найти потерянную заявку']]],
-] as const
 ---
 <!doctype html>
 <html lang="ru"><head>
@@ -111,9 +98,9 @@ const blogTopics=[
 <ArticleGuide path={path}/>
 </>}
 {index?.number===1&&<nav id="blog-topics" class="blog-topics" aria-label="Темы блога">
-  {blogTopics.map(([topic,links])=><div>
+  {blogTopics.map(({name:topic,links})=><div>
     <h2>{topic}</h2>
-    <ul>{links.map(([href,label])=><li><a href={href}>{label}</a></li>)}</ul>
+    <ul>{links.map(({href,label})=><li><a href={href}>{label}</a></li>)}</ul>
   </div>)}
 </nav>}
 {index&&index.number>1&&<p><a href="/blog/#blog-topics">К темам блога</a></p>}
@@ -128,6 +115,10 @@ const blogTopics=[
 Этап остановки:
 Ошибка в браузере:
 ID запроса (если есть):`}</code></pre>
+</section>}
+{article&&<section class="related" aria-labelledby="related-title">
+  <h2 id="related-title">Читайте по теме</h2>
+  {relatedArticles(path,markdown).map(({href,title})=><a href={href}><ArticleHeadline title={title}/></a>)}
 </section>}
 {index&&blogPages.length>1&&<nav class="pagination" aria-label="Страницы блога">
   {prev&&<a rel="prev" href={prev.url} aria-label="Предыдущая страница">← Назад</a>}

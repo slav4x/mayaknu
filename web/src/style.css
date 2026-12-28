@@ -687,3 +687,27 @@ article pre.lead-table {
   background: #f5f6f7;
   opacity: 1;
 }
+
+.related {
+  margin-top: 40px;
+  padding: 22px 24px;
+  background: #f6f7f8;
+  border-radius: 16px;
+}
+.related h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+}
+.related a {
+  display: block;
+  padding: 14px 0;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.related a + a {
+  border-top: 1px solid #dedfe2;
+}
+.related a:last-child {
+  padding-bottom: 0;
+}

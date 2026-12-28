@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 75);
+  assert.equal(urls.length, 83);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -30,7 +30,11 @@ try {
     ["/blog/err-ssl-protocol-error/", "/tools/ssl/"],
     ["/blog/err-connection-closed/", "/"],
   ]);
-  const latestArticles = [...guides.keys()];
+  const latestArticles = [
+    "proverka-dkim", "kak-nayti-bitye-ssylki", "proverka-redirektov-posle-pereezda",
+    "proverka-sayta-posle-obnovleniya", "title-description-h1", "proverka-canonical",
+    "pisma-popadayut-v-spam", "massovaya-proverka-http-kodov",
+  ].map(slug => `/blog/${slug}/`);
   const updatedArticles = [
     "/blog/smena-hostinga/", "/blog/www-bez-www/",
     "/blog/browser/", "/blog/https/", "/blog/obnovlenie-dns/",
@@ -38,12 +42,13 @@ try {
   ];
   const reportArticles = [
     ...latestArticles,
+    ...guides.keys(),
     ...december26,
-    "/blog/oshibka-500/",
     "/blog/smena-hostinga/",
-    "/blog/site-ne-otkryvaetsya/",
     "/blog/www-bez-www/",
     "/blog/poiskovik-ne-obhodit-stranitsu/",
+    "/blog/oshibka-500/",
+    "/blog/site-ne-otkryvaetsya/",
     "/blog/srok-deystviya-domena/",
     "/blog/android/",
   ];
@@ -89,7 +94,7 @@ try {
   assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
   assert.ok(indexLinks.includes(origin + "/audit/"));
   assert.ok(indexLinks.includes(origin + "/tools/batch/"));
-  for (const path of [...latestArticles, ...december26]) assert.ok(indexLinks.includes(origin + path));
+  for (const path of [...latestArticles, ...guides.keys(), ...december26]) assert.ok(indexLinks.includes(origin + path));
   for (const link of indexLinks) {
     assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
   }
@@ -106,6 +111,7 @@ try {
   );
   const listed = [];
   const posts = [];
+  const byTopic = [];
   const titles = new Set();
   const descriptions = new Set();
   let count = 0;
@@ -161,7 +167,7 @@ try {
       if (href.startsWith("/"))
         assert(urls.includes(origin + new URL(href, origin).pathname), href);
     }
-    if (reportArticles.includes(pathname) || pathname === "/audit/") {
+    if (reportArticles.includes(pathname) || pathname === "/audit/" || await page.locator("article figure").count()) {
       const figures = page.locator("article figure");
       assert.ok(await figures.count(), pathname);
       assert.equal(await figures.locator("a, button").count(), 0);
@@ -243,6 +249,7 @@ try {
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
         assert.equal(await topics.getByRole("heading").count(), 12);
+        byTopic.push(...await topics.locator('a[href^="/blog/"]').evaluateAll(links => links.map(a => a.pathname)));
         assert.deepEqual(
           main.blogPost.slice(0, latestArticles.length).map((post) => post.url),
           latestArticles.map((path) => origin + path),
@@ -267,6 +274,7 @@ try {
           "/blog/kak-proverit-robots-txt/",
           "/blog/poiskovik-ne-obhodit-stranitsu/",
           ...latestArticles,
+          ...guides.keys(),
           ...sitemapArticles,
           ...whoisArticles,
           ...speedArticles,
@@ -356,9 +364,10 @@ try {
         assert.equal(main.datePublished, "2026-12-27", pathname);
         assert.ok(await page.locator(`article a[href="${guides.get(pathname)}"]:not(.crumb a)`).count(), pathname);
       }
+      if (latestArticles.includes(pathname)) assert.equal(main.datePublished, "2026-12-28", pathname);
       if (updatedArticles.includes(pathname))
         assert.equal(main.dateModified, "2026-12-27", pathname);
-      else if (reportArticles.includes(pathname) && !guides.has(pathname) && !december26.includes(pathname))
+      else if (reportArticles.includes(pathname) && !guides.has(pathname) && !latestArticles.includes(pathname) && !december26.includes(pathname))
         assert.equal(main.dateModified, "2026-12-26", pathname);
       assert.match(main.timeRequired, /^PT[1-9]\d*M$/);
       if (december26.includes(pathname)) assert.equal(main.datePublished, "2026-12-26");
@@ -424,7 +433,8 @@ try {
   }
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
-  assert.equal(posts.length, 51);
+  assert.equal(posts.length, 59);
+  assert.deepEqual(byTopic.sort(), posts.map(url => new URL(url).pathname).sort());
   for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 36);

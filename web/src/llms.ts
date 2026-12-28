@@ -24,6 +24,14 @@ function indexSection(site: URL, title: string, paths: readonly string[]) {
 
 export function llmsIndex(site: URL) {
   const guides = [
+    "/blog/proverka-dkim/",
+    "/blog/kak-nayti-bitye-ssylki/",
+    "/blog/proverka-redirektov-posle-pereezda/",
+    "/blog/proverka-sayta-posle-obnovleniya/",
+    "/blog/title-description-h1/",
+    "/blog/proverka-canonical/",
+    "/blog/pisma-popadayut-v-spam/",
+    "/blog/massovaya-proverka-http-kodov/",
     "/blog/tehnicheskiy-audit-sayta/",
     "/blog/err-connection-timed-out/",
     "/blog/err-connection-reset/",
