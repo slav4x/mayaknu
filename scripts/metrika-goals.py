@@ -3,15 +3,11 @@
 
 import argparse
 import json
-import os
-import ssl
 import sys
 from tempfile import NamedTemporaryFile
-from http.client import HTTPException, HTTPSConnection
-from pathlib import Path
+from http.client import HTTPException
+from metrika_api import CONFIG, COUNTER, api, load_token
 
-CONFIG = Path(__file__).resolve().parents[1] / '.local/metrika.env'
-COUNTER = 115193251
 AUTO_FORM_ID = 735236526
 GOALS = {
     'check_start': 'Все проверки — запуск',
@@ -50,47 +46,17 @@ FAVORITES = {
 }
 
 
-def load_token():
-    if CONFIG.is_file():
-        for line in CONFIG.read_text(encoding='utf-8').splitlines():
-            key, _, value = line.partition('=')
-            token = value.strip()
-            if key.strip() == 'METRIKA_TOKEN' and token and token.isascii() and token.isprintable() and ' ' not in token:
-                return token
-    raise ValueError(f'Заполните METRIKA_TOKEN в {CONFIG} без кавычек.')
-
-
 def request(token, method='GET', goal_id=None, goal=None):
-    context = ssl.create_default_context()
-    if (sys.platform == 'darwin' and not context.get_ca_certs()
-            and not os.getenv('SSL_CERT_FILE') and not os.getenv('SSL_CERT_DIR')):
-        context.load_verify_locations(cafile='/etc/ssl/cert.pem')
-    connection = HTTPSConnection('api-metrika.yandex.net', timeout=30, context=context)
-    headers = {'Authorization': 'OAuth ' + token, 'Content-Type': 'application/json'}
-    body = json.dumps({'goal': goal}).encode() if goal else None
-    try:
-        path = f'goal/{goal_id}' if goal_id else 'goals'
-        connection.request(method, f'/management/v1/counter/{COUNTER}/{path}',
-                           body=body, headers=headers)
-        response = connection.getresponse()
-        if not 200 <= response.status < 300:
-            hint = {
-                401: 'Проверьте OAuth-токен.',
-                403: 'Проверьте права приложения и доступ к счётчику.',
-                429: 'Достигнут лимит запросов. Повторите позже.',
-            }.get(response.status, 'Проверьте настройки целей и повторите просмотр.')
-            raise ValueError(f'Метрика вернула HTTP {response.status}. {hint}')
-        result = json.load(response)
-        if method == 'DELETE':
-            if result.get('success') is not True:
-                raise ValueError('Метрика не подтвердила удаление автоцели.')
-            return
-        key = 'goal' if goal else 'goals'
-        if not isinstance(result, dict) or not isinstance(result.get(key), dict if goal else list):
-            raise ValueError('Неожиданный ответ API Метрики.')
-        return result[key]
-    finally:
-        connection.close()
+    path = f'goal/{goal_id}' if goal_id else 'goals'
+    result = api(token, f'/management/v1/counter/{COUNTER}/{path}', method, {'goal': goal} if goal else None)
+    if method == 'DELETE':
+        if result.get('success') is not True:
+            raise ValueError('Метрика не подтвердила удаление автоцели.')
+        return
+    key = 'goal' if goal else 'goals'
+    if not isinstance(result, dict) or not isinstance(result.get(key), dict if goal else list):
+        raise ValueError('Неожиданный ответ API Метрики.')
+    return result[key]
 
 
 def plan(existing):
