@@ -91,12 +91,45 @@
       text-align: center;
       font-size: 14px;
     }
+    .filters {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.65fr) minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .filters label { font-size: 13px; color: #54585e; }
+    .filters input, .filters select, .filters button {
+      display: block;
+      width: 100%;
+      height: 42px;
+      margin-top: 4px;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      padding: 0 10px;
+      background: white;
+      color: #131416;
+      font: inherit;
+      font-size: 14px;
+    }
+    .filters button { cursor: pointer; color: white; background: #17181b; border-color: #17181b; }
+    .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 24px 0 12px; }
+    .summary div { padding: 12px 16px; background: #f6f6f7; border-radius: 14px; }
+    dt, .note { font-size: 13px; color: #54585e; }
+    dd { margin: 0; font-size: 25px; font-weight: 610; font-variant-numeric: tabular-nums; }
+    .reasons { margin-top: 18px; font-size: 14px; }
+    .reasons summary { cursor: pointer; font-weight: 590; }
+    .reasons a { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #e6e7ea; }
+    .reasons code { margin-right: auto; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+    .reasons span { color: #54585e; }
+    .request { display: block; font-size: 12px; margin-top: 3px; color: #62666c; }
     .table { margin-top: 24px; overflow-x: auto; border: 1px solid #e0e2e6; border-radius: 21px; box-shadow: 0 5px 18px #13141604; }
     table { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 13px 16px; text-align: left; vertical-align: top; }
     th { background: #f6f6f7; color: #54585e; font-weight: 550; }
     tbody tr + tr { border-top: 1px solid #e6e7ea; }
-    td:first-child { width: 44%; overflow-wrap: anywhere; }
+    td:first-child { width: 40%; overflow-wrap: anywhere; }
+    td:last-child { overflow-wrap: anywhere; }
     td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .status { display: inline-block; padding: 2px 7px; border-radius: 7px; background: #f4f4f5; }
     [data-status="success"] { color: #147053; background: #e7f6ef; }
@@ -104,8 +137,24 @@
     [data-status="error"] { color: #ac3431; background: #fceceb; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; font-size: 14px; }
     nav span { color: #62666c; }
-    @media (max-width: 600px) { .table { border-radius: 16px; } }
+    @media (max-width: 1020px) {
+      .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filters input, .filters select { font-size: 16px; }
+      .table { border-radius: 16px; }
+      table, tbody, tr, td { display: block; min-width: 0; }
+      thead { display: block; position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      tr { padding: 14px; }
+      td { padding: 2px 0; overflow-wrap: anywhere; }
+      td:first-child { width: auto; margin-bottom: 8px; }
+      td:nth-child(3) { white-space: normal; }
+      td[data-label]::before { content: attr(data-label) " "; color: #62666c; font-size: 13px; }
+    }
     @media (max-width: 760px) {
+      .summary, .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary div { padding: 9px; }
+      .summary div:first-child { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+      .filters label { min-width: 0; }
+      .filters label:nth-child(3), .filters label:nth-child(4) { grid-column: span 2; }
       .login-bar { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 8px; }
       .login-bar svg { margin-left: 9px; }
       .login-bar input { width: 100%; height: 43px; font-size: 16px; }
@@ -119,14 +168,60 @@
   <main>
     <div class="heading">
       <h1>Журнал проверок</h1>
-      <a class="button" href="?page={{.Page}}">Обновить</a>
+      <div>
+        <a class="button" href="/api/journal/">Сбросить</a>
+        <a class="button" href="{{.Filter.Link .Page .Filter.Code}}">Обновить</a>
+      </div>
     </div>
+    <form class="filters" method="get" action="/api/journal/">
+      <label>Период
+        <select name="period">
+          <option value="">Всё время</option>
+          <option value="24h"{{if eq .Filter.Period "24h"}} selected{{end}}>24 часа</option>
+          <option value="7d"{{if eq .Filter.Period "7d"}} selected{{end}}>7 дней</option>
+          <option value="30d"{{if eq .Filter.Period "30d"}} selected{{end}}>30 дней</option>
+        </select>
+      </label>
+      <label>Инструмент
+        <select name="tool">
+          <option value="">Все</option>
+          {{range $key, $label := .Tools}}<option value="{{$key}}"{{if eq $.Filter.Tool $key}} selected{{end}}>{{$label}}</option>{{end}}
+        </select>
+      </label>
+      <label>Статус
+        <select name="status">
+          <option value="">Любой</option>
+          {{range $key, $label := .Statuses}}<option value="{{$key}}"{{if eq $.Filter.Status $key}} selected{{end}}>{{$label}}</option>{{end}}
+        </select>
+      </label>
+      <label>ID запроса<input name="id" value="{{.Filter.ID}}" maxlength="64" pattern="[a-zA-Z0-9_\-]+" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <label>Код причины<input name="code" value="{{.Filter.Code}}" maxlength="64" pattern="[a-zA-Z0-9_\-]+" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="timeout"></label>
+      <button>Применить</button>
+    </form>
+    <dl class="summary" aria-label="Сводка по фильтрам">
+      <div><dt>Всего запросов</dt><dd>{{.Total}}</dd></div>
+      <div><dt>Завершено</dt><dd>{{.Success}}</dd></div>
+      <div><dt>Неполные</dt><dd>{{.Partial}}</dd></div>
+      <div><dt>Ошибки</dt><dd>{{.Errors}}</dd></div>
+      <div><dt>В работе</dt><dd>{{.Running}}</dd></div>
+    </dl>
+    <p class="note">Один аудит даёт несколько записей. Учитываются принятые запросы API. Проверка может завершиться успешно, даже если сайт ответил кодом 500.</p>
+    {{if .Reasons}}
+    <details class="reasons" open>
+      <summary>Причины ошибок и неполных отчётов</summary>
+      {{range .Reasons}}
+      <a href="{{$.Filter.Link 1 .Code}}">
+        <code>{{.Code}}</code><span>Ошибок — {{.Errors}}</span><span>Неполных — {{.Partial}}</span>
+      </a>
+      {{end}}
+    </details>
+    {{end}}
     {{if .Rows}}
     <div class="table" role="region" aria-label="История проверок" tabindex="0">
       <table>
         <thead>
           <tr>
-            <th scope="col">Адрес</th>
+            <th scope="col">Адрес и ID запроса</th>
             <th scope="col">Инструмент</th>
             <th scope="col">Время (UTC)</th>
             <th scope="col">Статус</th>
@@ -136,26 +231,28 @@
         <tbody>
           {{range .Rows}}
           <tr>
-            <td>{{.Target}}</td>
-            <td>{{if eq .Tool "availability"}}Доступность{{else if eq .Tool "http-status"}}HTTP-код{{else if eq .Tool "redirects"}}Редиректы{{else if eq .Tool "ssl"}}SSL{{else if eq .Tool "dns"}}DNS{{else}}{{.Tool}}{{end}}</td>
-            <td>{{.Time}}</td>
-            <td><code class="status" data-status="{{.Status}}">{{.Status}}</code></td>
-            <td>{{if .ErrorCode}}<code>{{.ErrorCode}}</code>{{else}}—{{end}}</td>
+            <td>{{.Target}}<code class="request">{{.ID}}</code></td>
+            <td data-label="Инструмент">{{with index $.Tools .Tool}}{{.}}{{else}}{{.Tool}}{{end}}</td>
+            <td data-label="Время (UTC)">{{.Time}}</td>
+            <td data-label="Статус"><span class="status" data-status="{{.Status}}">{{index $.Statuses .Status}}</span></td>
+            <td data-label="Причина">{{if .ErrorCode}}<code>{{.ErrorCode}}</code>{{else}}—{{end}}</td>
           </tr>
           {{end}}
         </tbody>
       </table>
     </div>
     {{else if .Previous}}
-    <p>На этой странице нет записей. <a href="?page=1">К последним проверкам</a></p>
+    <p>На этой странице нет записей. <a href="{{.Filter.Link 1 .Filter.Code}}">К последним проверкам</a></p>
+    {{else if or .Filter.Period .Filter.Tool .Filter.Status .Filter.ID .Filter.Code}}
+    <p>По выбранным фильтрам проверок нет.</p>
     {{else}}
     <p>Проверок пока нет.</p>
     {{end}}
     {{if or .Previous .Next}}
     <nav aria-label="Страницы журнала">
-      {{if .Previous}}<a class="button" href="?page={{.Previous}}">← Новее</a>{{end}}
+      {{if .Previous}}<a class="button" href="{{.Filter.Link .Previous .Filter.Code}}">← Новее</a>{{end}}
       <span>Страница {{.Page}}</span>
-      {{if .Next}}<a class="button" href="?page={{.Next}}">Старее →</a>{{end}}
+      {{if .Next}}<a class="button" href="{{.Filter.Link .Next .Filter.Code}}">Старее →</a>{{end}}
     </nav>
     {{end}}
   </main>

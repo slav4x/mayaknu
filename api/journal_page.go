@@ -13,6 +13,8 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -20,6 +22,22 @@ import (
 
 //go:embed journal_page.html
 var journalPageHTML string
+
+var journalTools = map[string]string{
+	"availability": "Доступность", "http-status": "HTTP-код", "redirects": "Редиректы",
+	"ssl": "SSL", "dns": "DNS", "email": "Почта", "robots-txt": "robots.txt",
+	"sitemap": "Sitemap", "whois": "WHOIS", "speed": "Скорость",
+}
+
+var journalStatuses = map[string]string{
+	"running": "В работе", "success": "Завершено", "partial": "Неполный отчёт", "error": "Ошибка",
+}
+
+var journalPeriods = map[string]time.Duration{
+	"24h": 24 * time.Hour, "7d": 7 * 24 * time.Hour, "30d": 30 * 24 * time.Hour,
+}
+
+var journalToken = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
 
 var journalPageTemplate = template.Must(template.New("journal").Parse(journalPageHTML))
 
@@ -31,7 +49,7 @@ const (
 )
 
 type journalRow struct {
-	Target, Tool, Time, Status, ErrorCode string
+	ID, Target, Tool, Time, Status, ErrorCode string
 }
 
 func (j *checkJournal) protectedPage(password, httpsHost string) http.HandlerFunc {
@@ -112,33 +130,76 @@ func validJournalSession(key []byte, token string) bool {
 	return err == nil && unix > time.Now().Unix() && hmac.Equal([]byte(token), []byte(signJournalSession(key, expiry)))
 }
 
+type journalFilter struct {
+	Period, Tool, Status, Code, ID string
+}
+
+func (f journalFilter) valid() bool {
+	return (f.Period == "" || journalPeriods[f.Period] != 0) &&
+		(f.Tool == "" || journalTools[f.Tool] != "") &&
+		(f.Status == "" || journalStatuses[f.Status] != "") &&
+		(f.Code == "" || journalToken.MatchString(f.Code)) &&
+		(f.ID == "" || journalToken.MatchString(f.ID))
+}
+
+func (f journalFilter) Link(page int64, code string) string {
+	q := url.Values{"page": {strconv.FormatInt(page, 10)}}
+	for name, value := range map[string]string{
+		"period": f.Period, "tool": f.Tool, "status": f.Status, "code": code, "id": f.ID,
+	} {
+		if value != "" {
+			q.Set(name, value)
+		}
+	}
+	return "?" + q.Encode()
+}
+
+type journalReason struct {
+	Code            string
+	Partial, Errors int
+}
+
+type journalView struct {
+	Filter                                   journalFilter
+	Tools, Statuses                          map[string]string
+	Rows                                     []journalRow
+	Reasons                                  []journalReason
+	Total, Running, Success, Partial, Errors int
+	Page, Previous, Next                     int64
+}
+
 func (j *checkJournal) page(w http.ResponseWriter, r *http.Request) {
-	page := int64(1)
-	if value := r.URL.Query().Get("page"); value != "" {
-		var err error
-		page, err = strconv.ParseInt(value, 10, 32)
+	query := r.URL.Query()
+	data := journalView{
+		Filter: journalFilter{
+			Period: query.Get("period"), Tool: query.Get("tool"), Status: query.Get("status"),
+			Code: query.Get("code"), ID: strings.TrimSpace(query.Get("id")),
+		},
+		Tools: journalTools, Statuses: journalStatuses, Page: 1,
+	}
+	if !data.Filter.valid() {
+		http.Error(w, "Некорректный фильтр журнала.", http.StatusBadRequest)
+		return
+	}
+	if value := query.Get("page"); value != "" {
+		page, err := strconv.ParseInt(value, 10, 32)
 		if err != nil || page < 1 {
 			http.Error(w, "Некорректный номер страницы.", http.StatusBadRequest)
 			return
 		}
+		data.Page = page
 	}
 
-	rows, err := j.list(r.Context(), (page-1)*journalPageSize)
-	if err != nil {
+	if err := j.loadPage(r.Context(), &data, time.Now()); err != nil {
 		log.Printf("read check journal: %v", err)
 		http.Error(w, "Не удалось прочитать журнал.", http.StatusInternalServerError)
 		return
 	}
-	data := struct {
-		Rows                 []journalRow
-		Page, Previous, Next int64
-	}{Rows: rows, Page: page}
-	if page > 1 {
-		data.Previous = page - 1
+	if data.Page > 1 {
+		data.Previous = data.Page - 1
 	}
-	if len(rows) > journalPageSize {
-		data.Rows = rows[:journalPageSize]
-		data.Next = page + 1
+	if data.Page*journalPageSize < int64(data.Total) {
+		data.Next = data.Page + 1
 	}
 
 	renderJournal(w, "journal", http.StatusOK, data)
@@ -156,26 +217,84 @@ func renderJournal(w http.ResponseWriter, name string, status int, data any) {
 	html.WriteTo(w)
 }
 
-func (j *checkJournal) list(ctx context.Context, offset int64) ([]journalRow, error) {
+func (f journalFilter) where(now time.Time) (string, []any) {
+	var terms []string
+	var args []any
+	if f.Period != "" {
+		terms = append(terms, "started_at >= ?")
+		args = append(args, now.Add(-journalPeriods[f.Period]).UnixMilli())
+	}
+	for _, field := range []struct{ column, value string }{
+		{"tool", f.Tool}, {"status", f.Status}, {"error_code", f.Code}, {"id", f.ID},
+	} {
+		if field.value != "" {
+			terms = append(terms, field.column+" = ?")
+			args = append(args, field.value)
+		}
+	}
+	if len(terms) == 0 {
+		return "", nil
+	}
+	return " WHERE " + strings.Join(terms, " AND "), args
+}
+
+func (j *checkJournal) loadPage(ctx context.Context, data *journalView, now time.Time) error {
 	ctx, cancel := context.WithTimeout(ctx, time.Second)
 	defer cancel()
-	rows, err := j.db.QueryContext(ctx, `
-		SELECT target, tool, started_at, status, coalesce(error_code, '')
-		FROM checks ORDER BY started_at DESC, rowid DESC LIMIT ? OFFSET ?
-	`, journalPageSize+1, offset)
+	// Keep the totals and rows consistent if a check finishes while the page loads.
+	tx, err := j.db.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, err
+		return err
+	}
+	defer tx.Rollback()
+	where, args := data.Filter.where(now)
+	stats, err := tx.QueryContext(ctx, `
+		SELECT coalesce(error_code, ''), sum(status='running'), sum(status='success'),
+		       sum(status='partial'), sum(status='error')
+		FROM checks`+where+`
+		GROUP BY error_code ORDER BY count(*) DESC, error_code`, args...)
+	if err != nil {
+		return err
+	}
+	defer stats.Close()
+	for stats.Next() {
+		var reason journalReason
+		var running, success int
+		if err := stats.Scan(&reason.Code, &running, &success, &reason.Partial, &reason.Errors); err != nil {
+			return err
+		}
+		data.Running += running
+		data.Success += success
+		data.Partial += reason.Partial
+		data.Errors += reason.Errors
+		if reason.Code != "" {
+			data.Reasons = append(data.Reasons, reason)
+		}
+	}
+	if err := stats.Err(); err != nil {
+		return err
+	}
+	data.Total = data.Running + data.Success + data.Partial + data.Errors
+	offset := (data.Page - 1) * journalPageSize
+	if offset >= int64(data.Total) {
+		return nil
+	}
+	rows, err := tx.QueryContext(ctx, `
+		SELECT id, target, tool, started_at, status, coalesce(error_code, '')
+		FROM checks`+where+` ORDER BY started_at DESC, rowid DESC LIMIT ? OFFSET ?
+	`, append(args, journalPageSize, offset)...)
+	if err != nil {
+		return err
 	}
 	defer rows.Close()
-	var result []journalRow
 	for rows.Next() {
 		var row journalRow
 		var startedAt int64
-		if err := rows.Scan(&row.Target, &row.Tool, &startedAt, &row.Status, &row.ErrorCode); err != nil {
-			return nil, err
+		if err := rows.Scan(&row.ID, &row.Target, &row.Tool, &startedAt, &row.Status, &row.ErrorCode); err != nil {
+			return err
 		}
 		row.Time = time.UnixMilli(startedAt).UTC().Format("02.01.2006 15:04:05.000")
-		result = append(result, row)
+		data.Rows = append(data.Rows, row)
 	}
-	return result, rows.Err()
+	return rows.Err()
 }
