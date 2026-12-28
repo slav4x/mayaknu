@@ -73,6 +73,6 @@ NXDOMAIN означает, что запрошенное имя или цель 
 - Для почты — [приоритеты MX](/blog/mx-zapisi/) и [проверка SPF и DMARC](/blog/spf-dmarc/).
 - Для подтверждения прав — [как найти нужную TXT-запись](/blog/txt-zapis/).
 
-## Инструкции
+## Полезные инструкции
 
 [Как работает DNS](/blog/dns-server/) · [Как исправить DNS_PROBE_FINISHED_NXDOMAIN](/blog/dns-probe-finished-nxdomain/) · [Почему не приходят заявки](/blog/net-zayavok/)

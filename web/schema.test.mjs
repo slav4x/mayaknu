@@ -114,6 +114,11 @@ try {
   );
   const listed = [];
   const posts = [];
+  const toolPages = new Set();
+  const linkedFromArticle = new Set();
+  const incoming = new Set();
+  const anchors = new Set();
+  const targets = new Set();
   const byTopic = [];
   const titles = new Set();
   const descriptions = new Set();
@@ -169,6 +174,30 @@ try {
       assert(!/example\.(ru|com)/.test(href), href);
       if (href.startsWith("/"))
         assert(urls.includes(origin + new URL(href, origin).pathname), href);
+    }
+    for (const id of await page.locator("[id]").evaluateAll(els => els.map(el => el.id)))
+      anchors.add(pathname + "#" + id);
+    for (const href of hrefs)
+      if (/^\/(?!\/).*#.+/.test(href)) targets.add(href);
+    if (post || await page.locator("form[data-kind]").count()) {
+      // Only editorial content counts. Menu, breadcrumbs and blog listings cannot mask orphans.
+      const links = await page.locator('article a[href^="/"]:not(.crumb a,.byline a)').evaluateAll(
+        items => items.map(item => item.pathname));
+      for (const link of links) {
+        if (link === pathname) continue;
+        incoming.add(link);
+        if (post) linkedFromArticle.add(link);
+      }
+      if (post) {
+        const related = await page.locator(".related a").evaluateAll(items => items.map(item => item.pathname));
+        assert.equal(new Set(related).size, 2, pathname);
+        assert.ok(related.every(link => link !== pathname && link.startsWith("/blog/")), pathname);
+        assert.ok(links.some(link => link === "/" || link === "/audit/" || /^\/tools\/[^/]+\/$/.test(link)), pathname);
+      } else {
+        toolPages.add(pathname);
+        assert.ok(await page.getByRole("heading", { name: "Полезные инструкции", exact: true }).count(), pathname);
+        assert.ok(links.some(link => link.startsWith("/blog/")), pathname);
+      }
     }
     if (reportArticles.includes(pathname) || pathname === "/audit/" || await page.locator("article figure").count()) {
       const figures = page.locator("article figure");
@@ -439,6 +468,10 @@ try {
   assert.equal(descriptions.size, urls.length);
   assert.equal(posts.length, 59);
   assert.deepEqual(byTopic.sort(), posts.map(url => new URL(url).pathname).sort());
+  for (const post of posts) assert.ok(incoming.has(new URL(post).pathname), "Нет входящей ссылки " + post);
+  for (const path of [...toolPages, "/tools/"])
+    assert.ok(linkedFromArticle.has(path), "Нет ссылки из статьи " + path);
+  for (const href of targets) assert.ok(anchors.has(href), "Нет якоря " + href);
   for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
   assert.equal(count, 36);
