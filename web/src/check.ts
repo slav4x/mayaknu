@@ -30,7 +30,7 @@ export async function runCheck(
   kind: ApiKind,
   target: string,
   signal: AbortSignal,
-  options: { seo?: boolean; links?: boolean; selector?: string } = {},
+  options: { seo?: boolean; preview?: boolean; links?: boolean; selector?: string } = {},
 ) {
   const path: CheckData["url"] = "/api/v1/check";
   const body: CheckData["body"] = { kind, target, ...options };

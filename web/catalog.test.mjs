@@ -13,9 +13,9 @@ for (const [engine, width] of [[chromium, 1366], [webkit, 320]]) {
     const search = page.getByRole("searchbox");
     const visible = page.locator(".directory .cards a:visible");
     await search.waitFor();
-    assert.equal(await visible.count(), 14);
+    assert.equal(await visible.count(), 20);
     for (const [term, path] of [
-      ["ERR_CONNECTION_RESET", "/"], ["DKIM", "/tools/email/"],
+      ["ERR_CONNECTION_RESET", "/"], ["Microdata", "/tools/schema/"], ["ETag", "/tools/headers/"], ["DKIM", "/tools/email/"],
       ["письма в спаме", "/tools/email/"], ["битая ссылка", "/tools/broken-links/"], ["до и после", "/audit/#compare"],
     ]) {
       await search.fill(term);
@@ -25,7 +25,7 @@ for (const [engine, width] of [[chromium, 1366], [webkit, 320]]) {
     await page.getByRole("button", {name: "Домен и почта"}).click();
     assert.equal(await visible.count(), 0);
     await page.getByText("Сбросить поиск и фильтр").click();
-    assert.equal(await visible.count(), 14);
+    assert.equal(await visible.count(), 20);
     await page.getByRole("button", {name: "Ссылки и переезд"}).click();
     assert.equal(await visible.count(), 3);
     await visible.filter({hasText: "Битые ссылки"}).click();

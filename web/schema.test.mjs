@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 83);
+  assert.equal(urls.length, 89);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -267,7 +267,7 @@ try {
       const links = await page.locator(".directory .cards a").evaluateAll((items) =>
         items.map((item) => item.pathname + item.hash));
       assert.deepEqual(main.itemListElement.map((item) => item.url), links.map((path) => origin + path));
-      assert.equal(new Set(links).size, 14);
+      assert.equal(new Set(links).size, 20);
       for (const link of links) assert.ok(urls.includes(origin + link.split("#")[0]), link);
     } else if (main?.["@type"] === "Blog") {
       assert.equal(current["@type"], "CollectionPage");
@@ -474,7 +474,7 @@ try {
   for (const href of targets) assert.ok(anchors.has(href), "Нет якоря " + href);
   for (const path of reportArticles) assert.ok(posts.includes(origin + path), path);
   assert.deepEqual(listed.sort(), posts.sort());
-  assert.equal(count, 36);
+  assert.equal(count, 48);
   assert.equal(previews.size, urls.length);
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/tools/dns/");

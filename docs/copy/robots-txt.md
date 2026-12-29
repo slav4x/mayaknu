@@ -12,6 +12,8 @@
 
 ## Полезные инструкции
 
+Перед публикацией [создайте или проверьте текст robots.txt](/tools/robots-editor/) в браузере.
+
 - [Как проверить robots.txt сайта](/blog/kak-proverit-robots-txt/) — от точного URL до строки в отчёте.
 - [Как работают User-agent, Allow и Disallow](/blog/robots-txt-user-agent-allow-disallow/) — примеры групп и исключений.
 - [Почему Яндекс или Google не обходит страницу](/blog/poiskovik-ne-obhodit-stranitsu/) — что проверить после отчёта.

@@ -5,7 +5,7 @@ import { checkFinished, goal, reportOutcome } from "./metrika";
 import { renderReport } from "./report";
 import { copyButton, element } from "./report-ui";
 import { renderSeo, seoFinding } from "./seo-report";
-import { brokenLinksPath, emailPath, tools } from "./tools";
+import { pageTools, brokenLinksPath, emailPath, tools } from "./tools";
 import "./audit.css";
 
 function probe(kind: Row["kind"]) {
@@ -173,6 +173,13 @@ export async function renderAudit(
       const link = element("a", "audit-tool-link", "Открыть чекер «" + name + "»");
       link.href = path;
       actions.append(link);
+    }
+    if (kind === "seo") {
+      for (const [path, name] of pageTools) {
+        const link = element("a", "audit-tool-link", name);
+        link.href = path;
+        actions.append(link);
+      }
     }
     if (kind === "seo" || kind === "dns") {
       const mail = kind === "dns";

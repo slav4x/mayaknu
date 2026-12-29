@@ -1,0 +1,79 @@
+.page-report .section-title {
+  margin: 24px 0 10px;
+}
+.page-report .fact {
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: 12px;
+}
+.page-report .actions {
+  margin-top: 20px;
+}
+.page-item,
+.page-heading {
+  padding: 12px 0;
+  border-top: 1px solid #e8e9eb;
+}
+.page-heading {
+  display: flex;
+  gap: 12px;
+}
+.page-heading b {
+  color: #62666c;
+}
+.page-note {
+  color: #52565b;
+  margin: 10px 0;
+}
+.share-preview {
+  max-width: 490px;
+  border: 1px solid #dfe1e4;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.share-cover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: #f3f4f6;
+  aspect-ratio: 1.91;
+  text-align: center;
+}
+.share-cover img {
+  width: 100%;
+  aspect-ratio: 1.91;
+  object-fit: cover;
+}
+.share-cover button {
+  background: #17181b;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.share-preview small,
+.share-preview strong,
+.share-preview p {
+  display: block;
+  margin: 8px 14px;
+}
+.share-preview small {
+  font-size: 12px;
+  color: #56595f;
+}
+.share-preview strong {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.share-preview p {
+  margin-bottom: 15px;
+}
+@media (max-width: 600px) {
+  .page-report .fact {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .share-cover {
+    min-height: 145px;
+  }
+}

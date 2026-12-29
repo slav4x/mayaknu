@@ -22,7 +22,11 @@ node catalog.test.mjs
 node email.test.mjs
 node broken-links.test.mjs
 node compare.test.mjs
+node robots-editor.test.mjs
+node page-checks.test.mjs
 fresh_api
 node privacy.test.mjs
+fresh_api
+node privacy.test.mjs --page-checks
 fresh_api
 node smoke.mjs

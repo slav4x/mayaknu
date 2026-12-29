@@ -21,9 +21,14 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 83);
+  assert.equal(paths.length, 89);
   const marker = "test-check-576";
-  for (const path of paths) {
+  const newChecks = process.argv.includes("--page-checks");
+  const selected = paths.filter(path =>
+    /^\/tools\/(schema|meta-tags|open-graph|headers|bot-access)\/$/.test(path) === newChecks
+  );
+  assert.equal(selected.length, newChecks ? 5 : 84);
+  for (const path of selected) {
     await page.goto(path);
     if (path === "/contacts/") {
       assert.equal(
@@ -32,7 +37,7 @@ try {
       );
       assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     }
-    if (await page.locator("form").count()) {
+    if (path !== "/tools/robots-editor/" && await page.locator("form").count()) {
       const hostOnly = ["/tools/email/", "/tools/ssl/", "/tools/dns/", "/tools/whois/"].includes(path);
       const target = "https://example.com/?test=" + marker;
       await page.fill("#target", target + "#private-fragment");
@@ -44,7 +49,7 @@ try {
       await page.click("form button");
       await page.waitForSelector("form button:enabled", { timeout: 75000 });
       page.off("response", capture);
-      assert.equal(reports.length, path === "/audit/" ? 7 : 1);
+      assert.equal(reports.length, path === "/audit/" ? 7 : path === "/tools/bot-access/" ? 2 : 1);
       for (const res of reports) {
         assert.equal(res.status(), 200);
         const body = res.request().postDataJSON();
@@ -104,7 +109,7 @@ try {
   assert.equal((await ctx.cookies()).length, 0);
   assert((await Promise.all(responses)).every((h) => h === null));
   assert.deepEqual([...thirdParty], []);
-  console.log("Privacy checks passed on", paths.length, "pages");
+  console.log("Privacy checks passed on", selected.length, "pages");
 } finally {
   await browser.close();
 }

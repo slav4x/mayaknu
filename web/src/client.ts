@@ -8,7 +8,9 @@ import { publicAddress, showDestination } from "./destination";
 import { initCatalog } from "./catalog-search";
 import { initEmail } from "./email";
 import { initBrokenLinks } from "./broken-links";
-import { auditPath, catalogPath, batchPath, emailPath, brokenLinksPath, tools } from "./tools";
+import { isPageKind, renderPageCheck } from "./page-check";
+import { initRobotsEditor } from "./robots-editor";
+import { pageTools, editorPath, auditPath, catalogPath, batchPath, emailPath, brokenLinksPath, tools } from "./tools";
 import { renderReport, errors } from "./report";
 import "./report.css";
 let transfer = "";
@@ -106,6 +108,10 @@ function setup() {
       sample.parentElement?.after(copy);
     }
   }
+  if (location.pathname === editorPath) {
+    transfer = "";
+    return initRobotsEditor();
+  }
   if (location.pathname === catalogPath) {
     transfer = "";
     return initCatalog();
@@ -191,7 +197,7 @@ function setup() {
       return;
     }
     const { raw, url } = address;
-    const kind = form.dataset.kind as (typeof tools)[number][2] | "audit";
+    const kind = form.dataset.kind as (typeof tools)[number][2] | (typeof pageTools)[number][2] | "audit";
     request?.abort();
     checkStarted(kind, url);
     button.disabled = true;
@@ -204,6 +210,34 @@ function setup() {
         await renderAudit(out, raw, url, button, controller.signal, (target) => {
           transfer = target;
         });
+        return;
+      }
+      if (isPageKind(kind)) {
+        const card = await renderPageCheck(out, kind, raw, url, controller.signal);
+        if (!card) return;
+        const controls = document.createElement("div");
+        controls.className = "controls";
+        const retry = document.createElement("button");
+        retry.textContent = "Повторить";
+        retry.onclick = () => {
+          goal("check_retry", kind);
+          form.requestSubmit();
+        };
+        controls.append(retry, copyButton(out, card.innerText, kind));
+        card.querySelector(".report-head")!.append(controls);
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        for (const [path, name, key] of [[auditPath, "Аудит сайта", "audit"], ...pageTools] as const) {
+          if (key === kind) continue;
+          const link = document.createElement("a");
+          link.href = path;
+          link.textContent = name + " →";
+          link.onclick = (event) => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) transfer = raw;
+          };
+          actions.append(link);
+        }
+        out.append(actions);
         return;
       }
       const target = checkTarget(kind, raw, url);
@@ -346,7 +380,8 @@ function setup() {
           });
       }
       controls.append(copyButton(out, summary, kind));
-      for (const [path, name, kind] of [[auditPath, "Аудит сайта", "audit"], ...tools] as const) {
+      for (const [path, name, kind] of [[auditPath, "Аудит сайта", "audit"], ...tools, ...pageTools] as const) {
+        if (isPageKind(kind) && !(kind === "headers" && ["speed", "http-status"].includes(data.kind) || kind === "bot-access" && data.kind === "robots-txt")) continue;
         if (kind === data.kind) continue;
         const a = document.createElement("a");
         a.textContent = name;
