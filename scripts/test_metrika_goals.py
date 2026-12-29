@@ -45,7 +45,7 @@ class GoalsTest(unittest.TestCase):
         self.assertEqual(self.items, [])
         self.backup.assert_not_called()
         goals.sync('dummy', True)
-        self.assertEqual(len(self.items), 41)
+        self.assertEqual(len(self.items), 53)
         self.assertEqual(sum(g['is_favorite'] for g in self.items), 7)
         goals.sync('dummy', True)
         self.backup.assert_called_once()
@@ -77,7 +77,7 @@ class GoalsTest(unittest.TestCase):
         with patch.object(goals, 'request', interrupted), self.assertRaises(TimeoutError):
             goals.sync('dummy', True)
         goals.sync('dummy', True)
-        self.assertEqual(len(self.items), 41)
+        self.assertEqual(len(self.items), 53)
         self.assertEqual({g['conditions'][0]['url'] for g in self.items}, set(goals.GOALS))
 
     def test_delete_is_opt_in_and_scoped(self):
@@ -94,4 +94,4 @@ class GoalsTest(unittest.TestCase):
         self.assertNotIn(form, self.items)
         self.assertIn(other, self.items)
         goals.sync('dummy', True, True)
-        self.assertEqual(len(self.items), 42)
+        self.assertEqual(len(self.items), 54)

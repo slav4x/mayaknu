@@ -148,6 +148,12 @@ Compose использует параметры из [.env.example](.env.example
 | https://mayaknu.ru/tools/email/ | email_start | email_result |
 | https://mayaknu.ru/tools/broken-links/ | broken_links_start | broken_links_result |
 | https://mayaknu.ru/tools/batch/ | batch_start | batch_result |
+| https://mayaknu.ru/tools/schema/ | schema_start | schema_result |
+| https://mayaknu.ru/tools/meta-tags/ | meta_tags_start | meta_tags_result |
+| https://mayaknu.ru/tools/open-graph/ | open_graph_start | open_graph_result |
+| https://mayaknu.ru/tools/headers/ | headers_start | headers_result |
+| https://mayaknu.ru/tools/bot-access/ | bot_access_start | bot_access_result |
+| https://mayaknu.ru/tools/robots-editor/ | robots_editor_start | robots_editor_result |
 | https://mayaknu.ru/audit/ | audit_start | audit_result |
 
 Для DNS полный ответ, включая NXDOMAIN, даёт dns_result. При stop=partial отправляется dns_result с outcome=partial. При dns_error без результата отправляется check_error. Имена доменов и значения записей в цели не передаются.
@@ -162,7 +168,7 @@ Compose использует параметры из [.env.example](.env.example
 
 ### Синхронизация целей в Метрике
 
-[Скрипт](scripts/metrika-goals.py) управляет 41 JavaScript-целью счётчика `115193251`. Нужен Python 3 без дополнительных пакетов. Идентификаторы и названия задаются в `GOALS`, избранное — в `FAVORITES`.
+[Скрипт](scripts/metrika-goals.py) управляет 53 JavaScript-целями счётчика `115193251`. Нужен Python 3 без дополнительных пакетов. Идентификаторы и названия задаются в `GOALS`, избранное — в `FAVORITES`.
 
 1. В [Яндекс OAuth](https://oauth.yandex.ru/?dialog=create-client-entry) создайте приложение «Для доступа к API или отладки» с правами `metrika:read` и `metrika:write`.
 2. Войдите в аккаунт с правом редактирования счётчика. Подставьте ClientID в `https://oauth.yandex.ru/authorize?response_type=token&client_id=CLIENT_ID` и откройте ссылку. [Инструкция Яндекса](https://yandex.ru/dev/metrika/ru/intro/quick-start).

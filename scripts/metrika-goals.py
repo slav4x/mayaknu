@@ -35,6 +35,9 @@ for prefix, title in {
     'http_status': 'HTTP-код ответа', 'redirects': 'Редиректы',
     'dns': 'DNS-записи', 'sitemap': 'Sitemap', 'whois': 'WHOIS',
     'robots_txt': 'robots.txt', 'speed': 'Скорость сайта',
+    'schema': 'Микроразметка', 'meta_tags': 'Метатеги и заголовки',
+    'open_graph': 'Open Graph', 'headers': 'HTTP-заголовки',
+    'bot_access': 'Доступ для роботов', 'robots_editor': 'Редактор robots.txt',
     'audit': 'Аудит сайта', 'email': 'Почта домена',
 }.items():
     GOALS[prefix + '_start'] = title + ' — запуск'
