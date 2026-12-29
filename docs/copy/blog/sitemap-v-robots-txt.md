@@ -1,5 +1,6 @@
 ShortTitle Sitemap в robots.txt
 Published 2026-12-21
+Modified 2026-12-29
 
 # Как указать Sitemap в robots.txt
 
@@ -13,6 +14,14 @@ Sitemap: https://example.com/sitemap.xml
 ```
 
 Директива действует для всего файла. Если карт несколько и общего индекса нет, добавьте отдельную строку `Sitemap:` для каждой. [Справка Яндекса](https://yandex.ru/support/webmaster/ru/robot-workings/sitemap) · [Справка Google](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+
+## Почему редактор показывает ноль карт
+
+29 декабря 2026 года мы взяли пример выше и в [редакторе robots.txt](/tools/robots-editor/) заменили четвёртую строку на `Sitemap: /sitemap.xml`. В строке `Disallow` достаточно пути, а для карты такой записи не хватает. Получили одну ошибку и ноль распознанных карт.
+
+![Валидатор robots.txt в Маякну выделил ошибку на строке 4 и попросил полный URL карты сайта](/reports/robots-missing-host.png "При замене /sitemap.xml укажите протокол и домен. Пустая строка перед Sitemap тоже считается при нумерации.")
+
+Верните полный адрес `https://example.com/sitemap.xml` и запустите проверку текста ещё раз. Это пример для валидатора, существование XML по этому адресу мы не проверяли. Если собираете файл с нуля, [добавьте ссылку на карту в генераторе](/blog/kak-sozdat-robots-txt/). Генератор подставит название директивы сам.
 
 ## Что проверить после изменения
 
