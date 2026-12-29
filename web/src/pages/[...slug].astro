@@ -14,6 +14,9 @@ import BrokenLinks from '../BrokenLinks.astro'
 import Catalog from '../Catalog.astro'
 import Batch from '../Batch.astro'
 export function getStaticPaths(){return Object.keys(pages).map(path=>({params:{slug:path.slice(1,-1)||undefined},props:{path}}))}
+const menuTools = tools.filter(([, , kind]) =>
+  ['http-status', 'redirects', 'ssl', 'dns', 'robots-txt', 'speed'].includes(kind)
+)
 const {path}=Astro.props
 const home=path==='/', index=blogPage(path)
 const prev=index && blogPages[index.number-2]
@@ -57,7 +60,7 @@ const prettyDate=(value:string)=>new Date(value).toLocaleDateString('ru-RU',{dat
     <summary>Инструменты</summary>
     <ul class="tools-dropdown">
       <li><a href={catalogPath} aria-current={path===catalogPath?'page':undefined}>Все инструменты</a></li>
-      {tools.slice(1).map(([url, , , , menuLabel])=><li><a href={url} aria-current={path===url?'page':undefined}>{menuLabel}</a></li>)}
+      {menuTools.map(([url, , , , menuLabel])=><li><a href={url} aria-current={path===url?'page':undefined}>{menuLabel}</a></li>)}
     </ul>
   </details>
   <a href={auditPath} aria-current={path===auditPath?'page':undefined}>Аудит сайта</a>

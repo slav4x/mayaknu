@@ -8,8 +8,13 @@ for (const [engine, width] of [[chromium, 1366], [webkit, 320]]) {
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
-    await page.locator('footer a[href="/tools/"]').click();
+    await page.goto("/tools/schema/");
+    if (width <= 640) await page.locator("#menu").click();
+    const menu = page.locator("#tools-menu");
+    await menu.locator("summary").click();
+    assert.equal(await menu.locator("a").count(), 7);
+    assert.equal(await menu.locator('a[href="/tools/schema/"]').count(), 0);
+    await menu.getByRole("link", { name: "Все инструменты" }).click();
     const search = page.getByRole("searchbox");
     const visible = page.locator(".directory .cards a:visible");
     await search.waitFor();

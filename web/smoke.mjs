@@ -42,12 +42,9 @@ try {
   ]);
   assert.deepEqual(await tools.locator("a").allTextContents(), [
     "Все инструменты", "Проверка кода ответа", "Проверка редиректов", "Проверка SSL-сертификата",
-    "Проверка DNS-записей", "Проверка robots.txt", "Проверка Sitemap", "Проверка WHOIS",
-    "Проверка скорости сайта", "Проверка микроразметки", "Проверка метатегов и H1–H6",
-    "Проверка Open Graph", "Проверка HTTP-заголовков", "Доступ для роботов", "Редактор robots.txt",
-    "Проверка почты домена", "Проверка битых ссылок", "Массовая проверка",
+    "Проверка DNS-записей", "Проверка robots.txt", "Проверка скорости сайта",
   ]);
-  const lastTool = tools.getByRole("link", { name: "Массовая проверка", exact: true });
+  const lastTool = tools.getByRole("link", { name: "Проверка скорости сайта", exact: true });
   const sslTool = tools.getByRole("link", { name: "Проверка SSL-сертификата", exact: true });
   const dropdown = tools.locator("ul");
   const sslLineCount = () => sslTool.evaluate((link) => {
