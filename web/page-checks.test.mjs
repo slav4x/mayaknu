@@ -71,6 +71,17 @@ for (const [engine, width] of [
         kind === "headers" ? undefined : true,
       );
       assert.ok(calls.every((c) => c.target === "example.org/path"));
+      const guide = {
+        schema: "proverka-mikrorazmetki",
+        "meta-tags": "zagolovki-h1-h6",
+        "open-graph": "net-prevyu-ssylki",
+        headers: "cache-control",
+        "bot-access": "robots-txt-user-agent-allow-disallow",
+      }[kind];
+      assert.equal(
+        await report.locator(".reading").getAttribute("href"),
+        "/blog/" + guide + "/",
+      );
       const prefix = kind.replaceAll("-", "_");
       assert.deepEqual(await recordedGoals(page), [
         "check_start",
@@ -84,6 +95,12 @@ for (const [engine, width] of [
         ),
         kind,
       );
+      if (kind === "schema") {
+        speed.seo.jsonLdErrors = 1;
+        await report.getByText("Повторить").click();
+        await report.locator('a[href="/blog/oshibki-json-ld/"]').waitFor();
+        speed.seo.jsonLdErrors = 0;
+      }
       if (kind === "open-graph") {
         await report.locator(".share-cover button").click();
         await report.locator("img").evaluate((img) => img.decode());
@@ -107,6 +124,10 @@ for (const [engine, width] of [
       if (kind === "bot-access") {
         assert.equal(text.match(/Есть noindex/g)?.length, 1);
         assert.match(text, /Не обнаружен/);
+        examples.robots.value.decisions[0].access = "allowed";
+        await report.getByText("Повторить").click();
+        await report.locator('a[href="/blog/noindex-x-robots-tag/"]').waitFor();
+        examples.robots.value.decisions[0].access = "disallowed";
       }
     }
     reject = true;

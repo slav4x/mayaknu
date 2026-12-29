@@ -38,6 +38,12 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   el.textContent = text;
   return el;
 }
+export function guideLink(slug: string, label: string) {
+  const link = element("a", "reading", label + " →");
+  link.href = "/blog/" + slug + "/";
+  return link;
+}
+
 export function line(label: string, value: string) {
   const row = element("div", "fact");
   row.append(element("span", "", label), element("div", "", value));

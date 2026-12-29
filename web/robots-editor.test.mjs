@@ -25,9 +25,11 @@ for (const [engine, width] of [[chromium, 1280], [webkit, 320]]) {
     await run.click();
     assert.match(await out.innerText(), /строка 1[\s\S]*строка 3[\s\S]*строка 4[\s\S]*строка 5/);
     assert.equal(await out.locator("button").count(), 0);
+    assert.equal(await out.locator(".reading").getAttribute("href"), "/blog/noindex-x-robots-tag/");
     await source.fill("User-agent: *\nDisallow: /\nAllow: /\nAllow: /\n");
     assert.ok(await out.isHidden());
     await run.click();
+    assert.equal(await out.locator(".reading").getAttribute("href"), "/blog/robots-txt-user-agent-allow-disallow/");
     assert.match(await out.innerText(), /весь сайт[\s\S]*Allow и Disallow[\s\S]*Повтор/);
     await source.fill("User-agent: *\nDisallow: /private-marker/ # note\nAllow: /public/\nUser-agent: Googlebot\nAllow: /");
     await run.click();

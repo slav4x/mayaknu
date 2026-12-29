@@ -1,5 +1,5 @@
 import { checkFinished, goal } from "./metrika";
-import { copyButton, element } from "./report-ui";
+import { copyButton, element, guideLink } from "./report-ui";
 
 const kind = "robots-editor";
 const limit = 500 * 1024;
@@ -185,7 +185,12 @@ export function initRobotsEditor() {
     }
     const link = element("a", "", "Проверить правила на опубликованном сайте →");
     link.href = "/tools/robots-txt/";
-    out.append(link);
+    const guide = /^\s*noindex\s*:/im.test(text)
+      ? guideLink("noindex-x-robots-tag", "Где задать noindex")
+      : warnings && !errors
+        ? guideLink("robots-txt-user-agent-allow-disallow", "Как проверить Allow и Disallow")
+        : guideLink("kak-sozdat-robots-txt", "Как составить и проверить robots.txt");
+    out.append(guide, element("br", ""), link);
     checkFinished(kind, "complete");
     out.focus();
   };

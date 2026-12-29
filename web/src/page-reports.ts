@@ -277,7 +277,7 @@ export function headers(card: HTMLElement, data: Speed): Result {
     : ["Заголовки получены", "good"];
 }
 
-function noindex(values: string[], agent: string) {
+export function noindex(values: string[], agent: string) {
   return values.some((value) => {
     let applies = true;
     return value.split(",").some((part) => {
