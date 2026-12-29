@@ -24,5 +24,6 @@
 
 ## Полезные инструкции
 
+- [Как найти noindex](/blog/noindex-x-robots-tag/) — отличите запрет в HTTP-заголовке от директивы в HTML.
 - [Почему поисковик не обходит страницу](/blog/poiskovik-ne-obhodit-stranitsu/) — проверьте ответ сервера и ограничения на обход.
 - [Как работают User-agent, Allow и Disallow](/blog/robots-txt-user-agent-allow-disallow/) — разберите правила для конкретного пути.

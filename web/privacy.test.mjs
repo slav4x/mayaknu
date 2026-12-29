@@ -21,13 +21,13 @@ try {
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => new URL(m[1]).pathname,
   );
-  assert.equal(paths.length, 89);
+  assert.equal(paths.length, 100);
   const marker = "test-check-576";
   const newChecks = process.argv.includes("--page-checks");
   const selected = paths.filter(path =>
     /^\/tools\/(schema|meta-tags|open-graph|headers|bot-access)\/$/.test(path) === newChecks
   );
-  assert.equal(selected.length, newChecks ? 5 : 84);
+  assert.equal(selected.length, newChecks ? 5 : 95);
   for (const path of selected) {
     await page.goto(path);
     if (path === "/contacts/") {

@@ -15,7 +15,7 @@ try {
     ]);
   }, xml);
   const urls = entries.map(([url]) => url);
-  assert.equal(urls.length, 89);
+  assert.equal(urls.length, 100);
   const auditArticle = "/blog/tehnicheskiy-audit-sayta/";
   const httpArticles = ["/blog/oshibka-403/", "/blog/oshibka-404/"];
   const december26 = [auditArticle, ...httpArticles];
@@ -30,6 +30,23 @@ try {
     ["/blog/err-ssl-protocol-error/", "/tools/ssl/"],
     ["/blog/err-connection-closed/", "/"],
   ]);
+  const pageGuides = new Map([
+    ["net-prevyu-ssylki", "open-graph"],
+    ["proverka-mikrorazmetki", "schema"],
+    ["sayt-pokazyvaet-staruyu-versiyu", "headers"],
+    ["kak-sozdat-robots-txt", "robots-editor"],
+    ["zagolovki-h1-h6", "meta-tags"],
+    ["proverka-http-zagolovkov", "headers"],
+    ["noindex-x-robots-tag", "bot-access"],
+    ["nastroyka-open-graph", "open-graph"],
+    ["oshibki-json-ld", "schema"],
+    ["cache-control", "headers"],
+  ].map(([slug, tool]) => [`/blog/${slug}/`, `/tools/${tool}/`]));
+  const refreshed = [
+    "tehnicheskiy-audit-sayta", "proverka-sayta-posle-obnovleniya", "title-description-h1",
+    "proverka-canonical", "kak-proverit-robots-txt", "robots-txt-user-agent-allow-disallow",
+    "sitemap-v-robots-txt", "poiskovik-ne-obhodit-stranitsu", "kak-umenshit-ttfb", "kak-proverit-skorost-sayta",
+  ].map(slug => `/blog/${slug}/`);
   const latestArticles = [
     "proverka-dkim", "kak-nayti-bitye-ssylki", "proverka-redirektov-posle-pereezda",
     "proverka-sayta-posle-obnovleniya", "title-description-h1", "proverka-canonical",
@@ -46,6 +63,7 @@ try {
     "/blog/site-ne-otkryvaetsya/", "/blog/dns-probe-finished-nxdomain/", "/blog/oshibka-500/",
   ];
   const reportArticles = [
+    ...pageGuides.keys(), ...refreshed,
     ...latestArticles,
     ...revised,
     ...guides.keys(),
@@ -78,7 +96,7 @@ try {
     "/blog/poiskovik-ne-obhodit-stranitsu/",
     "/blog/sitemap-v-robots-txt/",
   ];
-  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/", "/blog/page/5/", "/blog/page/6/"];
+  const blogIndexPaths = ["/blog/", "/blog/page/2/", "/blog/page/3/", "/blog/page/4/", "/blog/page/5/", "/blog/page/6/", "/blog/page/7/"];
   const previews = new Set();
   const origin = new URL(urls[0]).origin;
   const [indexResponse, fullResponse] = await Promise.all([
@@ -97,7 +115,7 @@ try {
   assert.ok(indexLinks.includes(origin + "/llms-full.txt"));
   assert.ok(indexLinks.includes(origin + "/audit/"));
   assert.ok(indexLinks.includes(origin + "/tools/batch/"));
-  for (const path of [...latestArticles, ...guides.keys(), ...december26]) assert.ok(indexLinks.includes(origin + path));
+  for (const path of [...pageGuides.keys(), ...latestArticles, ...guides.keys(), ...december26]) assert.ok(indexLinks.includes(origin + path));
   for (const link of indexLinks) {
     assert.ok(urls.includes(link) || link === origin + "/llms-full.txt", link);
   }
@@ -115,7 +133,7 @@ try {
   const listed = [];
   const posts = [];
   const toolPages = new Set();
-  const linkedFromArticle = new Set();
+  const linkedFromArticle = new Map();
   const incoming = new Set();
   const anchors = new Set();
   const targets = new Set();
@@ -182,21 +200,24 @@ try {
     if (post || await page.locator("form[data-kind]").count()) {
       // Only editorial content counts. Menu, breadcrumbs and blog listings cannot mask orphans.
       const links = await page.locator('article a[href^="/"]:not(.crumb a,.byline a)').evaluateAll(
-        items => items.map(item => item.pathname));
-      for (const link of links) {
-        if (link === pathname) continue;
-        incoming.add(link);
-        if (post) linkedFromArticle.add(link);
+        items => items.map(item => ({ path: item.pathname, related: !!item.closest(".related") })));
+      for (const { path, related } of links) {
+        if (path === pathname) continue;
+        incoming.add(path);
+        if (post && !related) {
+          if (!linkedFromArticle.has(path)) linkedFromArticle.set(path, new Set());
+          linkedFromArticle.get(path).add(pathname);
+        }
       }
       if (post) {
         const related = await page.locator(".related a").evaluateAll(items => items.map(item => item.pathname));
         assert.equal(new Set(related).size, 2, pathname);
         assert.ok(related.every(link => link !== pathname && link.startsWith("/blog/")), pathname);
-        assert.ok(links.some(link => link === "/" || link === "/audit/" || /^\/tools\/[^/]+\/$/.test(link)), pathname);
+        assert.ok(links.some(({ path }) => path === "/" || path === "/audit/" || /^\/tools\/[^/]+\/$/.test(path)), pathname);
       } else {
         toolPages.add(pathname);
         assert.ok(await page.getByRole("heading", { name: "Полезные инструкции", exact: true }).count(), pathname);
-        assert.ok(links.some(link => link.startsWith("/blog/")), pathname);
+        assert.ok(links.some(({ path }) => path.startsWith("/blog/")), pathname);
       }
     }
     if (reportArticles.includes(pathname) || pathname === "/audit/" || await page.locator("article figure").count()) {
@@ -280,11 +301,11 @@ try {
       assert.notEqual(index, -1);
       const topics = page.getByRole("navigation", { name: "Темы блога" });
       if (index === 0) {
-        assert.equal(await topics.getByRole("heading").count(), 12);
+        assert.equal(await topics.getByRole("heading").count(), 14);
         byTopic.push(...await topics.locator('a[href^="/blog/"]').evaluateAll(links => links.map(a => a.pathname)));
         assert.deepEqual(
-          main.blogPost.slice(0, latestArticles.length).map((post) => post.url),
-          latestArticles.map((path) => origin + path),
+          main.blogPost.map((post) => post.url),
+          [...pageGuides.keys()].map((path) => origin + path),
         );
         const topic = (name) => topics.locator("div").filter({
           has: page.getByRole("heading", { name, exact: true }),
@@ -397,7 +418,11 @@ try {
         assert.ok(await page.locator(`article a[href="${guides.get(pathname)}"]:not(.crumb a)`).count(), pathname);
       }
       if (latestArticles.includes(pathname)) assert.equal(main.datePublished, "2026-12-28", pathname);
-      if (revised.includes(pathname)) assert.equal(main.dateModified, "2026-12-28", pathname);
+      if (pageGuides.has(pathname)) {
+        assert.equal(main.datePublished, "2026-12-29", pathname);
+        assert.ok(await page.locator(`article a[href="${pageGuides.get(pathname)}"]`).count(), pathname);
+      } else if (refreshed.includes(pathname)) assert.equal(main.dateModified, "2026-12-29", pathname);
+      else if (revised.includes(pathname)) assert.equal(main.dateModified, "2026-12-28", pathname);
       else if (updatedArticles.includes(pathname))
         assert.equal(main.dateModified, "2026-12-27", pathname);
       else if (reportArticles.includes(pathname) && !guides.has(pathname) && !latestArticles.includes(pathname) && !december26.includes(pathname))
@@ -417,6 +442,8 @@ try {
       assert.equal(main["@type"], "WebApplication");
       assert.equal(main.offers.price, 0);
       assert.equal(await page.locator("form[data-kind=audit]").count(), 1);
+      for (const tool of new Set(pageGuides.values()))
+        assert.ok(await page.locator(`article a[href="${tool}"]`).count(), tool);
       assert.equal(await page.locator("header a[aria-current=page]").getAttribute("href"), pathname);
       assert.equal(await page.locator(`article a[href="${auditArticle}"]`).count(), 1);
     } else if (main) {
@@ -438,7 +465,7 @@ try {
         for (const article of robotsArticles)
           assert.equal(await page.locator(`article a[href="${article}"]`).count(), 1);
       assert.equal(main["@type"], "WebApplication");
-      for (const [guide, tool] of guides) {
+      for (const [guide, tool] of [...guides, ...pageGuides]) {
         if (tool === pathname)
           assert.ok(await page.locator(`article a[href="${guide}"]`).count(), guide);
       }
@@ -466,7 +493,11 @@ try {
   }
   assert.equal(titles.size, urls.length);
   assert.equal(descriptions.size, urls.length);
-  assert.equal(posts.length, 59);
+  assert.equal(posts.length, 69);
+  for (const guide of pageGuides.keys())
+    assert.ok(linkedFromArticle.get(guide)?.size >= 2, "Меньше двух контекстных ссылок на " + guide);
+  for (const tool of new Set(pageGuides.values()))
+    assert.ok(linkedFromArticle.get(tool)?.size >= 3, "Меньше трёх статей со ссылкой на " + tool);
   assert.deepEqual(byTopic.sort(), posts.map(url => new URL(url).pathname).sort());
   for (const post of posts) assert.ok(incoming.has(new URL(post).pathname), "Нет входящей ссылки " + post);
   for (const path of [...toolPages, "/tools/"])
@@ -481,7 +512,7 @@ try {
   assert.ok(await page.locator("#links").isVisible());
   await page.locator("#tools-menu summary").press("Enter");
   assert.ok(await page.locator('#tools-menu a[href="/tools/dns/"][aria-current="page"]').isVisible());
-  for (const path of ["/blog/page/1/", "/blog/page/7/", "/404.html", "/gone/"])
+  for (const path of ["/blog/page/1/", `/blog/page/${blogIndexPaths.length + 1}/`, "/404.html", "/gone/"])
     assert.equal((await page.goto(path)).status(), 404);
   assert.equal(
     await page.locator('script[type="application/ld+json"]').count(),

@@ -42,6 +42,7 @@ Sitemap: https://example.org/sitemap.xml
 
 ## Полезные инструкции
 
+- [Как создать robots.txt](/blog/kak-sozdat-robots-txt/) — соберите файл и проверьте результат после публикации.
 - [Как проверить robots.txt сайта](/blog/kak-proverit-robots-txt/) — от публикации файла до проверки конкретного адреса.
 - [User-agent, Allow и Disallow](/blog/robots-txt-user-agent-allow-disallow/) — примеры групп и исключений.
 - [Как указать Sitemap в robots.txt](/blog/sitemap-v-robots-txt/) — куда добавить ссылку на карту.
