@@ -1,0 +1,64 @@
+# Only for the disposable, disconnected network created by run.py.
+services:
+  guard:
+    image: mayaknu-guard:latest
+    environment: &policy
+      DNS_RESOLVER: 11.207.96.10
+      DENY_CIDRS: 11.207.96.99/32
+    volumes:
+      - ../../api/blocked.txt:/blocked.txt:ro
+      - ../../api/guard/start.sh:/start.sh:ro
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW, SETPCAP]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp, /run]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 1s
+      timeout: 2s
+      retries: 10
+  api:
+    image: alpine:3.24
+    entrypoint: ["/probe"]
+    user: "65532:65532"
+    network_mode: service:guard
+    depends_on:
+      guard:
+        condition: service_healthy
+    volumes:
+      - ${LOAD_API:?use run.py}:/probe:ro
+    environment:
+      <<: *policy
+      LOCAL_CADDY: "1"
+      TRUSTED_PROXY: 11.207.96.20
+      CHECK_JOURNAL_PATH: /tmp/load.sqlite
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    read_only: true
+  web:
+    image: caddy:2-alpine
+    volumes:
+      - ../../web/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      default:
+        ipv4_address: 11.207.96.20
+  fixture:
+    image: node:24-alpine
+    command: ["node", "/fixture.cjs"]
+    volumes:
+      - ./fixture.cjs:/fixture.cjs:ro
+    networks:
+      default:
+        ipv4_address: 11.207.96.10
+    cap_drop: [ALL]
+    read_only: true
+
+networks:
+  default:
+    internal: true
+    ipam:
+      config:
+        - subnet: 11.207.96.0/24
