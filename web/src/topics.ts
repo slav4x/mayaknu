@@ -4,9 +4,21 @@ const topics: [string, [string, string][]][] = [
   ["Аудит сайта", [
     ["tehnicheskiy-audit-sayta", "Как провести аудит"],
     ["proverka-sayta-posle-obnovleniya", "Проверка после обновления"],
+    ["zagolovki-h1-h6", "Вложенность H1–H6"],
     ["title-description-h1", "Title, Description и H1"],
     ["proverka-canonical", "Как проверить canonical"],
     ["/audit/", "Запустить аудит"],
+  ]],
+  ["Разметка и карточки ссылок", [
+    ["proverka-mikrorazmetki", "Проверка Schema.org"],
+    ["oshibki-json-ld", "Ошибки JSON-LD"],
+    ["nastroyka-open-graph", "Настройка Open Graph"],
+    ["net-prevyu-ssylki", "Нет картинки в Telegram и ВК"],
+  ]],
+  ["HTTP-заголовки и кеш", [
+    ["proverka-http-zagolovkov", "Как читать ответ сервера"],
+    ["cache-control", "Настройка Cache-Control"],
+    ["sayt-pokazyvaet-staruyu-versiyu", "Открывается старая версия"],
   ]],
   ["Ссылки и переезд", [
     ["kak-nayti-bitye-ssylki", "Поиск битых ссылок"],
@@ -61,6 +73,8 @@ const topics: [string, [string, string][]][] = [
     ["whois-domen-ne-nayden", "Домен не найден"],
   ]],
   ["Обход и индексация", [
+    ["kak-sozdat-robots-txt", "Создание robots.txt"],
+    ["noindex-x-robots-tag", "Где искать noindex"],
     ["kak-proverit-robots-txt", "Как проверить robots.txt"],
     ["robots-txt-user-agent-allow-disallow", "User-agent, Allow и Disallow"],
     ["poiskovik-ne-obhodit-stranitsu", "Почему робот не обходит страницу"],

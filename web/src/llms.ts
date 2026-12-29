@@ -24,6 +24,16 @@ function indexSection(site: URL, title: string, paths: readonly string[]) {
 
 export function llmsIndex(site: URL) {
   const guides = [
+    "/blog/net-prevyu-ssylki/",
+    "/blog/proverka-mikrorazmetki/",
+    "/blog/sayt-pokazyvaet-staruyu-versiyu/",
+    "/blog/kak-sozdat-robots-txt/",
+    "/blog/zagolovki-h1-h6/",
+    "/blog/proverka-http-zagolovkov/",
+    "/blog/noindex-x-robots-tag/",
+    "/blog/nastroyka-open-graph/",
+    "/blog/oshibki-json-ld/",
+    "/blog/cache-control/",
     "/blog/proverka-dkim/",
     "/blog/kak-nayti-bitye-ssylki/",
     "/blog/proverka-redirektov-posle-pereezda/",
